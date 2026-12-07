@@ -64,6 +64,18 @@ rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5 --s
 
 Lần đầu tải bge-m3 (~2.3GB) và embed 98 chunk; các lần sau chỉ embed câu truy vấn.
 
+### 7.1 Kết quả chạy thử (7 PDF, 98 chunk, bge-m3 CPU)
+
+| Truy vấn                                       | Top-1                                      | Ghi chú                            |
+| ---------------------------------------------- | ------------------------------------------ | ---------------------------------- |
+| thời hạn bảo vệ bí mật nhà nước là bao lâu     | Điều 16. Thời hạn bảo vệ                   | dense 0.775, bm25 13.7             |
+| mang tài liệu bí mật ra khỏi nơi lưu giữ       | Điều 11. Mang tài liệu ra khỏi nơi lưu giữ | top-3 đều thuộc Điều 11            |
+| trách nhiệm của người đứng đầu cơ quan, đơn vị | Điều 25. Trách nhiệm thi hành              | Điều 23 (đúng chủ đề hơn) ở hạng 2 |
+
+- Lần chạy đầu: **91.5s** (tải model + embed 98 chunk), các lần sau **0.4–0.5s** vì chỉ embed câu
+  truy vấn.
+- Đây là 3 truy vấn thủ công, **không phải eval**; chưa đủ để kết luận chất lượng.
+
 ## 8. Hạn chế (chấp nhận ở v1)
 
 - Chưa có reranker; RRF chỉ trộn 2 tín hiệu.
