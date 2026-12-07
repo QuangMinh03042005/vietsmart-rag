@@ -1,4 +1,7 @@
-"""Gom block markdown thành chunk theo cấu trúc văn bản pháp quy."""
+"""Gom block markdown thành chunk theo cấu trúc văn bản pháp quy.
+
+Chi tiết state machine và quy tắc cắt: docs/rag-core/chunker.md
+"""
 
 import re
 from collections.abc import Iterator, Sequence

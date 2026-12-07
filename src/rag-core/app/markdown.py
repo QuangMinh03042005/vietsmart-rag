@@ -1,7 +1,7 @@
 """Tách markdown của pymupdf4llm thành block có cấu trúc.
 
-Tự viết bằng regex: markdown do pymupdf4llm sinh ra không nhất quán
-(lúc có "#", lúc chỉ in đậm, có thẻ <mark>), nên không thể tin marker.
+Marker từ PDF không nhất quán (lúc "#", lúc chỉ in đậm, có <mark>) nên chỉ tin nội dung.
+Chi tiết: docs/rag-core/markdown.md
 """
 
 import re

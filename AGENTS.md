@@ -27,8 +27,10 @@ Microservice hiện tại: `src/rag-core` (RAG core).
 | Env var | `RAGCORE_` + UPPER_SNAKE | `RAGCORE_DB_PATH` |
 | Test | `test_<hành_vi>_<điều_kiện>` | `test_chunk_keeps_table_intact` |
 
-Viết tắt chỉ dùng khi là thuật ngữ: `pdf`, `md`, `bm25`, `rrf`, `tf`, `idf`, `df`, `k1`, `b`, `top_k`.
-Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, docstring, thông báo lỗi dùng **tiếng Việt**.
+Viết tắt chỉ dùng khi là thuật ngữ: `pdf`, `md`, `bm25`, `rrf`, `tf`,
+`idf`, `df`, `k1`, `b`, `top_k`.
+Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, docstring, thông báo lỗi
+dùng **tiếng Việt**.
 
 ## Kiểu dữ liệu (bắt buộc)
 
@@ -54,9 +56,30 @@ Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, 
 - Lỗi: raise `ValueError`/`IngestError` với thông điệp tiếng Việt, kèm ngữ cảnh
   (tên file, số trang). Không nuốt exception.
 
+## Tài liệu
+
+Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong code chỉ giữ
+docstring ngắn (2–4 dòng) và comment 1 dòng cho chỗ dễ sai, kèm dòng
+`Chi tiết: docs/rag-core/<module>.md`.
+
+| Code | Docs |
+| --- | --- |
+| `app/pdf.py` | `docs/rag-core/pdf.md` |
+| `app/markdown.py` | `docs/rag-core/markdown.md` |
+| `app/chunker.py` | `docs/rag-core/chunker.md` |
+| `app/embedder.py` | `docs/rag-core/embedder.md` |
+| `app/config.py`, `app/text.py` | `docs/rag-core/index.md` (bảng cấu hình), doctest |
+
+- Đổi hành vi, tham số hoặc bẫy → cập nhật doc tương ứng **trong cùng commit**.
+- Docs không chép lại chữ ký hàm; chỉ nêu khái niệm, quy tắc, bẫy, ví dụ chạy.
+- Markdown: một H1 mỗi file, heading tăng dần, code fence ghi ngôn ngữ, bảng có
+  dòng `| --- |`, dòng ≤ 100 ký tự (không tính dòng bảng), không trailing space,
+  một dòng trống giữa các block, tên file snake_case.
+
 ## Kiểm chứng
 
 - `pytest src/rag-core/tests -q` pass.
+- `python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
 - Test không tải model, không gọi mạng: embedder giả (fixture trong `conftest.py`).
 - Ví dụ `>>>` trong docstring phải chạy đúng (`tests/test_text_doctest.py` gọi `doctest.testmod`).
 - Nghiệm thu trên dữ liệu thật: 7 PDF trong `data/raw/pdf`.
@@ -64,11 +87,12 @@ Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, 
 
 ## Cấu trúc hiện tại
 
-```
+```text
+docs/rag-core/    index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   app/      config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
   scripts/  run_core.py          # python -m scripts.run_core [--embed]
-  tests/    test_text.py  test_markdown.py  test_chunker.py
+  tests/    test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
 ```
 
 Chưa có: `store.py`, `index.py`, `rag.py`, `main.py` (DB + API, bước sau).

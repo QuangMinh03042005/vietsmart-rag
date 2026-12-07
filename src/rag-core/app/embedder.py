@@ -1,4 +1,7 @@
-"""Wrapper bge-m3 qua sentence-transformers: batch, chuẩn hoá vector."""
+"""Wrapper bge-m3 qua sentence-transformers: batch, chuẩn hoá vector.
+
+Chi tiết model và chi phí: docs/rag-core/embedder.md
+"""
 
 import logging
 from functools import lru_cache

@@ -1,4 +1,7 @@
-"""Cấu hình service qua biến môi trường, không cần thư viện ngoài."""
+"""Cấu hình service qua biến môi trường, không cần thư viện ngoài.
+
+Bảng biến và mặc định: docs/rag-core/index.md mục 4.
+"""
 
 import os
 from dataclasses import dataclass

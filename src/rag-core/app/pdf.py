@@ -1,4 +1,7 @@
-"""Đọc PDF text layer bằng pymupdf4llm, mỗi trang một khối markdown."""
+"""Đọc PDF text layer bằng pymupdf4llm, mỗi trang một khối markdown.
+
+Chi tiết lý do chọn tham số: docs/rag-core/pdf.md
+"""
 
 import logging
 from dataclasses import dataclass
