@@ -1,11 +1,25 @@
 """Test chuẩn hoá văn bản."""
 
+import unicodedata
+
 from app.text import is_all_caps, normalize_text, strip_diacritics, tokenize
+
+
+def empty_nfd(text: str) -> str:
+    """Trả bản NFD để kiểm tra normalize_text thật sự chuẩn hoá."""
+    return unicodedata.normalize("NFD", text)
 
 
 def test_normalize_text_removes_invisible_and_collapses_spaces() -> None:
     raw = "\u200bQuyết  định\u00ad\r\n\n\n\nĐiều 1 "
     assert normalize_text(raw) == "Quyết định\n\nĐiều 1"
+
+
+def test_normalize_text_converts_nfd_to_nfc() -> None:
+    nfd = empty_nfd("Quyết định")
+    output = normalize_text(nfd)
+    assert output == "Quyết định"
+    assert output != nfd
 
 
 def test_strip_diacritics_handles_d_stroke() -> None:

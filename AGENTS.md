@@ -58,6 +58,7 @@ Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, 
 
 - `pytest src/rag-core/tests -q` pass.
 - Test không tải model, không gọi mạng: embedder giả (fixture trong `conftest.py`).
+- Ví dụ `>>>` trong docstring phải chạy đúng (`tests/test_text_doctest.py` gọi `doctest.testmod`).
 - Nghiệm thu trên dữ liệu thật: 7 PDF trong `data/raw/pdf`.
 - Báo cáo ngắn: việc đã làm + bằng chứng (số chunk, số test, output lệnh).
 
