@@ -2,7 +2,7 @@
 
 import doctest
 
-from app import text
+from rag_core import text
 
 
 def test_text_doctests_pass() -> None:

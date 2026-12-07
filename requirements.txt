@@ -1,6 +1,4 @@
-numpy
-pymupdf4llm
-sentence-transformers
+-e ./src/rag-core
 
 # dev
 pytest

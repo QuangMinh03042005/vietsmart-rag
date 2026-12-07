@@ -1,6 +1,6 @@
 """Test bộ tách markdown tự viết."""
 
-from app.markdown import BlockKind, clean_block, parse_page
+from rag_core.markdown import BlockKind, clean_block, parse_page
 
 
 def test_clean_block_drops_markers_and_tags() -> None:

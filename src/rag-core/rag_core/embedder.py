@@ -9,7 +9,7 @@ from functools import lru_cache
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from app.config import get_settings
+from rag_core.config import get_settings
 
 logger = logging.getLogger(__name__)
 

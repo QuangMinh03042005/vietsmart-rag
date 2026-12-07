@@ -1,6 +1,7 @@
-"""Chạy thử core trên PDF thật: parse -> chunk -> (tuỳ chọn) embed.
+"""CLI chạy thử core trên PDF thật: parse -> chunk -> (tuỳ chọn) embed.
 
-Chạy từ src/rag-core: python -m scripts.run_core --embed
+Dùng: rag-core --show 2  (sau khi cài editable)
+hoặc: python -m rag_core.cli --show 2  (đứng ở src/rag-core)
 """
 
 import argparse
@@ -8,9 +9,9 @@ import statistics
 import time
 from pathlib import Path
 
-from app.chunker import Chunk, build_embed_text, chunk_document
-from app.config import get_settings
-from app.pdf import PdfTextError, read_pdf_pages, write_markdown
+from rag_core.chunker import Chunk, build_embed_text, chunk_document
+from rag_core.config import get_settings
+from rag_core.pdf import PdfTextError, read_pdf_pages, write_markdown
 
 DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
 
@@ -76,7 +77,7 @@ def main() -> None:
     print(f"\nTổng: {len(paths)} file, {len(all_texts)} chunk, parse+chunk {parse_seconds:.1f}s")
 
     if args.embed:
-        from app.embedder import get_embedder
+        from rag_core.embedder import get_embedder
 
         embedder = get_embedder()
         embed_started = time.perf_counter()

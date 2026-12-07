@@ -5,6 +5,10 @@ __pycache__/
 .ruff_cache/
 .env
 
+*.egg-info/
+build/
+dist/
+
 # runtime data
 data/rag-core/
 

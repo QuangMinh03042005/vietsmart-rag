@@ -48,7 +48,7 @@ lỗi dùng **tiếng Việt**.
   `.\.venv\Scripts\python.exe -m ruff check --fix src/rag-core`
 - Hàm ≤ 50 dòng, file ≤ 300 dòng, lồng ≤ 3 cấp. Vượt → tách hàm.
 - Không global mutable state; singleton lười qua `get_embedder()`, `get_settings()`.
-- Log bằng `logging`, không `print` (chỉ `scripts/` được print).
+- Log bằng `logging`, không `print` (chỉ CLI `rag_core/cli.py` và `scripts/` được print).
 - Docstring 1 dòng nêu mục đích. Comment giải thích **vì sao**, không kể lại code.
 - Lỗi: raise `ValueError`/`IngestError` với thông điệp tiếng Việt, kèm ngữ cảnh (tên file, số
   trang). Không nuốt exception.
@@ -58,13 +58,13 @@ lỗi dùng **tiếng Việt**.
 Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong code chỉ giữ docstring ngắn
 (2–4 dòng) và comment 1 dòng cho chỗ dễ sai, kèm dòng `Chi tiết: docs/rag-core/<module>.md`.
 
-| Code                           | Docs                                              |
-| ------------------------------ | ------------------------------------------------- |
-| `app/pdf.py`                   | `docs/rag-core/pdf.md`                            |
-| `app/markdown.py`              | `docs/rag-core/markdown.md`                       |
-| `app/chunker.py`               | `docs/rag-core/chunker.md`                        |
-| `app/embedder.py`              | `docs/rag-core/embedder.md`                       |
-| `app/config.py`, `app/text.py` | `docs/rag-core/index.md` (bảng cấu hình), doctest |
+| Code                                     | Docs                                              |
+| ---------------------------------------- | ------------------------------------------------- |
+| `rag_core/pdf.py`                        | `docs/rag-core/pdf.md`                            |
+| `rag_core/markdown.py`                   | `docs/rag-core/markdown.md`                       |
+| `rag_core/chunker.py`                    | `docs/rag-core/chunker.md`                        |
+| `rag_core/embedder.py`                   | `docs/rag-core/embedder.md`                       |
+| `rag_core/config.py`, `rag_core/text.py` | `docs/rag-core/index.md` (bảng cấu hình), doctest |
 
 - Đổi hành vi, tham số hoặc bẫy → cập nhật doc tương ứng **trong cùng commit**.
 - Docs không chép lại chữ ký hàm; chỉ nêu khái niệm, quy tắc, bẫy, ví dụ chạy.
@@ -81,6 +81,7 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 
 ## Kiểm chứng
 
+- Cài một lần: `pip install -e src/rag-core --no-build-isolation` → có lệnh `rag-core`.
 - `pytest src/rag-core/tests -q` pass.
 - `python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
 - `npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"` pass.
@@ -92,11 +93,11 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 ## Cấu trúc hiện tại
 
 ```text
-docs/rag-core/    index.md  pdf.md  markdown.md  chunker.md  embedder.md
+docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
-  app/      config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
-  scripts/  run_core.py          # python -m scripts.run_core [--embed]
-  tests/    test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
+  pyproject.toml   # package rag-core, console script "rag-core"
+  rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py  cli.py
+  tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
 ```
 
 Chưa có: `store.py`, `index.py`, `rag.py`, `main.py` (DB + API, bước sau).

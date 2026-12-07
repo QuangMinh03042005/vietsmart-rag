@@ -71,7 +71,7 @@ Chunk(
 
 ```bash
 .\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_chunker.py -q
-..\..\.venv\Scripts\python.exe -m scripts.run_core --show 3
+rag-core --show 3
 ```
 
 Đo trên 7 PDF: 98 chunk; Quy chế 27 trang → 71 chunk, 26/26 Điều đúng section.

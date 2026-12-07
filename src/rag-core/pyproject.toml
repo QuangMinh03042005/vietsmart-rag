@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-core"
+version = "0.1.0"
+description = "RAG core cho tra cứu tài liệu PDF text tiếng Việt"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy",
+  "pymupdf4llm",
+  "sentence-transformers",
+]
+
+[project.scripts]
+rag-core = "rag_core.cli:main"
+
+[tool.setuptools]
+packages = ["rag_core"]

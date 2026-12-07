@@ -2,7 +2,7 @@
 
 import unicodedata
 
-from app.text import is_all_caps, normalize_text, strip_diacritics, tokenize
+from rag_core.text import is_all_caps, normalize_text, strip_diacritics, tokenize
 
 
 def empty_nfd(text: str) -> str:

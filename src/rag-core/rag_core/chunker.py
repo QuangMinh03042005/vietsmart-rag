@@ -7,8 +7,8 @@ import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
-from app.markdown import Block, BlockKind, parse_page
-from app.pdf import PageText
+from rag_core.markdown import Block, BlockKind, parse_page
+from rag_core.pdf import PageText
 
 DEFAULT_MAX_CHARS = 1200
 DEFAULT_OVERLAP_CHARS = 150

@@ -19,26 +19,26 @@ PDF
 
 ## 2. Đọc gì khi nào
 
-| Muốn hiểu                                                 | Đọc                         |
-| --------------------------------------------------------- | --------------------------- |
-| Vì sao extract ra markdown như vậy, xử lý PDF scan ra sao | [pdf.md](pdf.md)            |
-| Vì sao phải tự parse markdown, 6 loại block               | [markdown.md](markdown.md)  |
-| Chunk được cắt theo quy tắc nào, ví dụ thật               | [chunker.md](chunker.md)    |
-| Model nào, chi phí, vector lưu thế nào                    | [embedder.md](embedder.md)  |
-| Chuẩn hoá tiếng Việt (NFC, bỏ dấu, tokenize)              | doctest trong `app/text.py` |
-| Cấu hình                                                  | mục 4 bên dưới              |
+| Muốn hiểu                                                 | Đọc                              |
+| --------------------------------------------------------- | -------------------------------- |
+| Vì sao extract ra markdown như vậy, xử lý PDF scan ra sao | [pdf.md](pdf.md)                 |
+| Vì sao phải tự parse markdown, 6 loại block               | [markdown.md](markdown.md)       |
+| Chunk được cắt theo quy tắc nào, ví dụ thật               | [chunker.md](chunker.md)         |
+| Model nào, chi phí, vector lưu thế nào                    | [embedder.md](embedder.md)       |
+| Chuẩn hoá tiếng Việt (NFC, bỏ dấu, tokenize)              | doctest trong `rag_core/text.py` |
+| Cấu hình                                                  | mục 4 bên dưới                   |
 
 ## 3. Module
 
-| File                  | Vai trò                                         | Docs                       |
-| --------------------- | ----------------------------------------------- | -------------------------- |
-| `app/config.py`       | đọc env `RAGCORE_*`, singleton `get_settings()` | mục 4                      |
-| `app/text.py`         | NFC, bỏ dấu, tokenize, `is_all_caps`            | doctest                    |
-| `app/pdf.py`          | PDF → `list[PageText]`                          | [pdf.md](pdf.md)           |
-| `app/markdown.py`     | markdown → `list[Block]`                        | [markdown.md](markdown.md) |
-| `app/chunker.py`      | block → `list[Chunk]`                           | [chunker.md](chunker.md)   |
-| `app/embedder.py`     | text → vector                                   | [embedder.md](embedder.md) |
-| `scripts/run_core.py` | chạy thử trên PDF thật                          | mục 5                      |
+| File                   | Vai trò                                         | Docs                       |
+| ---------------------- | ----------------------------------------------- | -------------------------- |
+| `rag_core/config.py`   | đọc env `RAGCORE_*`, singleton `get_settings()` | mục 4                      |
+| `rag_core/text.py`     | NFC, bỏ dấu, tokenize, `is_all_caps`            | doctest                    |
+| `rag_core/pdf.py`      | PDF → `list[PageText]`                          | [pdf.md](pdf.md)           |
+| `rag_core/markdown.py` | markdown → `list[Block]`                        | [markdown.md](markdown.md) |
+| `rag_core/chunker.py`  | block → `list[Chunk]`                           | [chunker.md](chunker.md)   |
+| `rag_core/embedder.py` | text → vector                                   | [embedder.md](embedder.md) |
+| `rag_core/cli.py`      | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
 
@@ -55,12 +55,18 @@ PDF
 ## 5. Lệnh chạy
 
 ```bash
-# từ src/rag-core
-..\..\.venv\Scripts\python.exe -m scripts.run_core --show 2
-..\..\.venv\Scripts\python.exe -m scripts.run_core --embed --show 0
-..\..\.venv\Scripts\python.exe -m scripts.run_core --save-md
+# cài một lần (editable, dùng .venv ở root)
+.\.venv\Scripts\python.exe -m pip install -e src/rag-core --no-build-isolation
 
-# từ root repo
+# chạy từ bất kỳ đâu
+rag-core --show 2
+rag-core --embed --show 0
+rag-core --save-md
+
+# không cài thì đứng ở src/rag-core
+python -m rag_core.cli --show 2
+
+# kiểm tra
 .\.venv\Scripts\python.exe -m pytest src/rag-core/tests -q
 .\.venv\Scripts\python.exe -m ruff check src/rag-core
 ```

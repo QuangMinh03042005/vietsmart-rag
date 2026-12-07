@@ -10,7 +10,7 @@ from typing import Any, cast
 
 import pymupdf4llm
 
-from app.text import normalize_text
+from rag_core.text import normalize_text
 
 logger = logging.getLogger(__name__)
 

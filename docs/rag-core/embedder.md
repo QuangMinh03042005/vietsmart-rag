@@ -13,7 +13,7 @@
 ## 2. Hợp đồng dữ liệu
 
 ```python
-from app.embedder import get_embedder
+from rag_core.embedder import get_embedder
 
 embedder = get_embedder()            # singleton, chỉ nạp model 1 lần
 vectors = embedder.embed(texts)      # ndarray float32, shape (n, 1024)
@@ -53,7 +53,7 @@ trích dẫn sạch.
 
 ```bash
 # embed thật toàn bộ 7 PDF
-..\..\.venv\Scripts\python.exe -m scripts.run_core --embed --show 0
+rag-core --embed --show 0
 
 # test nhanh bằng model nhỏ đã cache (không tải bge-m3)
 $env:RAGCORE_EMBED_MODEL="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
