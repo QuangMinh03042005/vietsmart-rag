@@ -1,0 +1,7 @@
+numpy
+pymupdf4llm
+sentence-transformers
+
+# dev
+pytest
+ruff
