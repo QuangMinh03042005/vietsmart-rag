@@ -66,8 +66,8 @@ Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, 
 ```
 src/rag-core/
   app/      config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
-  scripts/  run_core.py
-  tests/    test_markdown.py  test_chunker.py
+  scripts/  run_core.py          # python -m scripts.run_core [--embed]
+  tests/    test_text.py  test_markdown.py  test_chunker.py
 ```
 
 Chưa có: `store.py`, `index.py`, `rag.py`, `main.py` (DB + API, bước sau).

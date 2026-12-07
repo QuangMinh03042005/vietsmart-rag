@@ -1,0 +1,93 @@
+"""Chạy thử core trên PDF thật: parse -> chunk -> (tuỳ chọn) embed.
+
+Chạy từ src/rag-core: python -m scripts.run_core --embed
+"""
+
+import argparse
+import statistics
+import time
+from pathlib import Path
+
+from app.chunker import Chunk, build_embed_text, chunk_document
+from app.config import get_settings
+from app.pdf import PdfTextError, read_pdf_pages, write_markdown
+
+DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
+
+
+def _collect_pdfs(target: Path) -> list[Path]:
+    if target.is_file():
+        return [target]
+    return sorted(target.glob("*.pdf"))
+
+
+def _print_chunks(path: Path, chunks: list[Chunk], pages: int, chars: int, show: int) -> None:
+    sizes = [len(chunk.text) for chunk in chunks]
+    sections = len({chunk.section_path for chunk in chunks})
+    average = statistics.mean(sizes) if sizes else 0
+    print(f"\n=== {path.name} ===")
+    print(
+        f"trang={pages} ký_tự={chars} chunk={len(chunks)} "
+        f"section={sections} dài_tb={average:.0f} dài_max={max(sizes, default=0)}"
+    )
+    for chunk in chunks[:show]:
+        preview = chunk.text.replace("\n", " ")[:150]
+        print(f"  [#{chunk.ordinal} tr.{chunk.page_from}-{chunk.page_to}] {chunk.section_path}")
+        print(f"      {preview}...")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Chạy core RAG trên PDF text layer.")
+    parser.add_argument(
+        "target", nargs="?", default=str(DEFAULT_TARGET), help="file hoặc thư mục PDF"
+    )
+    parser.add_argument("--show", type=int, default=2, help="số chunk in ra mỗi file")
+    parser.add_argument("--embed", action="store_true", help="chạy embedder (tải model lần đầu)")
+    parser.add_argument("--save-md", action="store_true", help="lưu markdown đã parse vào data")
+    args = parser.parse_args()
+
+    settings = get_settings()
+    paths = _collect_pdfs(Path(args.target))
+    if not paths:
+        raise SystemExit(f"Không tìm thấy PDF nào trong {args.target}")
+
+    all_texts: list[str] = []
+    started = time.perf_counter()
+    for path in paths:
+        try:
+            pages = read_pdf_pages(path)
+        except PdfTextError as exc:
+            print(f"\n!!! {exc}")
+            continue
+        if args.save_md:
+            write_markdown(pages, settings.md_dir / f"{path.stem}.md")
+        chunks = chunk_document(
+            pages,
+            title=path.stem,
+            max_chars=settings.max_chunk_chars,
+            overlap_chars=settings.chunk_overlap_chars,
+            min_chars=settings.min_chunk_chars,
+        )
+        chars = sum(len(page.markdown) for page in pages)
+        _print_chunks(path, chunks, len(pages), chars, args.show)
+        all_texts.extend(build_embed_text(chunk, path.stem) for chunk in chunks)
+
+    parse_seconds = time.perf_counter() - started
+    print(f"\nTổng: {len(paths)} file, {len(all_texts)} chunk, parse+chunk {parse_seconds:.1f}s")
+
+    if args.embed:
+        from app.embedder import get_embedder
+
+        embedder = get_embedder()
+        embed_started = time.perf_counter()
+        vectors = embedder.embed(all_texts)
+        elapsed = time.perf_counter() - embed_started
+        print(
+            f"Embedding: shape={vectors.shape} dtype={vectors.dtype} "
+            f"norm=[{vectors.sum(axis=1).min():.3f}..{vectors.sum(axis=1).max():.3f}] "
+            f"thời_gian={elapsed:.1f}s"
+        )
+
+
+if __name__ == "__main__":
+    main()
