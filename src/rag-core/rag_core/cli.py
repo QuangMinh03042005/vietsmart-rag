@@ -6,6 +6,7 @@ hoặc: python -m rag_core.cli --show 2  (đứng ở src/rag-core)
 
 import argparse
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -38,6 +39,9 @@ def _print_chunks(path: Path, chunks: list[Chunk], pages: int, chars: int, show:
 
 
 def main() -> None:
+    # console Windows mặc định cp1252 -> ép UTF-8 để in tiếng Việt
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Chạy core RAG trên PDF text layer.")
     parser.add_argument(
         "target", nargs="?", default=str(DEFAULT_TARGET), help="file hoặc thư mục PDF"
