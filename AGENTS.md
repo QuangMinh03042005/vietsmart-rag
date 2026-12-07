@@ -1,85 +1,89 @@
 # AGENTS.md — vietsmart-rag
 
-Hệ thống tra cứu tài liệu thông minh, cá nhân nhưng hướng production.
-Microservice hiện tại: `src/rag-core` (RAG core).
+Hệ thống tra cứu tài liệu thông minh, cá nhân nhưng hướng production. Microservice hiện tại:
+`src/rag-core` (RAG core).
 
 ## Phạm vi v1 (không tự mở rộng)
 
 - PDF **có text layer**, tiếng Việt. Không OCR, không DOCX/XLSX.
 - Core trước: text → chunk → embed. DB, search index, API làm ở bước sau.
-- Cấm dùng framework RAG (LangChain, LlamaIndex, hay tương tự).
-  Thuật toán cốt lõi (chunking, BM25, cosine, RRF, prompt) **tự viết**.
+- Cấm dùng framework RAG (LangChain, LlamaIndex, hay tương tự). Thuật toán cốt lõi (chunking, BM25,
+  cosine, RRF, prompt) **tự viết**.
 - Thư viện được phép: `pymupdf4llm` (parse), `sentence-transformers` (chạy model),
-  `fastapi`/`uvicorn` (sau), `httpx`, `pytest`, `ruff`, `numpy`.
-  Thêm dependency mới → hỏi trước.
+  `fastapi`/`uvicorn` (sau), `httpx`, `pytest`, `ruff`, `numpy`. Thêm dependency mới → hỏi trước.
 
 ## Quy ước đặt tên
 
-| Loại | Quy ước | Ví dụ |
-| --- | --- | --- |
-| Thư mục/package | snake_case, chữ thường | `app/` |
-| Module | snake_case, danh từ theo vai trò (số ít) | `text.py`, `chunker.py`, `embedder.py`, `store.py`, `index.py`, `rag.py`, `main.py` |
-| Hàm | động từ + đối tượng | `chunk_pages`, `embed_texts`, `search_chunks`, `build_prompt` |
-| Hàm private | `_` + động từ | `_split_at_khoan`, `_strip_markdown` |
-| Class / dataclass | PascalCase, danh từ số ít | `Chunk`, `PageText`, `SearchHit`, `Citation` |
-| Hằng số | UPPER_SNAKE | `MAX_CHUNK_CHARS`, `RRF_K`, `BM25_K1` |
-| Biến | snake_case, đủ nghĩa | `page_from`, `score_dense`, `section_path` |
-| Env var | `RAGCORE_` + UPPER_SNAKE | `RAGCORE_DB_PATH` |
-| Test | `test_<hành_vi>_<điều_kiện>` | `test_chunk_keeps_table_intact` |
+| Loại              | Quy ước                                  | Ví dụ                                                                               |
+| ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Thư mục/package   | snake_case, chữ thường                   | `app/`                                                                              |
+| Module            | snake_case, danh từ theo vai trò (số ít) | `text.py`, `chunker.py`, `embedder.py`, `store.py`, `index.py`, `rag.py`, `main.py` |
+| Hàm               | động từ + đối tượng                      | `chunk_pages`, `embed_texts`, `search_chunks`, `build_prompt`                       |
+| Hàm private       | `_` + động từ                            | `_split_at_khoan`, `_strip_markdown`                                                |
+| Class / dataclass | PascalCase, danh từ số ít                | `Chunk`, `PageText`, `SearchHit`, `Citation`                                        |
+| Hằng số           | UPPER_SNAKE                              | `MAX_CHUNK_CHARS`, `RRF_K`, `BM25_K1`                                               |
+| Biến              | snake_case, đủ nghĩa                     | `page_from`, `score_dense`, `section_path`                                          |
+| Env var           | `RAGCORE_` + UPPER_SNAKE                 | `RAGCORE_DB_PATH`                                                                   |
+| Test              | `test_<hành_vi>_<điều_kiện>`             | `test_chunk_keeps_table_intact`                                                     |
 
-Viết tắt chỉ dùng khi là thuật ngữ: `pdf`, `md`, `bm25`, `rrf`, `tf`,
-`idf`, `df`, `k1`, `b`, `top_k`.
-Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, docstring, thông báo lỗi
-dùng **tiếng Việt**.
+Viết tắt chỉ dùng khi là thuật ngữ: `pdf`, `md`, `bm25`, `rrf`, `tf`, `idf`, `df`, `k1`, `b`,
+`top_k`. Tên định danh (module, hàm, biến, class) dùng **tiếng Anh**; comment, docstring, thông báo
+lỗi dùng **tiếng Việt**.
 
 ## Kiểu dữ liệu (bắt buộc)
 
 - Mọi tham số và giá trị trả về đều có type hint, kể cả `-> None`.
-- Python 3.12: dùng `list[Chunk]`, `str | None`, `dict[str, int]`.
-  Cấm `List`, `Optional`, `Dict`, `Union` từ `typing`.
-- Đối tượng miền: `@dataclass(frozen=True, slots=True)`.
-  Dữ liệu qua HTTP (giai đoạn sau): pydantic model.
+- Python 3.12: dùng `list[Chunk]`, `str | None`, `dict[str, int]`. Cấm `List`, `Optional`, `Dict`,
+  `Union` từ `typing`.
+- Đối tượng miền: `@dataclass(frozen=True, slots=True)`. Dữ liệu qua HTTP (giai đoạn sau): pydantic
+  model.
 - `Any` chỉ ở biên parse dữ liệu ngoài (`markdown`, `pdf`) và phải có comment lý do.
 - Trả nhiều giá trị → dataclass, không trả tuple dài hơn 2.
 - Không mutate tham số. Hàm trong `text.py`/`chunker.py` là hàm thuần (không I/O).
 
 ## Code style
 
-- `ruff format` + `ruff check` phải sạch trước khi kết thúc việc.
-  Lệnh:
+- `ruff format` + `ruff check` phải sạch trước khi kết thúc việc. Lệnh:
   `.\.venv\Scripts\python.exe -m ruff format src/rag-core`
   `.\.venv\Scripts\python.exe -m ruff check --fix src/rag-core`
 - Hàm ≤ 50 dòng, file ≤ 300 dòng, lồng ≤ 3 cấp. Vượt → tách hàm.
 - Không global mutable state; singleton lười qua `get_embedder()`, `get_settings()`.
 - Log bằng `logging`, không `print` (chỉ `scripts/` được print).
 - Docstring 1 dòng nêu mục đích. Comment giải thích **vì sao**, không kể lại code.
-- Lỗi: raise `ValueError`/`IngestError` với thông điệp tiếng Việt, kèm ngữ cảnh
-  (tên file, số trang). Không nuốt exception.
+- Lỗi: raise `ValueError`/`IngestError` với thông điệp tiếng Việt, kèm ngữ cảnh (tên file, số
+  trang). Không nuốt exception.
 
 ## Tài liệu
 
-Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong code chỉ giữ
-docstring ngắn (2–4 dòng) và comment 1 dòng cho chỗ dễ sai, kèm dòng
-`Chi tiết: docs/rag-core/<module>.md`.
+Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong code chỉ giữ docstring ngắn
+(2–4 dòng) và comment 1 dòng cho chỗ dễ sai, kèm dòng `Chi tiết: docs/rag-core/<module>.md`.
 
-| Code | Docs |
-| --- | --- |
-| `app/pdf.py` | `docs/rag-core/pdf.md` |
-| `app/markdown.py` | `docs/rag-core/markdown.md` |
-| `app/chunker.py` | `docs/rag-core/chunker.md` |
-| `app/embedder.py` | `docs/rag-core/embedder.md` |
+| Code                           | Docs                                              |
+| ------------------------------ | ------------------------------------------------- |
+| `app/pdf.py`                   | `docs/rag-core/pdf.md`                            |
+| `app/markdown.py`              | `docs/rag-core/markdown.md`                       |
+| `app/chunker.py`               | `docs/rag-core/chunker.md`                        |
+| `app/embedder.py`              | `docs/rag-core/embedder.md`                       |
 | `app/config.py`, `app/text.py` | `docs/rag-core/index.md` (bảng cấu hình), doctest |
 
 - Đổi hành vi, tham số hoặc bẫy → cập nhật doc tương ứng **trong cùng commit**.
 - Docs không chép lại chữ ký hàm; chỉ nêu khái niệm, quy tắc, bẫy, ví dụ chạy.
-- Markdown: một H1 mỗi file, heading tăng dần, code fence ghi ngôn ngữ, bảng có
-  dòng `| --- |`, dòng ≤ 100 ký tự (không tính dòng bảng), không trailing space,
-  một dòng trống giữa các block, tên file snake_case.
+- Markdown: một H1 mỗi file, heading tăng dần, code fence ghi ngôn ngữ, bảng có dòng `| --- |`, dòng
+  ≤ 100 ký tự (không tính dòng bảng), không trailing space, một dòng trống giữa các block, tên file
+  snake_case.
+
+### Format
+
+`npx --yes prettier@3 --write "docs/**/*.md" "AGENTS.md"`
+
+Config ở `.prettierrc.json` (`printWidth: 100`, `proseWrap: always`, `endOfLine: lf`). Lần đầu cần
+mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trước khi commit.
 
 ## Kiểm chứng
 
 - `pytest src/rag-core/tests -q` pass.
 - `python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
+- `npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"` pass.
 - Test không tải model, không gọi mạng: embedder giả (fixture trong `conftest.py`).
 - Ví dụ `>>>` trong docstring phải chạy đúng (`tests/test_text_doctest.py` gọi `doctest.testmod`).
 - Nghiệm thu trên dữ liệu thật: 7 PDF trong `data/raw/pdf`.
@@ -99,5 +103,5 @@ Chưa có: `store.py`, `index.py`, `rag.py`, `main.py` (DB + API, bước sau).
 
 ## Git (khi khởi tạo)
 
-Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `chore:`.
-Một commit = một thay đổi có nghĩa, thông điệp ngắn gọn.
+Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `chore:`. Một commit = một thay đổi có
+nghĩa, thông điệp ngắn gọn.

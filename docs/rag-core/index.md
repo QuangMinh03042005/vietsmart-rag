@@ -1,7 +1,7 @@
 # rag-core — tổng quan pipeline
 
-Service tra cứu tài liệu PDF text tiếng Việt. Thuật toán cốt lõi (tách markdown,
-chunking, BM25, cosine, RRF) tự viết, không dùng framework RAG.
+Service tra cứu tài liệu PDF text tiếng Việt. Thuật toán cốt lõi (tách markdown, chunking, BM25,
+cosine, RRF) tự viết, không dùng framework RAG.
 
 ## 1. Luồng dữ liệu
 
@@ -19,38 +19,38 @@ PDF
 
 ## 2. Đọc gì khi nào
 
-| Muốn hiểu | Đọc |
-| --- | --- |
-| Vì sao extract ra markdown như vậy, xử lý PDF scan ra sao | [pdf.md](pdf.md) |
-| Vì sao phải tự parse markdown, 6 loại block | [markdown.md](markdown.md) |
-| Chunk được cắt theo quy tắc nào, ví dụ thật | [chunker.md](chunker.md) |
-| Model nào, chi phí, vector lưu thế nào | [embedder.md](embedder.md) |
-| Chuẩn hoá tiếng Việt (NFC, bỏ dấu, tokenize) | doctest trong `app/text.py` |
-| Cấu hình | mục 4 bên dưới |
+| Muốn hiểu                                                 | Đọc                         |
+| --------------------------------------------------------- | --------------------------- |
+| Vì sao extract ra markdown như vậy, xử lý PDF scan ra sao | [pdf.md](pdf.md)            |
+| Vì sao phải tự parse markdown, 6 loại block               | [markdown.md](markdown.md)  |
+| Chunk được cắt theo quy tắc nào, ví dụ thật               | [chunker.md](chunker.md)    |
+| Model nào, chi phí, vector lưu thế nào                    | [embedder.md](embedder.md)  |
+| Chuẩn hoá tiếng Việt (NFC, bỏ dấu, tokenize)              | doctest trong `app/text.py` |
+| Cấu hình                                                  | mục 4 bên dưới              |
 
 ## 3. Module
 
-| File | Vai trò | Docs |
-| --- | --- | --- |
-| `app/config.py` | đọc env `RAGCORE_*`, singleton `get_settings()` | mục 4 |
-| `app/text.py` | NFC, bỏ dấu, tokenize, `is_all_caps` | doctest |
-| `app/pdf.py` | PDF → `list[PageText]` | [pdf.md](pdf.md) |
-| `app/markdown.py` | markdown → `list[Block]` | [markdown.md](markdown.md) |
-| `app/chunker.py` | block → `list[Chunk]` | [chunker.md](chunker.md) |
-| `app/embedder.py` | text → vector | [embedder.md](embedder.md) |
-| `scripts/run_core.py` | chạy thử trên PDF thật | mục 5 |
+| File                  | Vai trò                                         | Docs                       |
+| --------------------- | ----------------------------------------------- | -------------------------- |
+| `app/config.py`       | đọc env `RAGCORE_*`, singleton `get_settings()` | mục 4                      |
+| `app/text.py`         | NFC, bỏ dấu, tokenize, `is_all_caps`            | doctest                    |
+| `app/pdf.py`          | PDF → `list[PageText]`                          | [pdf.md](pdf.md)           |
+| `app/markdown.py`     | markdown → `list[Block]`                        | [markdown.md](markdown.md) |
+| `app/chunker.py`      | block → `list[Chunk]`                           | [chunker.md](chunker.md)   |
+| `app/embedder.py`     | text → vector                                   | [embedder.md](embedder.md) |
+| `scripts/run_core.py` | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
 
-| Biến | Mặc định | Ý nghĩa |
-| --- | --- | --- |
-| `RAGCORE_DATA_DIR` | `<repo>/data/rag-core` | nơi chứa `md/` và `pdfs/` |
-| `RAGCORE_EMBED_MODEL` | `BAAI/bge-m3` | đổi model phải re-embed toàn bộ |
-| `RAGCORE_EMBED_DEVICE` | `cpu` | `cuda` nếu có GPU |
-| `RAGCORE_EMBED_BATCH` | `16` | tăng 32 nếu RAM dư, giảm nếu OOM |
-| `RAGCORE_MAX_CHUNK_CHARS` | `1200` | ≈ 400 token bge-m3 |
-| `RAGCORE_CHUNK_OVERLAP` | `150` | overlap giữa 2 chunk liền kề |
-| `RAGCORE_MIN_CHUNK_CHARS` | `30` | chunk ngắn hơn bị bỏ |
+| Biến                      | Mặc định               | Ý nghĩa                          |
+| ------------------------- | ---------------------- | -------------------------------- |
+| `RAGCORE_DATA_DIR`        | `<repo>/data/rag-core` | nơi chứa `md/` và `pdfs/`        |
+| `RAGCORE_EMBED_MODEL`     | `BAAI/bge-m3`          | đổi model phải re-embed toàn bộ  |
+| `RAGCORE_EMBED_DEVICE`    | `cpu`                  | `cuda` nếu có GPU                |
+| `RAGCORE_EMBED_BATCH`     | `16`                   | tăng 32 nếu RAM dư, giảm nếu OOM |
+| `RAGCORE_MAX_CHUNK_CHARS` | `1200`                 | ≈ 400 token bge-m3               |
+| `RAGCORE_CHUNK_OVERLAP`   | `150`                  | overlap giữa 2 chunk liền kề     |
+| `RAGCORE_MIN_CHUNK_CHARS` | `30`                   | chunk ngắn hơn bị bỏ             |
 
 ## 5. Lệnh chạy
 
@@ -69,15 +69,15 @@ PDF
 
 Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 
-| Chỉ số | Giá trị |
-| --- | --- |
-| Tổng chunk | 98 |
-| Quy chế 27 trang | 71 chunk, 26/26 Điều được nhận đúng |
-| Thời gian parse + chunk 7 file | 11.7s |
-| Ký tự marker rác còn trong chunk | 0 |
-| Test | 16 passed, ruff sạch |
+| Chỉ số                           | Giá trị                             |
+| -------------------------------- | ----------------------------------- |
+| Tổng chunk                       | 98                                  |
+| Quy chế 27 trang                 | 71 chunk, 26/26 Điều được nhận đúng |
+| Thời gian parse + chunk 7 file   | 11.7s                               |
+| Ký tự marker rác còn trong chunk | 0                                   |
+| Test                             | 16 passed, ruff sạch                |
 
 ## 7. Chưa có (bước sau)
 
-`store.py` (SQLite), `index.py` (BM25 + cosine + RRF), `rag.py`,
-`main.py` (FastAPI). Phần này chưa thiết kế xong nên chưa có docs.
+`store.py` (SQLite), `index.py` (BM25 + cosine + RRF), `rag.py`, `main.py` (FastAPI). Phần này chưa
+thiết kế xong nên chưa có docs.
