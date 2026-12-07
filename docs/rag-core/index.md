@@ -30,16 +30,18 @@ PDF
 
 ## 3. Module
 
-| File                   | Vai trò                                         | Docs                       |
-| ---------------------- | ----------------------------------------------- | -------------------------- |
-| `rag_core/config.py`   | đọc env `RAGCORE_*`, singleton `get_settings()` | mục 4                      |
-| `rag_core/text.py`     | NFC, bỏ dấu, tokenize, `is_all_caps`            | doctest                    |
-| `rag_core/pdf.py`      | PDF → `list[PageText]`                          | [pdf.md](pdf.md)           |
-| `rag_core/markdown.py` | markdown → `list[Block]`                        | [markdown.md](markdown.md) |
-| `rag_core/chunker.py`  | block → `list[Chunk]`                           | [chunker.md](chunker.md)   |
-| `rag_core/embedder.py` | text → vector                                   | [embedder.md](embedder.md) |
-| `rag_core/dump.py`     | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
-| `rag_core/cli.py`      | chạy thử trên PDF thật                          | mục 5                      |
+| File                     | Vai trò                                         | Docs                       |
+| ------------------------ | ----------------------------------------------- | -------------------------- |
+| `rag_core/config.py`     | đọc env `RAGCORE_*`, singleton `get_settings()` | mục 4                      |
+| `rag_core/text.py`       | NFC, bỏ dấu, tokenize, `is_all_caps`            | doctest                    |
+| `rag_core/pdf.py`        | PDF → `list[PageText]`                          | [pdf.md](pdf.md)           |
+| `rag_core/markdown.py`   | markdown → `list[Block]`                        | [markdown.md](markdown.md) |
+| `rag_core/chunker.py`    | block → `list[Chunk]`                           | [chunker.md](chunker.md)   |
+| `rag_core/embedder.py`   | text → vector                                   | [embedder.md](embedder.md) |
+| `rag_core/index.py`      | BM25 + cosine + RRF, xếp hạng kết quả           | [search.md](search.md)     |
+| `rag_core/embedcache.py` | cache vector theo hash nội dung                 | [search.md](search.md)     |
+| `rag_core/dump.py`       | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
+| `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
 
@@ -64,6 +66,7 @@ rag-core --show 2
 rag-core --embed --show 0
 rag-core --save-md
 rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
+rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
 
 # không cài thì đứng ở src/rag-core
 python -m rag_core.cli --show 2

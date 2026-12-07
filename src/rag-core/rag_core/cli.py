@@ -13,6 +13,7 @@ from pathlib import Path
 from rag_core.chunker import Chunk, build_embed_text, chunk_document
 from rag_core.config import get_settings
 from rag_core.dump import DocSummary, summarize, write_chunks, write_summary
+from rag_core.index import ChunkIndex, SearchHit
 from rag_core.pdf import PdfTextError, read_pdf_pages, write_markdown
 
 DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
@@ -39,6 +40,42 @@ def _print_chunks(path: Path, chunks: list[Chunk], pages: int, chars: int, show:
         print(f"      {preview}...")
 
 
+def _print_hits(query: str, hits: list[SearchHit]) -> None:
+    print(f"\n=== Truy vấn: {query} ===")
+    if not hits:
+        print("  (không có kết quả)")
+        return
+    for hit in hits:
+        chunk = hit.chunk
+        snippet = chunk.text.replace("\n", " ")[:180]
+        flag = "  [weak]" if hit.weak_match else ""
+        print(
+            f"[{hit.rank}] fused={hit.score_fused:.4f} dense={hit.score_dense:.3f} "
+            f"bm25={hit.score_bm25:.2f}{flag}"
+        )
+        print(f"    {chunk.section_path} | tr.{chunk.page_from}-{chunk.page_to}")
+        print(f"    {snippet}...")
+
+
+def _run_search(query: str, chunks: list[Chunk], texts: list[str], top_k: int) -> None:
+    from rag_core.embedcache import load_or_embed
+    from rag_core.embedder import get_embedder
+
+    if not chunks:
+        print("\nKhông có chunk nào để tìm kiếm.")
+        return
+    settings = get_settings()
+    embedder = get_embedder()
+    started = time.perf_counter()
+    vectors = load_or_embed(texts, settings.embedding_cache, embedder)
+    index = ChunkIndex(chunks, vectors)
+    query_vector = embedder.embed([query])[0]
+    elapsed = time.perf_counter() - started
+    hits = index.search(query, query_vector, top_k=top_k)
+    _print_hits(query, hits)
+    print(f"\nChỉ mục in-memory: {len(index)} chunk, chuẩn bị + truy vấn {elapsed:.1f}s")
+
+
 def main() -> None:
     # console Windows mặc định cp1252 -> ép UTF-8 để in tiếng Việt
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -53,6 +90,8 @@ def main() -> None:
     parser.add_argument(
         "--save-chunks", action="store_true", help="xuất chunk ra data/rag-core/chunks để review"
     )
+    parser.add_argument("--search", help="chạy tìm kiếm hybrid với câu truy vấn này")
+    parser.add_argument("--top-k", type=int, default=5, help="số kết quả trả về (mặc định 5)")
     args = parser.parse_args()
 
     settings = get_settings()
@@ -61,6 +100,7 @@ def main() -> None:
         raise SystemExit(f"Không tìm thấy PDF nào trong {args.target}")
 
     all_texts: list[str] = []
+    all_chunks: list[Chunk] = []
     summaries: list[DocSummary] = []
     started = time.perf_counter()
     for path in paths:
@@ -81,6 +121,7 @@ def main() -> None:
         chars = sum(len(page.markdown) for page in pages)
         _print_chunks(path, chunks, len(pages), chars, args.show)
         all_texts.extend(build_embed_text(chunk, path.stem) for chunk in chunks)
+        all_chunks.extend(chunks)
         if args.save_chunks:
             json_path, md_path = write_chunks(path.stem, chunks, settings.chunks_dir)
             summaries.append(summarize(path.stem, len(pages), chunks))
@@ -92,6 +133,9 @@ def main() -> None:
     if args.save_chunks:
         summary_path = write_summary(summaries, settings.chunks_dir)
         print(f"Đã ghi tổng hợp: {summary_path}")
+
+    if args.search:
+        _run_search(args.search, all_chunks, all_texts, args.top_k)
 
     if args.embed:
         from rag_core.embedder import get_embedder

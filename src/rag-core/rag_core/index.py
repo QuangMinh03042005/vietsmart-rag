@@ -1,0 +1,106 @@
+"""Tìm kiếm hybrid: BM25 tự viết + cosine + RRF.
+
+Chi tiết công thức và cách chỉnh: docs/rag-core/search.md
+"""
+
+import math
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from rag_core.chunker import Chunk
+from rag_core.text import tokenize
+
+BM25_K1 = 1.5
+BM25_B = 0.75
+RRF_K = 60
+DENSE_WEIGHT = 1.0
+BM25_WEIGHT = 0.7
+WEAK_MATCH_DENSE = 0.35
+_CANDIDATE_FACTOR = 4
+
+
+@dataclass(frozen=True, slots=True)
+class SearchHit:
+    chunk: Chunk
+    rank: int
+    score_dense: float
+    score_bm25: float
+    score_fused: float
+    weak_match: bool
+
+
+class ChunkIndex:
+    """Chỉ mục trong RAM: ma trận vector + thống kê BM25."""
+
+    def __init__(self, chunks: Sequence[Chunk], vectors: np.ndarray) -> None:
+        if len(chunks) != len(vectors):
+            raise ValueError(f"Số chunk ({len(chunks)}) khác số vector ({len(vectors)})")
+        self._chunks = list(chunks)
+        self._vectors = np.ascontiguousarray(vectors, dtype=np.float32)
+        self._term_freqs = [Counter(tokenize(chunk.text)) for chunk in self._chunks]
+        self._lengths = np.array([len(tf) for tf in self._term_freqs], dtype=np.float32)
+        self._avg_length = float(self._lengths.mean()) if self._chunks else 0.0
+        doc_freq: Counter[str] = Counter()
+        for term_freq in self._term_freqs:
+            doc_freq.update(term_freq.keys())
+        total = len(self._chunks)
+        self._idf = {
+            term: math.log(1 + (total - freq + 0.5) / (freq + 0.5))
+            for term, freq in doc_freq.items()
+        }
+
+    def __len__(self) -> int:
+        return len(self._chunks)
+
+    def dense_scores(self, query_vector: np.ndarray) -> np.ndarray:
+        """Cosine similarity, vector đã chuẩn hoá nên chỉ là dot product."""
+        query = np.asarray(query_vector, dtype=np.float32)
+        return self._vectors @ query
+
+    def bm25_scores(self, query: str) -> np.ndarray:
+        """Điểm BM25 cho từng chunk với các token không dấu của query."""
+        scores = np.zeros(len(self._chunks), dtype=np.float32)
+        if not self._chunks:
+            return scores
+        for term in set(tokenize(query)):
+            idf = self._idf.get(term)
+            if idf is None:
+                continue
+            tf = np.array([freq.get(term, 0) for freq in self._term_freqs], dtype=np.float32)
+            norm = BM25_K1 * (1 - BM25_B + BM25_B * self._lengths / self._avg_length)
+            scores += idf * tf * (BM25_K1 + 1) / (tf + norm)
+        return scores
+
+    def search(self, query: str, query_vector: np.ndarray, *, top_k: int = 8) -> list[SearchHit]:
+        """Hợp nhất dense + BM25 bằng RRF, trả top_k hit đã xếp hạng."""
+        if not self._chunks:
+            return []
+        dense = self.dense_scores(query_vector)
+        lexical = self.bm25_scores(query)
+        limit = max(top_k * _CANDIDATE_FACTOR, top_k)
+        dense_order = np.argsort(-dense)[:limit]
+        lexical_order = np.argsort(-lexical)[:limit]
+
+        fused: dict[int, float] = {}
+        for rank, idx in enumerate(dense_order, start=1):
+            fused[int(idx)] = fused.get(int(idx), 0.0) + DENSE_WEIGHT / (RRF_K + rank)
+        for rank, idx in enumerate(lexical_order, start=1):
+            if lexical[idx] <= 0:
+                continue
+            fused[int(idx)] = fused.get(int(idx), 0.0) + BM25_WEIGHT / (RRF_K + rank)
+
+        ordered = sorted(fused.items(), key=lambda item: (-item[1], -dense[item[0]]))[:top_k]
+        return [
+            SearchHit(
+                chunk=self._chunks[idx],
+                rank=rank,
+                score_dense=float(dense[idx]),
+                score_bm25=float(lexical[idx]),
+                score_fused=float(score),
+                weak_match=bool(dense[idx] < WEAK_MATCH_DENSE),
+            )
+            for rank, (idx, score) in enumerate(ordered, start=1)
+        ]
