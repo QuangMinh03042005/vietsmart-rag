@@ -12,6 +12,7 @@ from pathlib import Path
 
 from rag_core.chunker import Chunk, build_embed_text, chunk_document
 from rag_core.config import get_settings
+from rag_core.dump import DocSummary, summarize, write_chunks, write_summary
 from rag_core.pdf import PdfTextError, read_pdf_pages, write_markdown
 
 DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
@@ -49,6 +50,9 @@ def main() -> None:
     parser.add_argument("--show", type=int, default=2, help="số chunk in ra mỗi file")
     parser.add_argument("--embed", action="store_true", help="chạy embedder (tải model lần đầu)")
     parser.add_argument("--save-md", action="store_true", help="lưu markdown đã parse vào data")
+    parser.add_argument(
+        "--save-chunks", action="store_true", help="xuất chunk ra data/rag-core/chunks để review"
+    )
     args = parser.parse_args()
 
     settings = get_settings()
@@ -57,6 +61,7 @@ def main() -> None:
         raise SystemExit(f"Không tìm thấy PDF nào trong {args.target}")
 
     all_texts: list[str] = []
+    summaries: list[DocSummary] = []
     started = time.perf_counter()
     for path in paths:
         try:
@@ -76,9 +81,17 @@ def main() -> None:
         chars = sum(len(page.markdown) for page in pages)
         _print_chunks(path, chunks, len(pages), chars, args.show)
         all_texts.extend(build_embed_text(chunk, path.stem) for chunk in chunks)
+        if args.save_chunks:
+            json_path, md_path = write_chunks(path.stem, chunks, settings.chunks_dir)
+            summaries.append(summarize(path.stem, len(pages), chunks))
+            print(f"  ↳ đã ghi {json_path.name} và {md_path.name}")
 
     parse_seconds = time.perf_counter() - started
     print(f"\nTổng: {len(paths)} file, {len(all_texts)} chunk, parse+chunk {parse_seconds:.1f}s")
+
+    if args.save_chunks:
+        summary_path = write_summary(summaries, settings.chunks_dir)
+        print(f"Đã ghi tổng hợp: {summary_path}")
 
     if args.embed:
         from rag_core.embedder import get_embedder

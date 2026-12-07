@@ -67,7 +67,24 @@ Chunk(
 - **Overlap tạo nội dung lặp** giữa 2 chunk liền kề — đúng thiết kế, không phải bug.
 - Chương có tiêu đề 2 dòng: chỉ nối heading **ngay sau** chapter.
 
-## 6. Kiểm chứng
+## 6. Xuất chunk để review
+
+```powershell
+rag-core --save-chunks --show 0
+```
+
+Ghi ra `data/rag-core/chunks/` (đã gitignore):
+
+| File                | Dùng để                                                            |
+| ------------------- | ------------------------------------------------------------------ |
+| `_summary.json`     | số trang/chunk/section, dài tb/max của từng tài liệu               |
+| `<tên>.chunks.json` | mảng chunk đầy đủ, `ensure_ascii=False`, đúng thứ tự               |
+| `<tên>.chunks.md`   | bản đọc: `[#n] tr.A–B · N ký tự` + section + text trong code block |
+
+JSON dùng lại cho `store.py` sau này; Markdown để mắt người soát ranh giới Điều/Khoản và phát hiện
+chunk lẫn phần thể thức.
+
+## 7. Kiểm chứng
 
 ```bash
 .\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_chunker.py -q

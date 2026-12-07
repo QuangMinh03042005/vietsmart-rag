@@ -38,6 +38,7 @@ PDF
 | `rag_core/markdown.py` | markdown → `list[Block]`                        | [markdown.md](markdown.md) |
 | `rag_core/chunker.py`  | block → `list[Chunk]`                           | [chunker.md](chunker.md)   |
 | `rag_core/embedder.py` | text → vector                                   | [embedder.md](embedder.md) |
+| `rag_core/dump.py`     | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
 | `rag_core/cli.py`      | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -62,6 +63,7 @@ PDF
 rag-core --show 2
 rag-core --embed --show 0
 rag-core --save-md
+rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
 
 # không cài thì đứng ở src/rag-core
 python -m rag_core.cli --show 2
