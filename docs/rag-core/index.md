@@ -41,6 +41,7 @@ PDF
 | `rag_core/index.py`      | BM25 + cosine + RRF, xếp hạng kết quả           | [search.md](search.md)     |
 | `rag_core/embedcache.py` | cache vector theo hash nội dung                 | [search.md](search.md)     |
 | `rag_core/dump.py`       | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
+| `rag_core/store.py`      | SQLite lưu tài liệu, chunk, vector              | [store.md](store.md)       |
 | `rag_core/eval.py`       | Recall@k, MRR, abstain trên bộ câu hỏi viết tay | [eval.md](eval.md)         |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
@@ -88,9 +89,10 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
 | Thời gian parse + chunk 7 file     | 11.7s                                                 |
 | Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 42 passed, ruff sạch                                  |
+| Test                               | 51 passed, ruff sạch                                  |
+| SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |
 | Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
 
 ## 7. Chưa có (bước sau)
 
-`store.py` (SQLite), `rag.py` (chat/answer), `main.py` (FastAPI).
+`rag.py` (chat/answer), `main.py` (FastAPI), CLI `--ingest`.

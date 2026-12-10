@@ -26,6 +26,7 @@ class Chunk:
     page_to: int
     section_path: str
     document: str = ""
+    document_id: str = ""
 
 
 @dataclass(slots=True)
