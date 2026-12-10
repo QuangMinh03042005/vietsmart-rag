@@ -75,26 +75,35 @@ CREATE INDEX idx_chunks_document ON chunks(document_id);
    để lại tài liệu rác.
 4. Kiểm tra trước khi ghi: số chunk = số vector, vector là ma trận 2 chiều.
 
-## 5. Nạp corpus
+## 5. Ghi dữ liệu qua CLI
+
+```powershell
+rag-core --ingest                     # nạp toàn bộ data/raw/pdf
+rag-core --ingest <file.pdf> --force  # nạp lại, thay bản cũ
+```
+
+Kết quả in: file nào nạp/bỏ qua/lỗi, số tài liệu, số chunk, kích thước DB.
+
+## 6. Nạp corpus
 
 `load_corpus()` trả `(list[Chunk], np.ndarray float32)`, sắp theo
 `(created_at, document_id, ordinal)` để thứ tự ổn định giữa các lần chạy. Mỗi `Chunk` được điền
 `document` (tiêu đề) và `document_id` (uuid) từ DB. Corpus trộn nhiều số chiều → raise lỗi rõ ràng
 thay vì crash mơ hồ ở `np.stack`.
 
-## 6. Kiểm tra tương thích
+## 7. Kiểm tra tương thích
 
 `check_compat(embedding_model)` trả danh sách tài liệu có `embedding_model` hoặc `pipeline_version`
 khác hiện tại — tức là phải re-ingest trước khi search.
 
-## 7. Chưa có (để bước sau)
+## 8. Chưa có (để bước sau)
 
 - `doc_versions`: lịch sử nội dung của cùng một văn bản khi bản mới thay bản cũ.
 - Bảng `collections`/`users`: multi-tenant, phân quyền.
 - FTS5/ANN: chỉ cần khi corpus lớn hơn vài chục nghìn chunk.
 - `ingest_jobs`: ingest nền cho API (v1 chạy đồng bộ).
 
-## 8. Số liệu thực đo
+## 9. Số liệu thực đo
 
 Ingest 7 PDF thật vào `data/rag-core/rag.db`:
 
@@ -106,7 +115,7 @@ Ingest 7 PDF thật vào `data/rag-core/rag.db`:
 | `check_compat("BAAI/bge-m3")` | `[]` (không lệch)                     |
 | Test                          | 10 test riêng cho store, tổng 51 test |
 
-## 9. Kiểm chứng
+## 10. Kiểm chứng
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_store.py -q

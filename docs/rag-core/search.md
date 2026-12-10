@@ -62,7 +62,9 @@ score(d) = Σ w_i / (k + rank_i(d)),  k = 60, w_dense = 1.0, w_bm25 = 0.5
 rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5 --show 0
 ```
 
-Lần đầu tải bge-m3 (~2.3GB) và embed 98 chunk; các lần sau chỉ embed câu truy vấn.
+Search đọc chunk + vector từ `data/rag-core/rag.db` (phải chạy `rag-core --ingest` trước), không
+parse PDF lại. Đo thực tế: lệnh mất **6.1s**, phần lớn là nạp bge-m3; khi model đã nạp (eval 21 câu)
+mỗi truy vấn khoảng **0.03–0.05s**.
 
 ### 7.1 Kết quả chạy thử (7 PDF, 98 chunk, bge-m3 CPU)
 

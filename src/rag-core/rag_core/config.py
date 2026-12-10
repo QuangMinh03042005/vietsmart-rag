@@ -19,6 +19,7 @@ class Settings:
     pdf_dir: Path
     chunks_dir: Path
     embedding_cache: Path
+    db_path: Path
     embed_model: str
     embed_device: str
     embed_batch_size: int
@@ -47,6 +48,7 @@ def get_settings() -> Settings:
         pdf_dir=data_dir / "pdfs",
         chunks_dir=data_dir / "chunks",
         embedding_cache=data_dir / "embeddings.npz",
+        db_path=data_dir / "rag.db",
         embed_model=os.getenv("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
         embed_device=os.getenv("RAGCORE_EMBED_DEVICE", "cpu"),
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),

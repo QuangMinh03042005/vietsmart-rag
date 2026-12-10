@@ -49,7 +49,8 @@ rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 1 --bm2
 rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 0 --bm25-weight 1
 ```
 
-Kết quả từng câu in ra bảng; báo cáo JSON ghi ở `data/rag-core/eval_report.json`.
+Chạy `rag-core --ingest` trước: eval đọc corpus từ `data/rag-core/rag.db`. Kết quả từng câu in ra
+bảng; báo cáo JSON ghi ở `data/rag-core/eval_report.json`.
 
 ## 5. Kết quả (bộ 21 câu: 18 trả lời được + 3 ngoài phạm vi)
 

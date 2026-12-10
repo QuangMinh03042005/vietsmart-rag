@@ -6,10 +6,12 @@ Chi tiết định nghĩa metric và bộ câu hỏi: docs/rag-core/eval.md
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
-from rag_core.embedder import Embedder
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
+
+if TYPE_CHECKING:
+    from rag_core.embedder import Embedder
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,7 +114,7 @@ def is_relevant(hit: SearchHit, question: Question) -> bool:
 
 def evaluate(
     index: ChunkIndex,
-    embedder: Embedder,
+    embedder: "Embedder",
     questions: list[Question],
     *,
     top_k: int = 10,

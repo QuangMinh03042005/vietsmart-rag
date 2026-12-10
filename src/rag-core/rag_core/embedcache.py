@@ -6,10 +6,12 @@ Chi tiết: docs/rag-core/search.md mục 5.
 import hashlib
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from rag_core.embedder import Embedder
+if TYPE_CHECKING:
+    from rag_core.embedder import Embedder
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +41,7 @@ def _save(path: Path, stored: dict[str, np.ndarray]) -> None:
     np.savez(path, keys=keys, vectors=vectors)
 
 
-def load_or_embed(texts: list[str], path: Path, embedder: Embedder) -> np.ndarray:
+def load_or_embed(texts: list[str], path: Path, embedder: "Embedder") -> np.ndarray:
     """Trả vector theo đúng thứ tự texts, chỉ embed phần chưa có trong cache."""
     keys = [text_key(text) for text in texts]
     stored = _load(path)

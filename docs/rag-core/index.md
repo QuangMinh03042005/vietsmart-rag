@@ -63,16 +63,22 @@ PDF
 # cài một lần (editable, dùng .venv ở root)
 .\.venv\Scripts\python.exe -m pip install -e src/rag-core --no-build-isolation
 
-# chạy từ bất kỳ đâu
-rag-core --show 2
-rag-core --embed --show 0
-rag-core --save-md
-rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
+# 1) nạp tài liệu vào SQLite (bỏ qua file đã nạp; --force để thay bản cũ)
+rag-core --ingest
+rag-core --ingest "data/raw/pdf/6656-QĐ-UBND ngày 08.10.2026.pdf" --force
+
+# 2) truy vấn trên corpus đã nạp (đọc từ data/rag-core/rag.db)
 rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
 rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 
+# 3) xem chunk chưa cần DB (preview)
+rag-core --show 2
+rag-core --save-md
+rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
+rag-core --embed --show 0
+
 # không cài thì đứng ở src/rag-core
-python -m rag_core.cli --show 2
+python -m rag_core.cli --ingest
 
 # kiểm tra
 .\.venv\Scripts\python.exe -m pytest src/rag-core/tests -q
@@ -89,7 +95,8 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
 | Thời gian parse + chunk 7 file     | 11.7s                                                 |
 | Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 51 passed, ruff sạch                                  |
+| Test                               | 56 passed, ruff sạch                                  |
+| Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |
 | Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
 
