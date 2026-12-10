@@ -95,7 +95,7 @@ uv run rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để revie
 uv run rag-core --embed --show 0
 
 # không cài thì đứng ở src/rag-core
-python -m rag_core.cli --ingest
+uv run python -m rag_core.cli --ingest
 
 # kiểm tra
 uv run pytest src/rag-core/tests -q

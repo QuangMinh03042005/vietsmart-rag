@@ -1,6 +1,6 @@
 """Kiểm tra quy ước markdown cho docs và AGENTS.md.
 
-Chạy từ root repo: python scripts/check_docs.py
+Chạy từ root repo: uv run python scripts/check_docs.py
 """
 
 import re
