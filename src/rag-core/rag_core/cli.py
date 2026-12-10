@@ -8,7 +8,10 @@ import sys
 from pathlib import Path
 from typing import TextIO
 
+import numpy as np
+
 from rag_core import commands
+from rag_core.chunker import Chunk
 from rag_core.config import get_settings
 
 DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
@@ -46,6 +49,37 @@ def _force_utf8(stream: TextIO) -> None:
         reconfigure(encoding="utf-8", errors="replace")
 
 
+def _run_query(args: argparse.Namespace, chunks: list[Chunk], vectors: np.ndarray) -> None:
+    if args.ask:
+        commands.ask(
+            args.ask,
+            chunks,
+            vectors,
+            top_k=args.top_k,
+            stream=args.stream,
+            min_dense=args.min_dense,
+        )
+        return
+    if args.search:
+        commands.search(
+            args.search,
+            chunks,
+            vectors,
+            top_k=args.top_k,
+            dense_weight=args.dense_weight,
+            bm25_weight=args.bm25_weight,
+        )
+    if args.eval:
+        commands.run_eval(
+            Path(args.eval),
+            chunks,
+            vectors,
+            top_k=args.top_k,
+            dense_weight=args.dense_weight,
+            bm25_weight=args.bm25_weight,
+        )
+
+
 def main() -> None:
     # console Windows mặc định cp1252 -> ép UTF-8 để in tiếng Việt
     _force_utf8(sys.stdout)
@@ -53,42 +87,12 @@ def main() -> None:
     args = _build_parser().parse_args()
 
     if args.ingest:
-        commands.ingest(
-            commands.collect_pdfs(Path(args.target)),
-            force=args.force,
-        )
+        commands.ingest(commands.collect_pdfs(Path(args.target)), force=args.force)
         return
 
     if args.ask or args.search or args.eval:
         chunks, vectors = commands.load_corpus()
-        if args.ask:
-            commands.ask(
-                args.ask,
-                chunks,
-                vectors,
-                top_k=args.top_k,
-                stream=args.stream,
-                min_dense=args.min_dense,
-            )
-            return
-        if args.search:
-            commands.search(
-                args.search,
-                chunks,
-                vectors,
-                top_k=args.top_k,
-                dense_weight=args.dense_weight,
-                bm25_weight=args.bm25_weight,
-            )
-        if args.eval:
-            commands.run_eval(
-                Path(args.eval),
-                chunks,
-                vectors,
-                top_k=args.top_k,
-                dense_weight=args.dense_weight,
-                bm25_weight=args.bm25_weight,
-            )
+        _run_query(args, chunks, vectors)
         return
 
     commands.preview(

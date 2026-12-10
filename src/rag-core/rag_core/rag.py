@@ -131,6 +131,12 @@ def retrieve(
     return index.search(question, embedder.embed([question])[0], top_k=top_k)
 
 
+def _refusal_events(reason: str) -> Iterator[dict[str, Any]]:
+    yield {"type": "citations", "citations": ()}
+    yield {"type": "delta", "text": NO_ANSWER_TEXT}
+    yield {"type": "done", "refused": True, "reason": reason}
+
+
 def _refusal(question: str, reason: str, hits: Sequence[SearchHit] = ()) -> Answer:
     # Không trả citation khi từ chối: nguồn chỉ có nghĩa khi có câu trả lời.
     return Answer(
@@ -197,10 +203,7 @@ def answer_stream(
     threshold = settings.answer_min_dense if min_dense is None else min_dense
     hits = retrieve(question, chunks, vectors, top_k, embedder, index)
     if not hits or hits[0].score_dense < threshold or hits[0].weak_match:
-        reason = "no_hits" if not hits else "weak_match"
-        yield {"type": "citations", "citations": ()}
-        yield {"type": "delta", "text": NO_ANSWER_TEXT}
-        yield {"type": "done", "refused": True, "reason": reason}
+        yield from _refusal_events("no_hits" if not hits else "weak_match")
         return
 
     messages = build_prompt(question, hits, settings.max_context_chars)
