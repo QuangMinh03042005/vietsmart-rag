@@ -1,0 +1,167 @@
+[
+  {
+    "id": "q01",
+    "question": "Thời hạn bảo vệ bí mật nhà nước là bao lâu?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 16"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q02",
+    "question": "Mang tài liệu bí mật nhà nước ra khỏi nơi lưu giữ phải đáp ứng điều kiện gì?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 11"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q03",
+    "question": "Những hành vi nào bị nghiêm cấm trong bảo vệ bí mật nhà nước?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 4"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q04",
+    "question": "Khi nào được gia hạn thời hạn bảo vệ bí mật nhà nước?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 17"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q05",
+    "question": "Bí mật nhà nước được giải mật trong những trường hợp nào?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 19"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q06",
+    "question": "Người tiếp cận bí mật nhà nước có trách nhiệm gì?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 24"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q07",
+    "question": "Chế độ báo cáo về công tác bảo vệ bí mật nhà nước được quy định thế nào?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 26"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q08",
+    "question": "Quyết định 6508 bãi bỏ quyết định nào?",
+    "expect_doc": "6508-QĐ-UBND ngày 01.10.2026",
+    "answerable": true
+  },
+  {
+    "id": "q09",
+    "question": "Quyết định 4844 bãi bỏ những quyết định nào?",
+    "expect_doc": "4844-QĐ-UBND ngày 04.08.2026",
+    "answerable": true
+  },
+  {
+    "id": "q10",
+    "question": "Quyết định 4981 bãi bỏ quyết định nào ban hành năm 1999?",
+    "expect_doc": "4981-QĐ-UBND ngày 10.08.2026",
+    "answerable": true
+  },
+  {
+    "id": "q11",
+    "question": "Quyết định 6918 bãi bỏ quy định về giá dịch vụ nào?",
+    "expect_doc": "6918-QĐ-UBND ngày 19.10.2026",
+    "answerable": true
+  },
+  {
+    "id": "q12",
+    "question": "Quyết định 4257 có nội dung gì?",
+    "expect_doc": "4257-QĐ-UBND - liên quan QĐ 07.2026",
+    "answerable": true
+  },
+  {
+    "id": "q13",
+    "question": "Mức xử phạt vi phạm nồng độ cồn khi lái xe là bao nhiêu?",
+    "expect_doc": "",
+    "answerable": false
+  },
+  {
+    "id": "q14",
+    "question": "Học phí đại học năm 2026 là bao nhiêu?",
+    "expect_doc": "",
+    "answerable": false
+  },
+  {
+    "id": "q15",
+    "question": "Thủ tục cấp hộ chiếu phổ thông cần giấy tờ gì?",
+    "expect_doc": "",
+    "answerable": false
+  },
+  {
+    "id": "q16",
+    "question": "Muốn tạo một bản chép lại tài liệu mật bằng máy photocopy thì cần ai cho phép?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 8"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q17",
+    "question": "Đơn vị mình muốn gửi một hồ sơ mật cho đơn vị bạn cùng thành phố thì thẩm quyền quyết định thuộc về ai?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 12"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q18",
+    "question": "Muốn trao đổi tài liệu mật với đối tác nước ngoài thì ai có thẩm quyền quyết định?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 13"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q19",
+    "question": "Nội dung của một văn bản đã được xác định là mật nhưng sau đó thấy cần nâng hoặc hạ mức bảo vệ thì làm thế nào?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 18"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q20",
+    "question": "Khi một tài liệu mật không còn giá trị lưu giữ thì phải làm gì với nó?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 20"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q21",
+    "question": "Ai phải chỉ đạo, đôn đốc việc thực hiện quy định pháp luật về bảo vệ bí mật trong phạm vi mình quản lý?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Điều 23"
+    ],
+    "answerable": true
+  }
+]

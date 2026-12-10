@@ -41,6 +41,7 @@ PDF
 | `rag_core/index.py`      | BM25 + cosine + RRF, xếp hạng kết quả           | [search.md](search.md)     |
 | `rag_core/embedcache.py` | cache vector theo hash nội dung                 | [search.md](search.md)     |
 | `rag_core/dump.py`       | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
+| `rag_core/eval.py`       | Recall@k, MRR, abstain trên bộ câu hỏi viết tay | [eval.md](eval.md)         |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -67,6 +68,7 @@ rag-core --embed --show 0
 rag-core --save-md
 rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
 rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
+rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 
 # không cài thì đứng ở src/rag-core
 python -m rag_core.cli --show 2
@@ -80,15 +82,15 @@ python -m rag_core.cli --show 2
 
 Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 
-| Chỉ số                           | Giá trị                             |
-| -------------------------------- | ----------------------------------- |
-| Tổng chunk                       | 98                                  |
-| Quy chế 27 trang                 | 71 chunk, 26/26 Điều được nhận đúng |
-| Thời gian parse + chunk 7 file   | 11.7s                               |
-| Ký tự marker rác còn trong chunk | 0                                   |
-| Test                             | 16 passed, ruff sạch                |
+| Chỉ số                             | Giá trị                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| Tổng chunk                         | 98                                                    |
+| Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
+| Thời gian parse + chunk 7 file     | 11.7s                                                 |
+| Ký tự marker rác còn trong chunk   | 0                                                     |
+| Test                               | 42 passed, ruff sạch                                  |
+| Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
 
 ## 7. Chưa có (bước sau)
 
-`store.py` (SQLite), `index.py` (BM25 + cosine + RRF), `rag.py`, `main.py` (FastAPI). Phần này chưa
-thiết kế xong nên chưa có docs.
+`store.py` (SQLite), `rag.py` (chat/answer), `main.py` (FastAPI).

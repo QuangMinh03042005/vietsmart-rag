@@ -57,9 +57,17 @@ def _print_hits(query: str, hits: list[SearchHit]) -> None:
         print(f"    {snippet}...")
 
 
-def _run_search(query: str, chunks: list[Chunk], texts: list[str], top_k: int) -> None:
+def _run_search(
+    query: str,
+    chunks: list[Chunk],
+    texts: list[str],
+    top_k: int,
+    dense_weight: float | None,
+    bm25_weight: float | None,
+) -> None:
     from rag_core.embedcache import load_or_embed
     from rag_core.embedder import get_embedder
+    from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT
 
     if not chunks:
         print("\nKhông có chunk nào để tìm kiếm.")
@@ -71,9 +79,51 @@ def _run_search(query: str, chunks: list[Chunk], texts: list[str], top_k: int) -
     index = ChunkIndex(chunks, vectors)
     query_vector = embedder.embed([query])[0]
     elapsed = time.perf_counter() - started
-    hits = index.search(query, query_vector, top_k=top_k)
+    hits = index.search(
+        query,
+        query_vector,
+        top_k=top_k,
+        dense_weight=DENSE_WEIGHT if dense_weight is None else dense_weight,
+        bm25_weight=BM25_WEIGHT if bm25_weight is None else bm25_weight,
+    )
     _print_hits(query, hits)
     print(f"\nChỉ mục in-memory: {len(index)} chunk, chuẩn bị + truy vấn {elapsed:.1f}s")
+
+
+def _run_eval(
+    questions_path: Path,
+    chunks: list[Chunk],
+    texts: list[str],
+    top_k: int,
+    dense_weight: float | None,
+    bm25_weight: float | None,
+) -> None:
+    from rag_core.embedcache import load_or_embed
+    from rag_core.embedder import get_embedder
+    from rag_core.eval import evaluate, format_report, load_questions, save_report
+    from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT
+
+    if not chunks:
+        raise SystemExit("Không có chunk nào để eval")
+    settings = get_settings()
+    questions = load_questions(questions_path)
+    embedder = get_embedder()
+    vectors = load_or_embed(texts, settings.embedding_cache, embedder)
+    index = ChunkIndex(chunks, vectors)
+    started = time.perf_counter()
+    report = evaluate(
+        index,
+        embedder,
+        questions,
+        top_k=top_k,
+        dense_weight=DENSE_WEIGHT if dense_weight is None else dense_weight,
+        bm25_weight=BM25_WEIGHT if bm25_weight is None else bm25_weight,
+    )
+    elapsed = time.perf_counter() - started
+    print(format_report(report))
+    report_path = settings.data_dir / "eval_report.json"
+    save_report(report, report_path)
+    print(f"\nĐã lưu: {report_path} ({elapsed:.1f}s)")
 
 
 def main() -> None:
@@ -92,6 +142,9 @@ def main() -> None:
     )
     parser.add_argument("--search", help="chạy tìm kiếm hybrid với câu truy vấn này")
     parser.add_argument("--top-k", type=int, default=5, help="số kết quả trả về (mặc định 5)")
+    parser.add_argument("--eval", help="chạy eval retrieval với file câu hỏi JSON")
+    parser.add_argument("--dense-weight", type=float, help="trọng số dense trong RRF khi eval")
+    parser.add_argument("--bm25-weight", type=float, help="trọng số BM25 trong RRF khi eval")
     args = parser.parse_args()
 
     settings = get_settings()
@@ -135,7 +188,24 @@ def main() -> None:
         print(f"Đã ghi tổng hợp: {summary_path}")
 
     if args.search:
-        _run_search(args.search, all_chunks, all_texts, args.top_k)
+        _run_search(
+            args.search,
+            all_chunks,
+            all_texts,
+            args.top_k,
+            args.dense_weight,
+            args.bm25_weight,
+        )
+
+    if args.eval:
+        _run_eval(
+            Path(args.eval),
+            all_chunks,
+            all_texts,
+            args.top_k,
+            args.dense_weight,
+            args.bm25_weight,
+        )
 
     if args.embed:
         from rag_core.embedder import get_embedder

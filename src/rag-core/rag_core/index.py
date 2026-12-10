@@ -17,7 +17,7 @@ BM25_K1 = 1.5
 BM25_B = 0.75
 RRF_K = 60
 DENSE_WEIGHT = 1.0
-BM25_WEIGHT = 0.7
+BM25_WEIGHT = 0.5
 WEAK_MATCH_DENSE = 0.35
 _CANDIDATE_FACTOR = 4
 
@@ -74,7 +74,15 @@ class ChunkIndex:
             scores += idf * tf * (BM25_K1 + 1) / (tf + norm)
         return scores
 
-    def search(self, query: str, query_vector: np.ndarray, *, top_k: int = 8) -> list[SearchHit]:
+    def search(
+        self,
+        query: str,
+        query_vector: np.ndarray,
+        *,
+        top_k: int = 8,
+        dense_weight: float = DENSE_WEIGHT,
+        bm25_weight: float = BM25_WEIGHT,
+    ) -> list[SearchHit]:
         """Hợp nhất dense + BM25 bằng RRF, trả top_k hit đã xếp hạng."""
         if not self._chunks:
             return []
@@ -86,11 +94,11 @@ class ChunkIndex:
 
         fused: dict[int, float] = {}
         for rank, idx in enumerate(dense_order, start=1):
-            fused[int(idx)] = fused.get(int(idx), 0.0) + DENSE_WEIGHT / (RRF_K + rank)
+            fused[int(idx)] = fused.get(int(idx), 0.0) + dense_weight / (RRF_K + rank)
         for rank, idx in enumerate(lexical_order, start=1):
             if lexical[idx] <= 0:
                 continue
-            fused[int(idx)] = fused.get(int(idx), 0.0) + BM25_WEIGHT / (RRF_K + rank)
+            fused[int(idx)] = fused.get(int(idx), 0.0) + bm25_weight / (RRF_K + rank)
 
         ordered = sorted(fused.items(), key=lambda item: (-item[1], -dense[item[0]]))[:top_k]
         return [

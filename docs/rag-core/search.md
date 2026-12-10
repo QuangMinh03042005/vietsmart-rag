@@ -31,7 +31,7 @@ chưa cần ANN.
 ## 4. RRF (Reciprocal Rank Fusion)
 
 ```text
-score(d) = Σ w_i / (k + rank_i(d)),  k = 60, w_dense = 1.0, w_bm25 = 0.7
+score(d) = Σ w_i / (k + rank_i(d)),  k = 60, w_dense = 1.0, w_bm25 = 0.5
 ```
 
 - Lấy `top_k × 4` ứng viên mỗi nhánh rồi hợp nhất.

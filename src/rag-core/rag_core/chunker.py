@@ -25,6 +25,7 @@ class Chunk:
     page_from: int
     page_to: int
     section_path: str
+    document: str = ""
 
 
 @dataclass(slots=True)
@@ -35,6 +36,7 @@ class _Collector:
     overlap_chars: int
     min_chars: int
     section: str = ""
+    document: str = ""
     chunks: list[Chunk] = field(default_factory=list)
     parts: list[tuple[str, int]] = field(default_factory=list)
     size: int = 0
@@ -60,6 +62,7 @@ class _Collector:
                     page_from=self.parts[0][1],
                     page_to=self.parts[-1][1],
                     section_path=self.section,
+                    document=self.document,
                 )
             )
         keep = self._overlap_parts() if keep_overlap else []
@@ -128,6 +131,7 @@ def chunk_document(
         overlap_chars=overlap_chars,
         min_chars=min_chars,
         section=title or "Toàn văn",
+        document=title,
     )
     chapter = ""
     has_chapter_title = False

@@ -27,6 +27,7 @@ def test_chunk_groups_by_article_with_section_path() -> None:
     assert "Quy chế này quy định" in chunks[0].text
     assert chunks[1].section_path.endswith("Điều 2. Đối tượng điều chỉnh")
     assert [chunk.ordinal for chunk in chunks] == [0, 1]
+    assert {chunk.document for chunk in chunks} == {"Quy chế"}
 
 
 def test_chunk_tracks_page_range_across_pages() -> None:
