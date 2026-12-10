@@ -60,21 +60,21 @@ lỗi dùng **tiếng Việt**.
 Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong code chỉ giữ docstring ngắn
 (2–4 dòng) và comment 1 dòng cho chỗ dễ sai, kèm dòng `Chi tiết: docs/rag-core/<module>.md`.
 
-| Code                                          | Docs                                              |
-| --------------------------------------------- | ------------------------------------------------- |
-| `rag_core/pdf.py`                             | `docs/rag-core/pdf.md`                            |
-| `rag_core/markdown.py`                        | `docs/rag-core/markdown.md`                       |
-| `rag_core/chunker.py`                         | `docs/rag-core/chunker.md`                        |
-| `rag_core/embedder.py`                        | `docs/rag-core/embedder.md`                       |
-| `rag_core/index.py`, `rag_core/embedcache.py` | `docs/rag-core/search.md`                         |
-| `rag_core/rag.py`, `rag_core/llm.py`          | `docs/rag-core/answer.md`                         |
-| `rag_core/store.py`                           | `docs/rag-core/store.md`                          |
-| `rag_core/commands.py`, `rag_core/cli.py`     | `docs/rag-core/index.md` (mục 5)                  |
-| `rag_core/main.py`, `rag_core/schemas.py`     | `docs/rag-core/api.md`                            |
-| `rag_core/ingest.py`                          | `docs/rag-core/store.md` + `api.md`               |
-| `rag_core/eval.py`                            | `docs/rag-core/eval.md`                           |
-| `rag_core/dump.py`                            | `docs/rag-core/chunker.md` (mục 6)                |
-| `rag_core/config.py`, `rag_core/text.py`      | `docs/rag-core/index.md` (bảng cấu hình), doctest |
+| Code                                                   | Docs                                              |
+| ------------------------------------------------------ | ------------------------------------------------- |
+| `rag_core/pdf.py`                                      | `docs/rag-core/pdf.md`                            |
+| `rag_core/markdown.py`                                 | `docs/rag-core/markdown.md`                       |
+| `rag_core/chunker.py`                                  | `docs/rag-core/chunker.md`                        |
+| `rag_core/embedder.py`                                 | `docs/rag-core/embedder.md`                       |
+| `rag_core/index.py`, `rag_core/embedcache.py`          | `docs/rag-core/search.md`                         |
+| `rag_core/rag.py`, `rag_core/llm.py`                   | `docs/rag-core/answer.md`                         |
+| `rag_core/store.py`, `schema.py`, `models.py`          | `docs/rag-core/store.md`                          |
+| `rag_core/commands.py`, `rag_core/cli.py`              | `docs/rag-core/index.md` (mục 5)                  |
+| `rag_core/main.py`, `schemas.py`, `service.py`, `api/` | `docs/rag-core/api.md`                            |
+| `rag_core/ingest.py`                                   | `docs/rag-core/store.md` + `api.md`               |
+| `rag_core/eval.py`                                     | `docs/rag-core/eval.md`                           |
+| `rag_core/dump.py`                                     | `docs/rag-core/chunker.md` (mục 6)                |
+| `rag_core/config.py`, `rag_core/text.py`               | `docs/rag-core/index.md` (bảng cấu hình), doctest |
 
 - Đổi hành vi, tham số hoặc bẫy → cập nhật doc tương ứng **trong cùng commit**.
 - Docs không chép lại chữ ký hàm; chỉ nêu khái niệm, quy tắc, bẫy, ví dụ chạy.
@@ -93,6 +93,7 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 
 - Cài một lần: `uv sync` → có lệnh `rag-core`, `rag-core-api`.
 - `uv run pytest -q` pass.
+- `uv run basedpyright src/rag-core` → 0 lỗi (type check).
 - Smoke API: `rag-core-api` → `GET /health`, `POST /v1/search`, `POST /v1/chat`.
 - `uv run python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
 - `npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"` pass.
@@ -109,6 +110,7 @@ docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   pyproject.toml   # package rag-core; scripts rag-core, rag-core-api
   rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
+                    schema.py  models.py  service.py  api/
                     index.py  embedcache.py  store.py  ingest.py  rag.py  llm.py
                     eval.py  dump.py  commands.py  cli.py  schemas.py  main.py
   tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py

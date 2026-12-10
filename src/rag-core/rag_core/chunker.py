@@ -13,6 +13,7 @@ from rag_core.pdf import PageText
 DEFAULT_MAX_CHARS = 1200
 DEFAULT_OVERLAP_CHARS = 150
 DEFAULT_MIN_CHARS = 30
+MAX_TABLE_CHARS = 6000
 
 _CLAUSE_BOUNDARY_RE = re.compile(r"(?<=[.;:])\s+(?=(?:\d+[.)]|[a-zđ]\))\s)")
 _SENTENCE_RE = re.compile(r"(?<=[.;:!?])\s+")
@@ -98,8 +99,31 @@ def _pack(pieces: list[str], max_chars: int) -> list[str]:
     return packed or [""]
 
 
+def _split_table(text: str, max_chars: int) -> list[str]:
+    """Bảng dài bị cắt theo dòng, lặp lại dòng header để giữ ngữ nghĩa."""
+    if len(text) <= max_chars:
+        return [text]
+    lines = text.split("\n")
+    header = lines[:2] if len(lines) > 2 else lines[:1]
+    header_size = sum(len(line) + 1 for line in header)
+    pieces: list[str] = []
+    buffer: list[str] = list(header)
+    size = header_size
+    for line in lines[len(header) :]:
+        if size + len(line) + 1 > max_chars and len(buffer) > len(header):
+            pieces.append("\n".join(buffer))
+            buffer = list(header)
+            size = header_size
+        buffer.append(line)
+        size += len(line) + 1
+    pieces.append("\n".join(buffer))
+    return pieces
+
+
 def _split_oversize(block: Block, max_chars: int) -> list[str]:
-    if block.kind is BlockKind.TABLE or len(block.text) <= max_chars:
+    if block.kind is BlockKind.TABLE:
+        return _split_table(block.text, MAX_TABLE_CHARS)
+    if len(block.text) <= max_chars:
         return [block.text]
     pieces = _CLAUSE_BOUNDARY_RE.split(block.text)
     if len(pieces) == 1:

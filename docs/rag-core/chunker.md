@@ -25,7 +25,9 @@ Chương/Điều (QĐ 2 trang) thì `section_path = title`.
   1200, trừ trường hợp một block đơn lẻ dài hơn.
 - **Overlap theo block**, không theo ký tự: giữ tối đa 2 block cuối có tổng ≤ 150 ký tự. Cắt theo ký
   tự sẽ chẻ đôi câu/khoản, mất ngữ nghĩa.
-- **Bảng không bao giờ bị cắt**, kể cả dài hơn `max_chars`.
+- **Bảng không bị cắt theo `max_chars`** (giữ cấu trúc), nhưng bảng dài hơn `MAX_TABLE_CHARS = 6000`
+  được cắt theo **dòng**, lặp lại 2 dòng header ở mỗi mảnh — tránh vượt giới hạn 8192 token của
+  bge-m3 bị truncate im lặng.
 - Block quá dài (paragraph dính) được cắt tại ranh giới khoản `1.` / `a)`, nếu không có thì cắt tại
   câu, cuối cùng mới cắt cứng.
 - Chunk **được phép vắt qua trang** (một Điều luật thường dài hơn 1 trang); `page_from`/`page_to`

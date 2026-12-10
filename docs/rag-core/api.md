@@ -13,10 +13,11 @@ endpoint khác không cần LLM.
 ## 2. Kiến trúc runtime
 
 ```text
-lifespan: mở SQLite -> nạp toàn bộ chunk + vector -> dựng ChunkIndex (1 lần)
-request : search/chat dùng index trong RAM; embedder bge-m3 nạp lười ở query đầu
-ingest  : ghi SQLite -> reload corpus (swap danh sách + index)
-delete  : xoá cascade -> reload
+lifespan: mở SQLite -> Service dựng Corpus (chunks, vectors, index) một lần
+request : mỗi endpoint lấy service.snapshot() -> Corpus bất biến, khớp cả 3 thành phần
+ingest  : ghi SQLite -> reload tạo Corpus mới rồi swap một lần dưới lock
+delete  : xoá DB (cascade) + xoá file PDF đã lưu -> reload
+health  : trả "degraded" + stale_documents khi vector cũ khác model hiện tại
 ```
 
 Mỗi thread có connection SQLite riêng (`check_same_thread=False`, WAL, busy_timeout 5s).
@@ -46,6 +47,9 @@ $r.document.id; $r.document.chunk_count; $r.deduped
 ```
 
 - `201` nạp mới, `200` + `deduped: true` khi sha256 đã có.
+- Parse lỗi (`422`) thì file vừa ghi bị xoá, không để rác trong `pdfs/`.
+- `DELETE` xoá cả bản ghi DB lẫn file PDF tương ứng.
+- `GET .../chunks` trả `total` là tổng số chunk của tài liệu (không phải số item trang hiện tại).
 - `413` file vượt `RAGCORE_MAX_UPLOAD_MB`, `415` không phải PDF, `422` PDF không có text layer.
 
 ### Search
@@ -94,6 +98,8 @@ header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
 ## 7. Giới hạn (chấp nhận ở v1)
 
 - Ingest **đồng bộ**: request upload chờ parse + embed (2 trang ~5s, 27 trang ~15s).
+- Không tự re-embed: đổi `RAGCORE_EMBED_MODEL` sẽ khiến `/health` báo `degraded` cho tới khi ingest
+  lại (xem `check_compat` trong `store.md`).
 - Một process, index trong RAM; chạy nhiều worker sẽ mỗi worker nạp riêng (chưa hỗ trợ).
 - Không có job queue, không resume upload dở, không multi-user/phân quyền.
 - Chat không có lịch sử hội thoại; mỗi câu độc lập.
@@ -103,7 +109,7 @@ header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
 
 | Bước              | Kết quả                                                              |
 | ----------------- | -------------------------------------------------------------------- |
-| `GET /health`     | `{"status":"ok","documents":7,"chunks":98}`                          |
+| `GET /health`     | `{"status":"ok","documents":7,"chunks":98,"stale_documents":0}`      |
 | `GET /v1/stats`   | 7 tài liệu, 98 chunk, bge-m3 1024d, DB 708 KB, `corpus_loaded: true` |
 | `POST /v1/search` | top-1 Điều 16 (dense 0.7729)                                         |
 | `POST /v1/chat`   | `refused=false`, 3 citation, trả lời đúng 30/20/10 năm               |

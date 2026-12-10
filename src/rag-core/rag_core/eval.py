@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, cast
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
 
 if TYPE_CHECKING:
-    from rag_core.embedder import Embedder
+    from rag_core.embedder import EmbedderLike
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +114,7 @@ def is_relevant(hit: SearchHit, question: Question) -> bool:
 
 def evaluate(
     index: ChunkIndex,
-    embedder: "Embedder",
+    embedder: "EmbedderLike",
     questions: list[Question],
     *,
     top_k: int = 10,

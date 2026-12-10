@@ -6,6 +6,7 @@ Dùng: rag-core --ingest | rag-core --search "..." | rag-core --eval <questions.
 import argparse
 import sys
 from pathlib import Path
+from typing import TextIO
 
 from rag_core import commands
 from rag_core.config import get_settings
@@ -39,10 +40,16 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _force_utf8(stream: TextIO) -> None:
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(encoding="utf-8", errors="replace")
+
+
 def main() -> None:
     # console Windows mặc định cp1252 -> ép UTF-8 để in tiếng Việt
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    _force_utf8(sys.stdout)
+    _force_utf8(sys.stderr)
     args = _build_parser().parse_args()
 
     if args.ingest:

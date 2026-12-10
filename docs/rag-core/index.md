@@ -41,13 +41,17 @@ PDF
 | `rag_core/index.py`      | BM25 + cosine + RRF, xếp hạng kết quả           | [search.md](search.md)     |
 | `rag_core/embedcache.py` | cache vector theo hash nội dung                 | [search.md](search.md)     |
 | `rag_core/dump.py`       | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
-| `rag_core/store.py`      | SQLite lưu tài liệu, chunk, vector              | [store.md](store.md)       |
+| `rag_core/schema.py`     | DDL, `SCHEMA_VERSION`, migrations               | [store.md](store.md)       |
+| `rag_core/models.py`     | `DocumentRow`, `NewDocument`, `StoreStats`      | [store.md](store.md)       |
+| `rag_core/store.py`      | SQLite: documents/chunks/vectors, thread-local  | [store.md](store.md)       |
 | `rag_core/rag.py`        | retrieve → prompt → answer + citation           | [answer.md](answer.md)     |
 | `rag_core/llm.py`        | client OpenAI-compatible, SSE tự parse          | [answer.md](answer.md)     |
 | `rag_core/eval.py`       | Recall@k, MRR, abstain trên bộ câu hỏi viết tay | [eval.md](eval.md)         |
 | `rag_core/ingest.py`     | một lần ingest dùng chung CLI + API             | [store.md](store.md)       |
 | `rag_core/schemas.py`    | pydantic model cho HTTP                         | [api.md](api.md)           |
-| `rag_core/main.py`       | FastAPI + Service (corpus trong RAM)            | [api.md](api.md)           |
+| `rag_core/service.py`    | `Corpus` + snapshot nguyên tử cho API           | [api.md](api.md)           |
+| `rag_core/api/`          | router health/documents/search/chat             | [api.md](api.md)           |
+| `rag_core/main.py`       | entrypoint FastAPI (`app`, `run`)               | [api.md](api.md)           |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -112,7 +116,7 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
 | Thời gian parse + chunk 7 file     | 11.7s                                                 |
 | Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 56 passed, ruff sạch                                  |
+| Test                               | 88 passed, ruff sạch, basedpyright 0 lỗi              |
 | Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
 | `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17   |
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |

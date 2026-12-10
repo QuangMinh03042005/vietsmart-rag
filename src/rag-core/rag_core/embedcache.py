@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from rag_core.embedder import Embedder
+    from rag_core.embedder import EmbedderLike
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def _save(path: Path, stored: dict[str, np.ndarray]) -> None:
     np.savez(path, keys=keys, vectors=vectors)
 
 
-def load_or_embed(texts: list[str], path: Path, embedder: "Embedder") -> np.ndarray:
+def load_or_embed(texts: list[str], path: Path, embedder: "EmbedderLike") -> np.ndarray:
     """Trả vector theo đúng thứ tự texts, chỉ embed phần chưa có trong cache."""
     keys = [text_key(text) for text in texts]
     stored = _load(path)

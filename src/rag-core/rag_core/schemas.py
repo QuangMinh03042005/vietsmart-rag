@@ -100,3 +100,4 @@ class StatsOut(BaseModel):
     db_bytes: int
     llm_model: str
     corpus_loaded: bool
+    stale_documents: int

@@ -14,12 +14,12 @@ import numpy as np
 from rag_core import llm
 from rag_core.chunker import Chunk
 from rag_core.config import get_settings
-from rag_core.index import SearchHit
+from rag_core.index import ChunkIndex, SearchHit
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from rag_core.embedder import Embedder
+    from rag_core.embedder import EmbedderLike
 
 logger = logging.getLogger(__name__)
 
@@ -95,12 +95,19 @@ def build_citations(hits: Sequence[SearchHit]) -> tuple[Citation, ...]:
     )
 
 
+MAX_CITATION_INDEX = 50
+
+
 def citation_problem(text: str, hit_count: int) -> str | None:
-    """Trả mã lỗi nếu câu trả lời không dùng [n] hoặc dùng số ngoài phạm vi."""
+    """Trả mã lỗi nếu câu trả lời không dùng [n] hoặc dùng số ngoài phạm vi.
+
+    Số lớn hơn MAX_CITATION_INDEX (vd. năm [2016]) không bị coi là citation.
+    """
     indices = [int(value) for value in _CITATION_RE.findall(text)]
-    if not indices:
+    citations = [index for index in indices if 1 <= index <= MAX_CITATION_INDEX]
+    if not citations:
         return "no_citation"
-    if any(index < 1 or index > hit_count for index in indices):
+    if any(index > hit_count for index in citations):
         return "bad_citation"
     return None
 
@@ -110,7 +117,8 @@ def retrieve(
     chunks: Sequence[Chunk],
     vectors: np.ndarray,
     top_k: int,
-    embedder: "Embedder | None" = None,
+    embedder: "EmbedderLike | None" = None,
+    index: ChunkIndex | None = None,
 ) -> list[SearchHit]:
     from rag_core.index import ChunkIndex
 
@@ -118,7 +126,8 @@ def retrieve(
         from rag_core.embedder import get_embedder
 
         embedder = get_embedder()
-    index = ChunkIndex(chunks, vectors)
+    if index is None:
+        index = ChunkIndex(chunks, vectors)
     return index.search(question, embedder.embed([question])[0], top_k=top_k)
 
 
@@ -141,13 +150,14 @@ def answer(
     *,
     top_k: int = 5,
     min_dense: float | None = None,
-    embedder: "Embedder | None" = None,
+    embedder: "EmbedderLike | None" = None,
+    index: ChunkIndex | None = None,
     chat_fn: "Callable[[list[dict[str, str]]], str] | None" = None,
 ) -> Answer:
     """Trả lời một câu hỏi; từ chối trước khi gọi LLM nếu thiếu căn cứ."""
     settings = get_settings()
     threshold = settings.answer_min_dense if min_dense is None else min_dense
-    hits = retrieve(question, chunks, vectors, top_k, embedder)
+    hits = retrieve(question, chunks, vectors, top_k, embedder, index)
     if not hits:
         return _refusal(question, "no_hits")
     if hits[0].score_dense < threshold or hits[0].weak_match:
@@ -178,13 +188,14 @@ def answer_stream(
     *,
     top_k: int = 5,
     min_dense: float | None = None,
-    embedder: "Embedder | None" = None,
+    embedder: "EmbedderLike | None" = None,
+    index: ChunkIndex | None = None,
     stream_fn: "Callable[[list[dict[str, str]]], Iterator[str]] | None" = None,
 ) -> Iterator[dict[str, Any]]:
     """Như answer() nhưng yield event: citations → delta* → done."""
     settings = get_settings()
     threshold = settings.answer_min_dense if min_dense is None else min_dense
-    hits = retrieve(question, chunks, vectors, top_k, embedder)
+    hits = retrieve(question, chunks, vectors, top_k, embedder, index)
     if not hits or hits[0].score_dense < threshold or hits[0].weak_match:
         reason = "no_hits" if not hits else "weak_match"
         yield {"type": "citations", "citations": ()}

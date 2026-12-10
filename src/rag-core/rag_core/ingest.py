@@ -11,11 +11,12 @@ from typing import TYPE_CHECKING
 
 from rag_core.chunker import build_embed_text, chunk_document
 from rag_core.config import Settings
+from rag_core.models import NewDocument
 from rag_core.pdf import read_pdf_pages
-from rag_core.store import NewDocument, Store
+from rag_core.store import Store
 
 if TYPE_CHECKING:
-    from rag_core.embedder import Embedder
+    from rag_core.embedder import EmbedderLike
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,7 +34,7 @@ def ingest_file(
     *,
     title: str | None = None,
     force: bool = False,
-    embedder: "Embedder | None" = None,
+    embedder: "EmbedderLike | None" = None,
 ) -> IngestResult:
     """Ingest một file PDF; trùng sha256 thì trả bản cũ (trừ force)."""
     from rag_core.embedcache import load_or_embed

@@ -198,3 +198,8 @@ def test_answer_stream_refuses_weak_before_llm() -> None:
 
     assert events[-1]["refused"] is True
     assert events[-1]["reason"] == "weak_match"
+
+
+def test_citation_problem_ignores_year_like_brackets() -> None:
+    assert rag.citation_problem("Quy định ban hành năm [2016].", 2) == "no_citation"
+    assert rag.citation_problem("Theo [1], ban hành năm [2016].", 2) is None

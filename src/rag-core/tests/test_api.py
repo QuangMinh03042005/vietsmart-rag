@@ -1,15 +1,24 @@
 """Test HTTP API: upload, CRUD, search, chat, auth."""
 
 from dataclasses import replace
+from typing import Any
 
+import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
+from rag_core.chunker import Chunk
 from rag_core.config import Settings
 from rag_core.main import create_app
+from rag_core.models import NewDocument
 from rag_core.rag import Answer
+from rag_core.store import Store
+from tests.conftest import FakeEmbedder
 
 
-def upload_pdf(client: TestClient, filename: str = "a.pdf") -> object:
+def upload_pdf(client: TestClient, filename: str = "a.pdf") -> Any:
+    # TestClient của Starlette trả httpx2.Response trong môi trường này;
+    # chỉ dùng .status_code/.json() nên Any là đủ và không phụ thuộc package cụ thể.
     return client.post(
         "/v1/documents",
         files={"file": (filename, b"%PDF-1.4 fake", "application/pdf")},
@@ -20,7 +29,12 @@ def test_health_empty_corpus(client: TestClient) -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "documents": 0, "chunks": 0}
+    assert response.json() == {
+        "status": "ok",
+        "documents": 0,
+        "chunks": 0,
+        "stale_documents": 0,
+    }
 
 
 def test_upload_creates_document(client: TestClient) -> None:
@@ -54,7 +68,7 @@ def test_upload_rejects_non_pdf(client: TestClient) -> None:
 
 
 def test_upload_rejects_oversize(
-    settings: Settings, fake_embedder: object, monkeypatch: object
+    settings: Settings, fake_embedder: FakeEmbedder, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app = create_app(replace(settings, max_upload_mb=0))
     with TestClient(app) as client:
@@ -63,15 +77,18 @@ def test_upload_rejects_oversize(
     assert response.status_code == 413
 
 
-def test_get_chunks_and_delete(client: TestClient) -> None:
+def test_get_chunks_and_delete(client: TestClient, settings: Settings) -> None:
     document_id = upload_pdf(client).json()["document"]["id"]
+    assert len(list(settings.pdf_dir.glob("*.pdf"))) == 1
 
     assert client.get(f"/v1/documents/{document_id}").status_code == 200
     chunks = client.get(f"/v1/documents/{document_id}/chunks").json()
+    assert chunks["total"] == 1
     assert chunks["items"][0]["ordinal"] == 0
     assert chunks["items"][0]["page_from"] == 1
 
     assert client.delete(f"/v1/documents/{document_id}").status_code == 204
+    assert list(settings.pdf_dir.glob("*.pdf")) == []
     assert client.get(f"/v1/documents/{document_id}").status_code == 404
     assert client.get("/v1/documents").json()["total"] == 0
 
@@ -88,7 +105,9 @@ def test_search_returns_hits(client: TestClient) -> None:
     assert hits[0]["section_path"].startswith("Điều 1")
 
 
-def test_chat_returns_answer_and_citation(client: TestClient, monkeypatch: object) -> None:
+def test_chat_returns_answer_and_citation(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(
         "rag_core.llm.chat", lambda messages: "Theo Điều 1 [1], phạm vi là bảo vệ bí mật."
     )
@@ -103,7 +122,7 @@ def test_chat_returns_answer_and_citation(client: TestClient, monkeypatch: objec
     assert "Điều 1" in body["answer"]
 
 
-def test_chat_refusal_is_serialized(client: TestClient, monkeypatch: object) -> None:
+def test_chat_refusal_is_serialized(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     refusal = Answer(
         question="q",
         text="Không tìm thấy thông tin trong tài liệu đã nạp.",
@@ -112,7 +131,7 @@ def test_chat_refusal_is_serialized(client: TestClient, monkeypatch: object) -> 
         refused=True,
         reason="weak_match",
     )
-    monkeypatch.setattr("rag_core.main.rag.answer", lambda *args, **kwargs: refusal)
+    monkeypatch.setattr("rag_core.rag.answer", lambda *args, **kwargs: refusal)
 
     response = client.post("/v1/chat", json={"question": "ngoài phạm vi"})
 
@@ -122,7 +141,7 @@ def test_chat_refusal_is_serialized(client: TestClient, monkeypatch: object) -> 
     assert body["citations"] == []
 
 
-def test_chat_stream_emits_sse(client: TestClient, monkeypatch: object) -> None:
+def test_chat_stream_emits_sse(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("rag_core.llm.stream_chat", lambda messages: iter(["Điều 1.", " [1]"]))
     upload_pdf(client)
 
@@ -137,7 +156,7 @@ def test_chat_stream_emits_sse(client: TestClient, monkeypatch: object) -> None:
     assert body.rstrip().endswith("data: [DONE]")
 
 
-def test_api_key_enforced(settings: Settings, fake_embedder: object) -> None:
+def test_api_key_enforced(settings: Settings, fake_embedder: FakeEmbedder) -> None:
     app = create_app(replace(settings, api_key="secret"))
     with TestClient(app) as client:
         assert client.get("/health").status_code == 200
@@ -155,3 +174,53 @@ def test_stats(client: TestClient) -> None:
     assert body["documents"] == 1
     assert body["chunks"] == 1
     assert body["corpus_loaded"] is True
+
+
+def test_health_degraded_when_vectors_stale(
+    settings: Settings, fake_embedder: FakeEmbedder
+) -> None:
+    chunk = Chunk(
+        ordinal=0,
+        text="nội dung cũ",
+        page_from=1,
+        page_to=1,
+        section_path="Điều 1",
+        document="văn bản cũ",
+    )
+    with Store(settings.db_path) as store:
+        store.add_document(
+            NewDocument(
+                sha256="old",
+                filename="old.pdf",
+                title="văn bản cũ",
+                page_count=1,
+                char_count=10,
+            ),
+            [chunk],
+            np.ones((1, 4), dtype=np.float32),
+            embedding_model="model-cũ",
+        )
+
+    with TestClient(create_app(settings)) as client:
+        body = client.get("/health").json()
+
+    assert body["status"] == "degraded"
+    assert body["stale_documents"] == 1
+
+
+def test_chat_uses_precomputed_index(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, object] = {}
+
+    def fake_answer(question: str, chunks: object, vectors: object, **kwargs: object) -> Answer:
+        captured.update(kwargs)
+        return Answer(
+            question=question, text="x [1]", citations=(), hits=(), refused=False, reason=None
+        )
+
+    monkeypatch.setattr("rag_core.rag.answer", fake_answer)
+    upload_pdf(client)
+
+    response = client.post("/v1/chat", json={"question": "phạm vi?"})
+
+    assert response.status_code == 200
+    assert captured["index"] is not None

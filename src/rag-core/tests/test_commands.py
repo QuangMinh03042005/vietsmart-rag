@@ -9,7 +9,8 @@ import pytest
 from rag_core.chunker import Chunk
 from rag_core.commands import collect_pdfs, load_corpus
 from rag_core.config import get_settings
-from rag_core.store import NewDocument, Store
+from rag_core.models import NewDocument
+from rag_core.store import Store
 
 
 def test_collect_pdfs_from_directory(tmp_path: Path) -> None:

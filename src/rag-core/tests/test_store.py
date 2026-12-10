@@ -6,7 +6,9 @@ import numpy as np
 import pytest
 
 from rag_core.chunker import Chunk
-from rag_core.store import PIPELINE_VERSION, NewDocument, Store
+from rag_core.models import NewDocument
+from rag_core.schema import PIPELINE_VERSION
+from rag_core.store import Store
 
 
 def _chunks() -> list[Chunk]:

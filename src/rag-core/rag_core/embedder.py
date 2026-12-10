@@ -5,6 +5,7 @@ Chi tiết model và chi phí: docs/rag-core/embedder.md
 
 import logging
 from functools import lru_cache
+from typing import Protocol
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -12,6 +13,15 @@ from sentence_transformers import SentenceTransformer
 from rag_core.config import get_settings
 
 logger = logging.getLogger(__name__)
+
+
+class EmbedderLike(Protocol):
+    """Hợp đồng tối thiểu để test/đổi backend mà không cần class Embedder."""
+
+    @property
+    def dimension(self) -> int: ...
+
+    def embed(self, texts: list[str]) -> np.ndarray: ...
 
 
 class Embedder:
@@ -28,7 +38,10 @@ class Embedder:
         getter = getattr(self._model, "get_embedding_dimension", None)
         if getter is None:
             getter = self._model.get_sentence_embedding_dimension
-        return int(getter())
+        value = getter()
+        if value is None:
+            raise ValueError("Model không báo được số chiều embedding")
+        return int(value)
 
     def embed(self, texts: list[str]) -> np.ndarray:
         """Trả ma trận float32 shape (n, dim), cosine = dot product."""

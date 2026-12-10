@@ -39,7 +39,9 @@ Ngữ cảnh bị cắt theo `RAGCORE_MAX_CONTEXT_CHARS` (mặc định 6000) đ
 | Sau LLM   | text rỗng hoặc bắt đầu bằng `KHÔNG_TÌM_THẤY`     | `llm_empty`    | có                             |
 | Sau LLM   | không có `[n]` nào                               | `no_citation`  | có (vẫn trả text, cờ cảnh báo) |
 | Sau LLM   | `[n]` ngoài khoảng 1..k                          | `bad_citation` | có                             |
-| Gọi lỗi   | timeout / 4xx / 5xx                              | `llm_error`    | có                             |
+
+Số trong ngoặc lớn hơn 50 (vd. năm `[2016]`) **không** bị coi là citation, tránh cảnh báo giả. | Gọi
+lỗi | timeout / 4xx / 5xx | `llm_error` | có |
 
 Khi `refused=True`, `citations` rỗng — nguồn chỉ có nghĩa khi có câu trả lời.
 

@@ -5,7 +5,7 @@
 Lưu kết quả ingest để không phải parse PDF lại mỗi lần. Ba bảng: tài liệu, chunk, vector. Không ORM,
 không thư viện ngoài — chỉ `sqlite3` + `numpy`.
 
-## 2. DDL
+## 2. DDL (nằm ở `schema.py`)
 
 ```sql
 PRAGMA journal_mode = WAL;
@@ -70,10 +70,12 @@ CREATE INDEX idx_chunks_document ON chunks(document_id);
 ## 4. Quy tắc ingest
 
 1. Tính `sha256` của file; trùng → **trả id cũ**, không ghi gì (idempotent).
-2. `force=True` → xoá tài liệu cũ (cascade) rồi ghi lại.
+2. `force=True` → xoá bản cũ **và** ghi bản mới trong cùng một transaction; lỗi giữa chừng không làm
+   mất tài liệu cũ.
 3. Ghi trong **một transaction**: `documents` → `chunks` → `chunk_vectors`; lỗi giữa chừng thì không
    để lại tài liệu rác.
 4. Kiểm tra trước khi ghi: số chunk = số vector, vector là ma trận 2 chiều.
+5. `Store` chỉ quản DB; xoá file PDF đã lưu là việc của `Service.delete()` (API).
 
 ## 5. Ghi dữ liệu qua CLI
 

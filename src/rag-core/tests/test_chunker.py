@@ -76,3 +76,16 @@ def test_build_embed_text_prefixes_title_and_section() -> None:
 
     assert embed_text.startswith("Quy chế bảo vệ | Chương I - QUY ĐỊNH CHUNG > Điều 1.")
     assert chunks[0].text in embed_text
+
+
+def test_long_table_split_keeps_repeated_header() -> None:
+    header = "| STT | Nội dung |"
+    rows = [f"| {index} | " + "nội dung dài " * 8 + "|" for index in range(1, 120)]
+    markdown = "\n".join([header, "| --- | --- |", *rows])
+
+    chunks = chunk_document([PageText(page_no=1, markdown=markdown)], max_chars=1200)
+
+    assert len(chunks) >= 2
+    assert all(chunk.text.startswith(header) for chunk in chunks)
+    joined = "\n".join(chunk.text for chunk in chunks)
+    assert all(f"| {index} |" in joined for index in range(1, 120))
