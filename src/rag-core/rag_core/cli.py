@@ -22,6 +22,9 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--force", action="store_true", help="ingest lại cả file đã có (thay bản cũ)"
     )
+    parser.add_argument("--ask", help="hỏi đáp có trích dẫn trên corpus đã ingest")
+    parser.add_argument("--stream", action="store_true", help="stream câu trả lời của --ask")
+    parser.add_argument("--min-dense", type=float, help="ngưỡng dense tối thiểu để trả lời")
     parser.add_argument("--search", help="tìm kiếm hybrid trên corpus đã ingest")
     parser.add_argument("--eval", help="chạy eval retrieval với file câu hỏi JSON")
     parser.add_argument("--top-k", type=int, default=5, help="số kết quả trả về (mặc định 5)")
@@ -49,8 +52,18 @@ def main() -> None:
         )
         return
 
-    if args.search or args.eval:
+    if args.ask or args.search or args.eval:
         chunks, vectors = commands.load_corpus()
+        if args.ask:
+            commands.ask(
+                args.ask,
+                chunks,
+                vectors,
+                top_k=args.top_k,
+                stream=args.stream,
+                min_dense=args.min_dense,
+            )
+            return
         if args.search:
             commands.search(
                 args.search,

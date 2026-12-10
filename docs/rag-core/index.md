@@ -42,20 +42,29 @@ PDF
 | `rag_core/embedcache.py` | cache vector theo hash nội dung                 | [search.md](search.md)     |
 | `rag_core/dump.py`       | xuất chunk ra JSON/Markdown để review           | [chunker.md](chunker.md)   |
 | `rag_core/store.py`      | SQLite lưu tài liệu, chunk, vector              | [store.md](store.md)       |
+| `rag_core/rag.py`        | retrieve → prompt → answer + citation           | [answer.md](answer.md)     |
+| `rag_core/llm.py`        | client OpenAI-compatible, SSE tự parse          | [answer.md](answer.md)     |
 | `rag_core/eval.py`       | Recall@k, MRR, abstain trên bộ câu hỏi viết tay | [eval.md](eval.md)         |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
 
-| Biến                      | Mặc định               | Ý nghĩa                          |
-| ------------------------- | ---------------------- | -------------------------------- |
-| `RAGCORE_DATA_DIR`        | `<repo>/data/rag-core` | nơi chứa `md/` và `pdfs/`        |
-| `RAGCORE_EMBED_MODEL`     | `BAAI/bge-m3`          | đổi model phải re-embed toàn bộ  |
-| `RAGCORE_EMBED_DEVICE`    | `cpu`                  | `cuda` nếu có GPU                |
-| `RAGCORE_EMBED_BATCH`     | `16`                   | tăng 32 nếu RAM dư, giảm nếu OOM |
-| `RAGCORE_MAX_CHUNK_CHARS` | `1200`                 | ≈ 400 token bge-m3               |
-| `RAGCORE_CHUNK_OVERLAP`   | `150`                  | overlap giữa 2 chunk liền kề     |
-| `RAGCORE_MIN_CHUNK_CHARS` | `30`                   | chunk ngắn hơn bị bỏ             |
+| Biến                        | Mặc định                        | Ý nghĩa                          |
+| --------------------------- | ------------------------------- | -------------------------------- |
+| `RAGCORE_DATA_DIR`          | `<repo>/data/rag-core`          | nơi chứa `md/` và `pdfs/`        |
+| `RAGCORE_EMBED_MODEL`       | `BAAI/bge-m3`                   | đổi model phải re-embed toàn bộ  |
+| `RAGCORE_EMBED_DEVICE`      | `cpu`                           | `cuda` nếu có GPU                |
+| `RAGCORE_EMBED_BATCH`       | `16`                            | tăng 32 nếu RAM dư, giảm nếu OOM |
+| `RAGCORE_MAX_CHUNK_CHARS`   | `1200`                          | ≈ 400 token bge-m3               |
+| `RAGCORE_CHUNK_OVERLAP`     | `150`                           | overlap giữa 2 chunk liền kề     |
+| `RAGCORE_MIN_CHUNK_CHARS`   | `30`                            | chunk ngắn hơn bị bỏ             |
+| `RAGCORE_LLM_BASE_URL`      | `http://localhost:11434/v1`     | Ollama/LM Studio/DeepSeek/OpenAI |
+| `RAGCORE_LLM_API_KEY`       | rỗng                            | không gửi header nếu rỗng        |
+| `RAGCORE_LLM_MODEL`         | `qwen3:4b-instruct-2507-q4_K_M` | model local đã test              |
+| `RAGCORE_LLM_TIMEOUT`       | `60`                            | giây                             |
+| `RAGCORE_LLM_TEMPERATURE`   | `0.1`                           | giữ thấp để bám ngữ cảnh         |
+| `RAGCORE_ANSWER_MIN_DENSE`  | `0.5`                           | ngưỡng từ chối trước khi gọi LLM |
+| `RAGCORE_MAX_CONTEXT_CHARS` | `6000`                          | cắt ngữ cảnh đưa vào prompt      |
 
 ## 5. Lệnh chạy
 
@@ -70,6 +79,8 @@ rag-core --ingest "data/raw/pdf/6656-QĐ-UBND ngày 08.10.2026.pdf" --force
 # 2) truy vấn trên corpus đã nạp (đọc từ data/rag-core/rag.db)
 rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
 rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
+rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
+rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
 
 # 3) xem chunk chưa cần DB (preview)
 rag-core --show 2
@@ -97,6 +108,7 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Ký tự marker rác còn trong chunk   | 0                                                     |
 | Test                               | 56 passed, ruff sạch                                  |
 | Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
+| `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17   |
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |
 | Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
 

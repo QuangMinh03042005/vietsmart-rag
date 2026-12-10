@@ -65,6 +65,7 @@ Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong cod
 | `rag_core/chunker.py`                         | `docs/rag-core/chunker.md`                        |
 | `rag_core/embedder.py`                        | `docs/rag-core/embedder.md`                       |
 | `rag_core/index.py`, `rag_core/embedcache.py` | `docs/rag-core/search.md`                         |
+| `rag_core/rag.py`, `rag_core/llm.py`          | `docs/rag-core/answer.md`                         |
 | `rag_core/store.py`                           | `docs/rag-core/store.md`                          |
 | `rag_core/commands.py`, `rag_core/cli.py`     | `docs/rag-core/index.md` (mục 5)                  |
 | `rag_core/eval.py`                            | `docs/rag-core/eval.md`                           |
@@ -102,14 +103,15 @@ docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   pyproject.toml   # package rag-core, console script "rag-core"
   rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
-                    index.py  embedcache.py  store.py  eval.py  dump.py  commands.py  cli.py
+                    index.py  embedcache.py  store.py  rag.py  llm.py  eval.py
+                    dump.py  commands.py  cli.py
   tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
                     test_dump.py  test_index.py  test_embedcache.py  test_eval.py
-                    test_store.py  test_commands.py
+                    test_store.py  test_commands.py  test_rag.py  test_llm.py
   eval/            questions.json
 ```
 
-Chưa có: `rag.py` (chat/answer), `main.py` (FastAPI).
+Chưa có: `main.py` (FastAPI).
 
 ## Git (khi khởi tạo)
 

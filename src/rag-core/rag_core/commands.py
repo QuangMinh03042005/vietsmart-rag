@@ -3,9 +3,12 @@
 Luồng và lệnh chạy: docs/rag-core/index.md mục 5.
 """
 
+from __future__ import annotations
+
 import hashlib
 import statistics
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -20,6 +23,7 @@ from rag_core.store import NewDocument, Store
 
 if TYPE_CHECKING:
     from rag_core.dump import DocSummary
+    from rag_core.rag import Citation
 
 
 def collect_pdfs(target: Path) -> list[Path]:
@@ -216,6 +220,55 @@ def run_eval(
     report_path = settings.data_dir / "eval_report.json"
     save_report(report, report_path)
     print(f"\nĐã lưu: {report_path} ({elapsed:.1f}s)")
+
+
+def ask(
+    question: str,
+    chunks: list[Chunk],
+    vectors: np.ndarray,
+    *,
+    top_k: int,
+    stream: bool,
+    min_dense: float | None,
+) -> None:
+    """Hỏi đáp trên corpus đã nạp, in citation trước câu trả lời."""
+    from rag_core import rag
+
+    print(f"\n=== Hỏi: {question} ===")
+    if stream:
+        for event in rag.answer_stream(question, chunks, vectors, top_k=top_k, min_dense=min_dense):
+            kind = event["type"]
+            if kind == "citations":
+                _print_citations(event["citations"])
+            elif kind == "delta":
+                print(event["text"], end="", flush=True)
+            else:
+                print()
+                _print_flags(bool(event["refused"]), event["reason"])
+        return
+
+    result = rag.answer(question, chunks, vectors, top_k=top_k, min_dense=min_dense)
+    _print_citations(result.citations)
+    print(f"\n{result.text}")
+    _print_flags(result.refused, result.reason)
+
+
+def _print_citations(citations: Sequence[Citation]) -> None:
+    if not citations:
+        return
+    print("Nguồn:")
+    for item in citations:
+        print(
+            f"  [{item.index}] {item.document} | {item.section_path} | "
+            f"tr.{item.page_from}-{item.page_to}"
+        )
+
+
+def _print_flags(refused: bool, reason: str | None) -> None:
+    if refused:
+        print(f"[từ chối trả lời: {reason}]")
+    elif reason:
+        print(f"[cảnh báo citation: {reason}]")
 
 
 def _print_chunks(path: Path, chunks: list[Chunk], pages: int, chars: int, show: int) -> None:

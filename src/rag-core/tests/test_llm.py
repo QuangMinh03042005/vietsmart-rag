@@ -1,0 +1,73 @@
+"""Test client LLM bằng httpx.MockTransport: không gọi mạng."""
+
+import json
+from collections.abc import Callable
+
+import httpx
+import pytest
+
+from rag_core import llm
+
+
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.Client:
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def _ok_handler(request: httpx.Request) -> httpx.Response:
+    assert request.url.path.endswith("/chat/completions")
+    body = json.loads(request.content)
+    assert body["model"]
+    assert body["stream"] is False
+    return httpx.Response(200, json={"choices": [{"message": {"content": "Điều 16 [1]"}}]})
+
+
+def test_chat_returns_message_content() -> None:
+    with _client(_ok_handler) as client:
+        assert llm.chat([{"role": "user", "content": "?"}], client=client) == "Điều 16 [1]"
+
+
+def test_chat_raises_on_http_error() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text="boom")
+
+    with _client(handler) as client, pytest.raises(llm.LlmError, match="500"):
+        llm.chat([], client=client)
+
+
+def test_chat_raises_on_bad_payload() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="not json")
+
+    with _client(handler) as client, pytest.raises(llm.LlmError, match="sai định dạng"):
+        llm.chat([], client=client)
+
+
+def test_stream_parses_sse_deltas() -> None:
+    body = "".join(
+        [
+            'data: {"choices":[{"delta":{"content":"Điều "}}]}\n\n',
+            'data: {"choices":[{"delta":{"content":"16"}}]}\n\n',
+            "data: [DONE]\n\n",
+        ]
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
+
+    with _client(handler) as client:
+        assert list(llm.stream_chat([], client=client)) == ["Điều ", "16"]
+
+
+def test_stream_raises_on_http_error() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, text="down")
+
+    with _client(handler) as client, pytest.raises(llm.LlmError, match="503"):
+        list(llm.stream_chat([], client=client))
+
+
+def test_parse_sse_line_ignores_non_data() -> None:
+    assert llm.parse_sse_line("") == ""
+    assert llm.parse_sse_line("event: ping") == ""
+    assert llm.parse_sse_line("data: [DONE]") == ""
+    assert llm.parse_sse_line("data: not-json") == ""

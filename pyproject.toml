@@ -19,6 +19,10 @@ src = ["src/rag-core"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "ARG", "PTH", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+# test double phải giữ chữ ký của callback nhưng không dùng hết tham số
+"src/rag-core/tests/*" = ["ARG001", "ARG002", "ARG005"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["rag_core"]
 
