@@ -106,6 +106,7 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 
 ```text
 pyproject.toml  uv.lock  .python-version   # uv workspace (member: src/rag-core)
+CHANGELOG.md  README.md                    # lịch sử phát hành + hướng dẫn
 docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   pyproject.toml   # package rag-core; scripts rag-core, rag-core-api
@@ -122,6 +123,13 @@ src/rag-core/
 
 Docs: `docs/rag-core/` (10 file: index, pdf, markdown, chunker, embedder, search, store, eval,
 answer, api).
+
+## Phát hành & changelog
+
+- Mọi thay đổi hành vi thêm một bullet vào mục `[Unreleased]` của `CHANGELOG.md`.
+- Khi phát hành: đổi tên mục thành `[x.y.z] - YYYY-MM-DD`, cập nhật `version` trong
+  `src/rag-core/pyproject.toml`, chạy `uv lock` nếu cần, commit, rồi tag annotated `vX.Y.Z`.
+- Changelog tiếng Việt, chỉ ghi việc đã xong; kế hoạch tương lai để trong README.
 
 ## Git (khi khởi tạo)
 

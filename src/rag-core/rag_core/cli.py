@@ -10,7 +10,7 @@ from typing import TextIO
 
 import numpy as np
 
-from rag_core import commands
+from rag_core import __version__, commands
 from rag_core.chunker import Chunk
 from rag_core.config import get_settings
 
@@ -19,6 +19,7 @@ DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="RAG core cho PDF text layer tiếng Việt.")
+    parser.add_argument("--version", action="version", version=f"rag-core {__version__}")
     parser.add_argument(
         "target", nargs="?", default=str(DEFAULT_TARGET), help="file hoặc thư mục PDF"
     )

@@ -11,7 +11,12 @@ FENCE = "```"
 MAX_LINE = 100
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = [ROOT / "AGENTS.md", *sorted((ROOT / "docs").rglob("*.md"))]
+TARGETS = [
+    ROOT / "AGENTS.md",
+    ROOT / "README.md",
+    ROOT / "CHANGELOG.md",
+    *sorted((ROOT / "docs").rglob("*.md")),
+]
 
 _TABLE_SEPARATOR_RE = re.compile(r"^\|\s*:?-{3,}")
 

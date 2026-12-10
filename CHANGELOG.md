@@ -1,0 +1,58 @@
+# Changelog
+
+Mọi thay đổi đáng chú ý của repo ghi ở đây. Định dạng theo
+[Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh version theo SemVer. Mỗi bản ghi chia
+mục: Added, Changed, Fixed, Removed, Security.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-11
+
+Bản v1: tra cứu PDF text tiếng Việt bằng hybrid search và trả lời có trích dẫn.
+
+### Added
+
+- Pipeline PDF text: pymupdf4llm → tách markdown → chunk theo Chương/Điều/Khoản, 1200 ký tự, overlap
+  150, giữ `page_from`, `page_to`, `section_path`.
+- Embedding bge-m3 (pin torch 2.15.0, transformers 5.26.0, sentence-transformers 6.3.0), batch + L2
+  normalize, cache vector theo sha256 nội dung.
+- Tìm kiếm hybrid tự viết: BM25 (k1=1.5, b=0.75) + cosine + RRF (k=60), cờ `weak_match`.
+- SQLite store: `documents`, `chunks`, `chunk_vectors`; cascade delete, migration theo
+  `PRAGMA user_version`; ingest idempotent theo sha256, `--force` thay bản cũ trong một transaction.
+- CLI: `--ingest`, `--search`, `--ask [--stream]`, `--eval`, `--show`, `--save-md`, `--save-chunks`;
+  console script `rag-core`, `rag-core-api`.
+- HTTP API FastAPI: upload/CRUD documents, search, chat SSE, health/stats, API key tuỳ chọn; corpus
+  snapshot nguyên tử, chat dùng index sẵn.
+- Eval 21 câu (18 trả lời được + 3 ngoài phạm vi) với Recall@k, MRR, abstain; report JSON.
+- Trả lời có trích dẫn + hai lớp từ chối (trước và sau LLM), marker `KHÔNG_TÌM_THẤY`, kiểm tra
+  `[n]`; chạy thật với Ollama qwen3:4b.
+- Docs `docs/rag-core/` (10 file), README, quy ước markdown, `scripts/check_docs.py`.
+- uv workspace + `uv.lock`; basedpyright trong dev dependencies.
+
+### Changed
+
+- Hạ trọng số BM25 trong RRF từ 0.7 xuống 0.5 sau eval 21 câu.
+- Đóng gói `rag_core`; lệnh chuyển sang `uv run ...`; version đọc từ package metadata.
+- `Chunk` thêm `document`, `document_id`; tách `service.py`, `api/`, `schema.py`, `models.py`.
+
+### Fixed
+
+- Console Windows cp1252 → ép UTF-8 cho stdout/stderr của CLI.
+- SQLite dùng từ nhiều thread (API) → mỗi thread một connection.
+- Race reload corpus (chunks/vectors lệch) → `Corpus` snapshot nguyên tử.
+- Vector cũ sau khi đổi embedding model → `/health` báo `degraded` + `stale_documents`.
+- Upload lỗi parse để lại file rác; xoá document không xoá PDF; `total` chunk sai khi phân trang.
+- Bảng quá dài vượt 8192 token → cắt theo dòng và lặp lại header.
+- Số trong ngoặc kiểu năm (`[2016]`) bị coi là citation sai → chỉ xét 1..50.
+
+### Removed
+
+- `requirements.txt` (thay bằng uv).
+- `src/rag-core/pipeline.py` (file nháp ban đầu).
+
+## Quy trình cập nhật
+
+1. Thay đổi hành vi → thêm bullet vào mục `[Unreleased]`.
+2. Khi phát hành: đổi `[Unreleased]` thành `[x.y.z] - YYYY-MM-DD`, tăng `version` trong
+   `src/rag-core/pyproject.toml`, commit, rồi tạo tag `vX.Y.Z`.
+3. Chỉ ghi việc đã xong; kế hoạch tương lai để trong README.

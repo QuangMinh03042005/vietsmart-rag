@@ -16,6 +16,8 @@ không dùng framework RAG.
 | Trả lời + citation + 2 lớp từ chối                               | xong       |
 | CLI + FastAPI                                                    | xong       |
 
+Lịch sử thay đổi: [CHANGELOG.md](CHANGELOG.md).
+
 ## Yêu cầu
 
 - Python 3.12 và **uv ≥ 0.13**
