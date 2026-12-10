@@ -70,7 +70,7 @@ Chunk(
 ## 6. Xuất chunk để review
 
 ```powershell
-rag-core --save-chunks --show 0
+uv run rag-core --save-chunks --show 0
 ```
 
 Ghi ra `data/rag-core/chunks/` (đã gitignore):
@@ -87,8 +87,8 @@ chunk lẫn phần thể thức.
 ## 7. Kiểm chứng
 
 ```bash
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_chunker.py -q
-rag-core --show 3
+uv run pytest src/rag-core/tests/test_chunker.py -q
+uv run rag-core --show 3
 ```
 
 Đo trên 7 PDF: 98 chunk; Quy chế 27 trang → 71 chunk, 26/26 Điều đúng section.

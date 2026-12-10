@@ -8,9 +8,12 @@ version = "0.1.0"
 description = "RAG core cho tra cứu tài liệu PDF text tiếng Việt"
 requires-python = ">=3.12"
 dependencies = [
+  # pin cứng bộ ML: uv không tự nâng gây lệch hành vi
+  "torch==2.15.0",
+  "transformers==5.26.0",
+  "sentence-transformers==6.3.0",
   "numpy",
   "pymupdf4llm",
-  "sentence-transformers",
   "httpx",
   "fastapi",
   "uvicorn[standard]",

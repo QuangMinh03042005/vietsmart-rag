@@ -3,7 +3,7 @@
 ## 1. Chạy
 
 ```powershell
-rag-core-api                                   # 127.0.0.1:8001
+uv run rag-core-api                                   # 127.0.0.1:8001
 uvicorn rag_core.main:app --port 8001          # tương đương
 ```
 
@@ -111,8 +111,8 @@ header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
 ## 9. Kiểm chứng
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_api.py -q
-rag-core-api
+uv run pytest src/rag-core/tests/test_api.py -q
+uv run rag-core-api
 # terminal khác:
 Invoke-RestMethod http://127.0.0.1:8001/health
 ```

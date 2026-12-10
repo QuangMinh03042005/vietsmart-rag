@@ -42,11 +42,11 @@ Top-k mặc định khi eval là 10.
 ## 4. Cách chạy
 
 ```powershell
-rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
+uv run rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 
 # so sánh nhánh: dense-only / bm25-only / trọng số khác
-rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 1 --bm25-weight 0
-rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 0 --bm25-weight 1
+uv run rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 1 --bm25-weight 0
+uv run rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 0 --bm25-weight 1
 ```
 
 Chạy `rag-core --ingest` trước: eval đọc corpus từ `data/rag-core/rag.db`. Kết quả từng câu in ra
@@ -94,5 +94,5 @@ sẽ dùng ngưỡng riêng cao hơn, kèm điều kiện "LLM không tìm thấ
 ## 6. Kiểm chứng
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_eval.py -q
+uv run pytest src/rag-core/tests/test_eval.py -q
 ```

@@ -73,33 +73,33 @@ PDF
 
 ```bash
 # cài một lần (editable, dùng .venv ở root)
-.\.venv\Scripts\python.exe -m pip install -e src/rag-core --no-build-isolation
+uv sync
 
 # 1) nạp tài liệu vào SQLite (bỏ qua file đã nạp; --force để thay bản cũ)
-rag-core --ingest
-rag-core --ingest "data/raw/pdf/6656-QĐ-UBND ngày 08.10.2026.pdf" --force
+uv run rag-core --ingest
+uv run rag-core --ingest "data/raw/pdf/6656-QĐ-UBND ngày 08.10.2026.pdf" --force
 
 # 2) truy vấn trên corpus đã nạp (đọc từ data/rag-core/rag.db)
-rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
-rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
-rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
-rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
+uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
+uv run rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
+uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
+uv run rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
 
 # 4) HTTP API (Swagger: http://127.0.0.1:8001/docs)
-rag-core-api
+uv run rag-core-api
 
 # 3) xem chunk chưa cần DB (preview)
-rag-core --show 2
-rag-core --save-md
-rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
-rag-core --embed --show 0
+uv run rag-core --show 2
+uv run rag-core --save-md
+uv run rag-core --save-chunks --show 0   # ghi data/rag-core/chunks/ để review
+uv run rag-core --embed --show 0
 
 # không cài thì đứng ở src/rag-core
 python -m rag_core.cli --ingest
 
 # kiểm tra
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests -q
-.\.venv\Scripts\python.exe -m ruff check src/rag-core
+uv run pytest src/rag-core/tests -q
+uv run ruff check src/rag-core
 ```
 
 ## 6. Số liệu thực đo

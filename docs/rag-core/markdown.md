@@ -50,5 +50,5 @@ trước heading vì `# Chương I` vừa là heading vừa là chapter.
 ## 5. Kiểm chứng
 
 ```bash
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_markdown.py -q
+uv run pytest src/rag-core/tests/test_markdown.py -q
 ```

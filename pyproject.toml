@@ -1,3 +1,23 @@
+[project]
+name = "vietsmart-rag"
+version = "0.0.0"
+description = "Tra cứu tài liệu thông minh: RAG core microservice"
+requires-python = ">=3.12"
+dependencies = ["rag-core"]
+
+[tool.uv]
+# root chỉ là workspace, không phải package phát hành
+package = false
+
+[tool.uv.workspace]
+members = ["src/rag-core"]
+
+[tool.uv.sources]
+rag-core = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
 [tool.basedpyright]
 # 1. Chỉ định môi trường ảo để lấy gợi ý code chính xác
 venvPath = "."

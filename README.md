@@ -18,20 +18,20 @@ không dùng framework RAG.
 
 ## Yêu cầu
 
-- Python 3.12 (repo đã có `.venv`)
+- Python 3.12 và **uv ≥ 0.13**
 - Ollama local với `qwen3:4b-instruct-2507-q4_K_M` (cho chat)
 - Lần đầu chạy sẽ tải bge-m3 (~2.3GB) từ Hugging Face
 
 ## Cài đặt
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+uv sync
 ollama pull qwen3:4b-instruct-2507-q4_K_M
 ```
 
-`requirements.txt` cài package `rag-core` ở chế độ editable (kèm pymupdf4llm, sentence-transformers,
-fastapi, httpx) và dev tools (pytest, ruff).
+`uv sync` tạo `.venv`, cài `rag-core` editable cùng deps của nó và dev tools (pytest, ruff) theo
+`uv.lock`. Không dùng pip/requirements.txt; version của torch/transformers/sentence-transformers
+được pin trong `src/rag-core/pyproject.toml`.
 
 ## Cấu hình
 
@@ -45,9 +45,9 @@ Mặc định: Ollama `http://localhost:11434/v1`, model `qwen3:4b-instruct-2507
 ## Nạp tài liệu
 
 ```powershell
-rag-core --ingest                        # toàn bộ data/raw/pdf
-rag-core --ingest "duong/dan/file.pdf"   # một file
-rag-core --ingest --force                # nạp lại, thay bản cũ
+uv run rag-core --ingest                        # toàn bộ data/raw/pdf
+uv run rag-core --ingest "duong/dan/file.pdf"   # một file
+uv run rag-core --ingest --force                # nạp lại, thay bản cũ
 ```
 
 Trùng sha256 thì bỏ qua; dữ liệu ở `data/rag-core/rag.db` (đã gitignore).
@@ -55,17 +55,17 @@ Trùng sha256 thì bỏ qua; dữ liệu ở `data/rag-core/rag.db` (đã gitign
 ## CLI
 
 ```powershell
-rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
-rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
-rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
-rag-core --eval src/rag-core/eval/questions.json --top-k 10
-rag-core --show 2        # preview chunk, chưa cần DB
+uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
+uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
+uv run rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
+uv run rag-core --eval src/rag-core/eval/questions.json --top-k 10
+uv run rag-core --show 2        # preview chunk, chưa cần DB
 ```
 
 ## API
 
 ```powershell
-rag-core-api             # http://127.0.0.1:8001, Swagger ở /docs
+uv run rag-core-api             # http://127.0.0.1:8001, Swagger ở /docs
 ```
 
 | Method | Path                                                               |
@@ -104,9 +104,9 @@ Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — khôn
 ## Kiểm tra
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests -q
-.\.venv\Scripts\python.exe -m ruff check src/rag-core
-.\.venv\Scripts\python.exe scripts/check_docs.py
+uv run pytest src/rag-core/tests -q
+uv run ruff check src/rag-core
+uv run python scripts/check_docs.py
 npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"
 ```
 

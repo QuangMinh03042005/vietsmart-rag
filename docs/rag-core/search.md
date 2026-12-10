@@ -59,7 +59,7 @@ score(d) = Σ w_i / (k + rank_i(d)),  k = 60, w_dense = 1.0, w_bm25 = 0.5
 ## 7. Cách chạy
 
 ```powershell
-rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5 --show 0
+uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5 --show 0
 ```
 
 Search đọc chunk + vector từ `data/rag-core/rag.db` (phải chạy `rag-core --ingest` trước), không
@@ -88,5 +88,5 @@ mỗi truy vấn khoảng **0.03–0.05s**.
 ## 9. Kiểm chứng
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_index.py src/rag-core/tests/test_embedcache.py -q
+uv run pytest src/rag-core/tests/test_index.py src/rag-core/tests/test_embedcache.py -q
 ```

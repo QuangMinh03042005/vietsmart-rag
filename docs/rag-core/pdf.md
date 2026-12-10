@@ -38,7 +38,7 @@ nằm ở trang nào. Không OCR.
 ## 5. Kiểm chứng
 
 ```bash
-rag-core --show 1 --save-md
+uv run rag-core --show 1 --save-md
 ```
 
 Markdown lưu ở `data/rag-core/md/<tên file>.md`; muốn đổi chunker thì re-chunk từ file này, không

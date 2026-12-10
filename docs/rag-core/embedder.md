@@ -53,7 +53,7 @@ trích dẫn sạch.
 
 ```bash
 # embed thật toàn bộ 7 PDF
-rag-core --embed --show 0
+uv run rag-core --embed --show 0
 
 # test nhanh bằng model nhỏ đã cache (không tải bge-m3)
 $env:RAGCORE_EMBED_MODEL="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"

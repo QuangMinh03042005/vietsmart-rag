@@ -1,5 +1,0 @@
--e ./src/rag-core
-
-# dev
-pytest
-ruff

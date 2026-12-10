@@ -78,8 +78,8 @@ CREATE INDEX idx_chunks_document ON chunks(document_id);
 ## 5. Ghi dữ liệu qua CLI
 
 ```powershell
-rag-core --ingest                     # nạp toàn bộ data/raw/pdf
-rag-core --ingest <file.pdf> --force  # nạp lại, thay bản cũ
+uv run rag-core --ingest                     # nạp toàn bộ data/raw/pdf
+uv run rag-core --ingest <file.pdf> --force  # nạp lại, thay bản cũ
 ```
 
 Kết quả in: file nào nạp/bỏ qua/lỗi, số tài liệu, số chunk, kích thước DB.
@@ -118,5 +118,5 @@ Ingest 7 PDF thật vào `data/rag-core/rag.db`:
 ## 10. Kiểm chứng
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_store.py -q
+uv run pytest src/rag-core/tests/test_store.py -q
 ```

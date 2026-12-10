@@ -90,9 +90,9 @@ thì không phát delta nào, chỉ phát `done{refused: true}`.
 ## 8. Kiểm chứng
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_llm.py src/rag-core/tests/test_rag.py -q
-rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
-rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
+uv run pytest src/rag-core/tests/test_llm.py src/rag-core/tests/test_rag.py -q
+uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
+uv run rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
 ```
 
 Test dùng `httpx.MockTransport`: không gọi mạng, không cần Ollama.

@@ -10,7 +10,9 @@ Hệ thống tra cứu tài liệu thông minh, cá nhân nhưng hướng produc
 - Cấm dùng framework RAG (LangChain, LlamaIndex, hay tương tự). Thuật toán cốt lõi (chunking, BM25,
   cosine, RRF, prompt) **tự viết**.
 - Thư viện được phép: `pymupdf4llm` (parse), `sentence-transformers` (chạy model),
-  `fastapi`/`uvicorn` (sau), `httpx`, `pytest`, `ruff`, `numpy`. Thêm dependency mới → hỏi trước.
+  `fastapi`/`uvicorn`, `httpx`, `pytest`, `ruff`, `numpy`. Thêm dependency mới → hỏi trước.
+- Quản lý dependency bằng **uv**: workspace ở root, member `src/rag-core`; commit `uv.lock`. Không
+  dùng pip hay `requirements.txt`. `torch`, `transformers`, `sentence-transformers` pin cứng.
 
 ## Quy ước đặt tên
 
@@ -43,9 +45,9 @@ lỗi dùng **tiếng Việt**.
 
 ## Code style
 
-- `ruff format` + `ruff check` phải sạch trước khi kết thúc việc. Lệnh:
-  `.\.venv\Scripts\python.exe -m ruff format src/rag-core`
-  `.\.venv\Scripts\python.exe -m ruff check --fix src/rag-core`
+- `ruff format` + `ruff check` phải sạch trước khi kết thúc việc:
+  - `uv run ruff format src/rag-core`
+  - `uv run ruff check --fix src/rag-core`
 - Hàm ≤ 50 dòng, file ≤ 300 dòng, lồng ≤ 3 cấp. Vượt → tách hàm.
 - Không global mutable state; singleton lười qua `get_embedder()`, `get_settings()`.
 - Log bằng `logging`, không `print` (chỉ CLI `rag_core/cli.py` và `scripts/` được print).
@@ -89,10 +91,10 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 
 ## Kiểm chứng
 
-- Cài một lần: `pip install -e src/rag-core --no-build-isolation` → có lệnh `rag-core`.
-- `pytest src/rag-core/tests -q` pass.
+- Cài một lần: `uv sync` → có lệnh `rag-core`, `rag-core-api`.
+- `uv run pytest -q` pass.
 - Smoke API: `rag-core-api` → `GET /health`, `POST /v1/search`, `POST /v1/chat`.
-- `python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
+- `uv run python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
 - `npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"` pass.
 - Test không tải model, không gọi mạng: embedder giả (fixture trong `conftest.py`).
 - Ví dụ `>>>` trong docstring phải chạy đúng (`tests/test_text_doctest.py` gọi `doctest.testmod`).
@@ -102,6 +104,7 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 ## Cấu trúc hiện tại
 
 ```text
+pyproject.toml  uv.lock  .python-version   # uv workspace (member: src/rag-core)
 docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   pyproject.toml   # package rag-core; scripts rag-core, rag-core-api

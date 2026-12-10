@@ -11,6 +11,7 @@ dist/
 
 # runtime data
 data/rag-core/
+data/raw/
 
 # editor
 .idea/
