@@ -5,6 +5,7 @@ Thiết kế bảng và lý do: docs/rag-core/store.md
 
 import json
 import sqlite3
+import threading
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -135,15 +136,32 @@ class Store:
     def __init__(self, path: Path) -> None:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(path)
-        self._conn.row_factory = sqlite3.Row
-        self._conn.execute("PRAGMA journal_mode = WAL")
-        self._conn.execute("PRAGMA foreign_keys = ON")
-        self._conn.execute("PRAGMA busy_timeout = 5000")
+        # API chạy handler trong threadpool -> mỗi thread một connection riêng.
+        self._local = threading.local()
+        self._conns: list[sqlite3.Connection] = []
+        self._conns_lock = threading.Lock()
         self.init_schema()
 
+    @property
+    def _conn(self) -> sqlite3.Connection:
+        conn: sqlite3.Connection | None = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = sqlite3.connect(self.path, check_same_thread=False)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.execute("PRAGMA foreign_keys = ON")
+            conn.execute("PRAGMA busy_timeout = 5000")
+            self._local.conn = conn
+            with self._conns_lock:
+                self._conns.append(conn)
+        return conn
+
     def close(self) -> None:
-        self._conn.close()
+        with self._conns_lock:
+            conns, self._conns = self._conns, []
+        for conn in conns:
+            conn.close()
+        self._local = threading.local()
 
     def __enter__(self) -> "Store":
         return self
@@ -292,6 +310,30 @@ class Store:
             np.float32, copy=False
         )
         return chunks, vectors
+
+    def list_chunks(self, document_id: str, *, limit: int = 100, offset: int = 0) -> list[Chunk]:
+        """Chunk của một tài liệu, không kèm vector."""
+        rows = self._conn.execute(
+            """
+            SELECT c.*, d.title FROM chunks c
+            JOIN documents d ON d.id = c.document_id
+            WHERE c.document_id = ?
+            ORDER BY c.ordinal LIMIT ? OFFSET ?
+            """,
+            (document_id, limit, offset),
+        ).fetchall()
+        return [
+            Chunk(
+                ordinal=row["ordinal"],
+                text=row["text"],
+                page_from=row["page_from"],
+                page_to=row["page_to"],
+                section_path=row["section_path"],
+                document=row["title"],
+                document_id=row["document_id"],
+            )
+            for row in rows
+        ]
 
     def stats(self) -> StoreStats:
         documents = int(self._conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0])

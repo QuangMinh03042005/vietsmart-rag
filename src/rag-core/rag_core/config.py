@@ -27,12 +27,34 @@ class Settings:
     llm_temperature: float
     answer_min_dense: float
     max_context_chars: int
+    api_key: str
+    max_upload_mb: int
     embed_model: str
     embed_device: str
     embed_batch_size: int
     max_chunk_chars: int
     chunk_overlap_chars: int
     min_chunk_chars: int
+
+
+def _load_dotenv() -> None:
+    """Nạp .env ở root repo (KEY=VALUE); biến môi trường đã set được ưu tiên."""
+    path = REPO_ROOT / ".env"
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("RAGCORE_") and key not in os.environ:
+            os.environ[key] = value.strip().strip('"').strip("'")
+
+
+def _env_str(name: str, default: str) -> str:
+    value = os.getenv(name)
+    return value.strip() if value and value.strip() else default
 
 
 def _env_int(name: str, default: int) -> int:
@@ -58,7 +80,8 @@ def _env_float(name: str, default: float) -> float:
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Đọc cấu hình một lần cho toàn process."""
-    data_dir = Path(os.getenv("RAGCORE_DATA_DIR", str(DEFAULT_DATA_DIR)))
+    _load_dotenv()
+    data_dir = Path(_env_str("RAGCORE_DATA_DIR", str(DEFAULT_DATA_DIR)))
     return Settings(
         data_dir=data_dir,
         md_dir=data_dir / "md",
@@ -66,15 +89,17 @@ def get_settings() -> Settings:
         chunks_dir=data_dir / "chunks",
         embedding_cache=data_dir / "embeddings.npz",
         db_path=data_dir / "rag.db",
-        llm_base_url=os.getenv("RAGCORE_LLM_BASE_URL", "http://localhost:11434/v1"),
-        llm_api_key=os.getenv("RAGCORE_LLM_API_KEY", ""),
-        llm_model=os.getenv("RAGCORE_LLM_MODEL", "qwen3:4b-instruct-2507-q4_K_M"),
+        llm_base_url=_env_str("RAGCORE_LLM_BASE_URL", "http://localhost:11434/v1"),
+        llm_api_key=_env_str("RAGCORE_LLM_API_KEY", ""),
+        llm_model=_env_str("RAGCORE_LLM_MODEL", "qwen3:4b-instruct-2507-q4_K_M"),
         llm_timeout=_env_float("RAGCORE_LLM_TIMEOUT", 60.0),
         llm_temperature=_env_float("RAGCORE_LLM_TEMPERATURE", 0.1),
         answer_min_dense=_env_float("RAGCORE_ANSWER_MIN_DENSE", 0.5),
         max_context_chars=_env_int("RAGCORE_MAX_CONTEXT_CHARS", 6000),
-        embed_model=os.getenv("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
-        embed_device=os.getenv("RAGCORE_EMBED_DEVICE", "cpu"),
+        api_key=_env_str("RAGCORE_API_KEY", ""),
+        max_upload_mb=_env_int("RAGCORE_MAX_UPLOAD_MB", 50),
+        embed_model=_env_str("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
+        embed_device=_env_str("RAGCORE_EMBED_DEVICE", "cpu"),
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),
         max_chunk_chars=_env_int("RAGCORE_MAX_CHUNK_CHARS", 1200),
         chunk_overlap_chars=_env_int("RAGCORE_CHUNK_OVERLAP", 150),

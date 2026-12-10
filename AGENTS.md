@@ -68,6 +68,8 @@ Docs chi tiết nằm trong `docs/rag-core/`, mỗi module một file. Trong cod
 | `rag_core/rag.py`, `rag_core/llm.py`          | `docs/rag-core/answer.md`                         |
 | `rag_core/store.py`                           | `docs/rag-core/store.md`                          |
 | `rag_core/commands.py`, `rag_core/cli.py`     | `docs/rag-core/index.md` (mục 5)                  |
+| `rag_core/main.py`, `rag_core/schemas.py`     | `docs/rag-core/api.md`                            |
+| `rag_core/ingest.py`                          | `docs/rag-core/store.md` + `api.md`               |
 | `rag_core/eval.py`                            | `docs/rag-core/eval.md`                           |
 | `rag_core/dump.py`                            | `docs/rag-core/chunker.md` (mục 6)                |
 | `rag_core/config.py`, `rag_core/text.py`      | `docs/rag-core/index.md` (bảng cấu hình), doctest |
@@ -89,6 +91,7 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 
 - Cài một lần: `pip install -e src/rag-core --no-build-isolation` → có lệnh `rag-core`.
 - `pytest src/rag-core/tests -q` pass.
+- Smoke API: `rag-core-api` → `GET /health`, `POST /v1/search`, `POST /v1/chat`.
 - `python scripts/check_docs.py` pass (quy ước markdown của docs và AGENTS.md).
 - `npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"` pass.
 - Test không tải model, không gọi mạng: embedder giả (fixture trong `conftest.py`).
@@ -101,17 +104,19 @@ mạng để tải prettier; sau khi sửa tay docs thì chạy lệnh này trư
 ```text
 docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
-  pyproject.toml   # package rag-core, console script "rag-core"
+  pyproject.toml   # package rag-core; scripts rag-core, rag-core-api
   rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
-                    index.py  embedcache.py  store.py  rag.py  llm.py  eval.py
-                    dump.py  commands.py  cli.py
+                    index.py  embedcache.py  store.py  ingest.py  rag.py  llm.py
+                    eval.py  dump.py  commands.py  cli.py  schemas.py  main.py
   tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
                     test_dump.py  test_index.py  test_embedcache.py  test_eval.py
                     test_store.py  test_commands.py  test_rag.py  test_llm.py
+                    test_api.py  conftest.py
   eval/            questions.json
 ```
 
-Chưa có: `main.py` (FastAPI).
+Docs: `docs/rag-core/` (10 file: index, pdf, markdown, chunker, embedder, search, store, eval,
+answer, api).
 
 ## Git (khi khởi tạo)
 

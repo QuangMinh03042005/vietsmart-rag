@@ -45,6 +45,9 @@ PDF
 | `rag_core/rag.py`        | retrieve → prompt → answer + citation           | [answer.md](answer.md)     |
 | `rag_core/llm.py`        | client OpenAI-compatible, SSE tự parse          | [answer.md](answer.md)     |
 | `rag_core/eval.py`       | Recall@k, MRR, abstain trên bộ câu hỏi viết tay | [eval.md](eval.md)         |
+| `rag_core/ingest.py`     | một lần ingest dùng chung CLI + API             | [store.md](store.md)       |
+| `rag_core/schemas.py`    | pydantic model cho HTTP                         | [api.md](api.md)           |
+| `rag_core/main.py`       | FastAPI + Service (corpus trong RAM)            | [api.md](api.md)           |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -82,6 +85,9 @@ rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
 rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
 
+# 4) HTTP API (Swagger: http://127.0.0.1:8001/docs)
+rag-core-api
+
 # 3) xem chunk chưa cần DB (preview)
 rag-core --show 2
 rag-core --save-md
@@ -112,6 +118,7 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |
 | Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
 
-## 7. Chưa có (bước sau)
+## 7. Chưa có (v2)
 
-`rag.py` (chat/answer), `main.py` (FastAPI), CLI `--ingest`.
+OCR/PDF scan, DOCX/XLSX, reranker, ANN, `doc_versions`, collections/multi-user, ingest nền + job
+queue, Docker/CI.

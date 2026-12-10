@@ -12,10 +12,14 @@ dependencies = [
   "pymupdf4llm",
   "sentence-transformers",
   "httpx",
+  "fastapi",
+  "uvicorn[standard]",
+  "python-multipart",
 ]
 
 [project.scripts]
 rag-core = "rag_core.cli:main"
+rag-core-api = "rag_core.main:run"
 
 [tool.setuptools]
 packages = ["rag_core"]

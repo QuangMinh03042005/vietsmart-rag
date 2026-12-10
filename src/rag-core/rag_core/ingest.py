@@ -1,0 +1,75 @@
+"""Một lần ingest file: parse → chunk → embed → ghi SQLite.
+
+Dùng chung cho CLI (--ingest) và API (POST /v1/documents).
+Chi tiết: docs/rag-core/store.md và docs/rag-core/api.md
+"""
+
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from rag_core.chunker import build_embed_text, chunk_document
+from rag_core.config import Settings
+from rag_core.pdf import read_pdf_pages
+from rag_core.store import NewDocument, Store
+
+if TYPE_CHECKING:
+    from rag_core.embedder import Embedder
+
+
+@dataclass(frozen=True, slots=True)
+class IngestResult:
+    document_id: str
+    title: str
+    chunk_count: int
+    deduped: bool
+
+
+def ingest_file(
+    store: Store,
+    settings: Settings,
+    path: Path,
+    *,
+    title: str | None = None,
+    force: bool = False,
+    embedder: "Embedder | None" = None,
+) -> IngestResult:
+    """Ingest một file PDF; trùng sha256 thì trả bản cũ (trừ force)."""
+    from rag_core.embedcache import load_or_embed
+
+    sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+    existing = store.find_by_sha(sha256)
+    if existing is not None and not force:
+        return IngestResult(existing.id, existing.title, existing.chunk_count, True)
+
+    pages = read_pdf_pages(path)
+    doc_title = title or path.stem
+    chunks = chunk_document(
+        pages,
+        title=doc_title,
+        max_chars=settings.max_chunk_chars,
+        overlap_chars=settings.chunk_overlap_chars,
+        min_chars=settings.min_chunk_chars,
+    )
+    if embedder is None:
+        from rag_core.embedder import get_embedder
+
+        embedder = get_embedder()
+    texts = [build_embed_text(chunk, doc_title) for chunk in chunks]
+    vectors = load_or_embed(texts, settings.embedding_cache, embedder)
+    document_id = store.add_document(
+        NewDocument(
+            sha256=sha256,
+            filename=path.name,
+            title=doc_title,
+            page_count=len(pages),
+            char_count=sum(len(page.markdown) for page in pages),
+            metadata={"source": str(path)},
+        ),
+        chunks,
+        vectors,
+        embedding_model=settings.embed_model,
+        force=force,
+    )
+    return IngestResult(document_id, doc_title, len(chunks), False)

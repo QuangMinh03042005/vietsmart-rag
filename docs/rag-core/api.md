@@ -1,0 +1,121 @@
+# main.py + schemas.py — HTTP API
+
+## 1. Chạy
+
+```powershell
+rag-core-api                                   # 127.0.0.1:8001
+uvicorn rag_core.main:app --port 8001          # tương đương
+```
+
+Swagger ở `http://127.0.0.1:8001/docs`, OpenAPI ở `/openapi.json`. Cần Ollama cho `/v1/chat`; các
+endpoint khác không cần LLM.
+
+## 2. Kiến trúc runtime
+
+```text
+lifespan: mở SQLite -> nạp toàn bộ chunk + vector -> dựng ChunkIndex (1 lần)
+request : search/chat dùng index trong RAM; embedder bge-m3 nạp lười ở query đầu
+ingest  : ghi SQLite -> reload corpus (swap danh sách + index)
+delete  : xoá cascade -> reload
+```
+
+Mỗi thread có connection SQLite riêng (`check_same_thread=False`, WAL, busy_timeout 5s).
+
+## 3. Endpoint
+
+| Method | Path                        | Chức năng                                             |
+| ------ | --------------------------- | ----------------------------------------------------- |
+| GET    | `/health`                   | trạng thái + số tài liệu/chunk (public)               |
+| GET    | `/v1/stats`                 | thống kê store + model + corpus_loaded                |
+| POST   | `/v1/documents`             | upload PDF (multipart `file`, query `title` tuỳ chọn) |
+| GET    | `/v1/documents`             | danh sách, `limit/offset`                             |
+| GET    | `/v1/documents/{id}`        | chi tiết                                              |
+| GET    | `/v1/documents/{id}/chunks` | chunk của tài liệu                                    |
+| DELETE | `/v1/documents/{id}`        | xoá cascade, 204                                      |
+| POST   | `/v1/search`                | `{query, top_k}` → hits + điểm từng nhánh             |
+| POST   | `/v1/chat`                  | `{question, top_k, stream}` → answer + citations      |
+
+## 4. Ví dụ
+
+### Upload
+
+```powershell
+$r = Invoke-RestMethod -Uri http://127.0.0.1:8001/v1/documents -Method Post `
+  -Form @{ file = Get-Item "data/raw/pdf/6656-QĐ-UBND ngày 08.10.2026 (Quy chế).pdf" }
+$r.document.id; $r.document.chunk_count; $r.deduped
+```
+
+- `201` nạp mới, `200` + `deduped: true` khi sha256 đã có.
+- `413` file vượt `RAGCORE_MAX_UPLOAD_MB`, `415` không phải PDF, `422` PDF không có text layer.
+
+### Search
+
+```json
+{ "query": "thời hạn bảo vệ bí mật nhà nước", "top_k": 3 }
+```
+
+Trả `query` + `hits[]`, mỗi hit có: `rank`, `score_fused`, `score_dense`, `score_bm25`,
+`weak_match`, `document`, `document_id`, `section_path`, `page_from`, `page_to`, `snippet`.
+
+### Chat
+
+```json
+{ "question": "Thời hạn bảo vệ bí mật nhà nước là bao lâu?", "top_k": 5, "stream": false }
+```
+
+Trả `answer, citations[], refused, reason`. Khi `refused=true` thì `citations` rỗng và `reason` là
+`no_hits | weak_match | llm_empty | no_citation | bad_citation | llm_error`.
+
+### Chat streaming
+
+```text
+data: {"type": "citations", "citations": [...]}
+data: {"type": "delta", "text": "Thời hạn bảo vệ"}
+data: {"type": "done", "refused": false, "reason": null}
+data: [DONE]
+```
+
+## 5. Xác thực
+
+Đặt `RAGCORE_API_KEY` → mọi endpoint (trừ `/health`, `/docs`, `/redoc`, `/openapi.json`) yêu cầu
+header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
+
+## 6. Lỗi
+
+| Mã  | Khi nào                                         |
+| --- | ----------------------------------------------- |
+| 401 | thiếu/sai `X-API-Key` khi đã bật                |
+| 404 | tài liệu không tồn tại                          |
+| 413 | upload quá `RAGCORE_MAX_UPLOAD_MB`              |
+| 415 | không phải PDF (magic `%PDF`)                   |
+| 422 | PDF mã hoá/không có text layer; body sai schema |
+| 500 | lỗi store không dự kiến                         |
+
+## 7. Giới hạn (chấp nhận ở v1)
+
+- Ingest **đồng bộ**: request upload chờ parse + embed (2 trang ~5s, 27 trang ~15s).
+- Một process, index trong RAM; chạy nhiều worker sẽ mỗi worker nạp riêng (chưa hỗ trợ).
+- Không có job queue, không resume upload dở, không multi-user/phân quyền.
+- Chat không có lịch sử hội thoại; mỗi câu độc lập.
+- Corpus > vài chục nghìn chunk sẽ cần ANN (v2).
+
+## 8. Kết quả smoke (server thật, DB 98 chunk, Ollama qwen3:4b)
+
+| Bước              | Kết quả                                                              |
+| ----------------- | -------------------------------------------------------------------- |
+| `GET /health`     | `{"status":"ok","documents":7,"chunks":98}`                          |
+| `GET /v1/stats`   | 7 tài liệu, 98 chunk, bge-m3 1024d, DB 708 KB, `corpus_loaded: true` |
+| `POST /v1/search` | top-1 Điều 16 (dense 0.7729)                                         |
+| `POST /v1/chat`   | `refused=false`, 3 citation, trả lời đúng 30/20/10 năm               |
+
+## 9. Kiểm chứng
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest src/rag-core/tests/test_api.py -q
+rag-core-api
+# terminal khác:
+Invoke-RestMethod http://127.0.0.1:8001/health
+```
+
+Test API dùng `TestClient` + DB tạm + embedder giả + monkeypatch LLM, không cần Ollama, không tải
+model.

@@ -5,7 +5,6 @@ Luồng và lệnh chạy: docs/rag-core/index.md mục 5.
 
 from __future__ import annotations
 
-import hashlib
 import statistics
 import time
 from collections.abc import Sequence
@@ -19,7 +18,7 @@ from rag_core.config import Settings, get_settings
 from rag_core.dump import summarize, write_chunks, write_summary
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
 from rag_core.pdf import PdfTextError, read_pdf_pages, write_markdown
-from rag_core.store import NewDocument, Store
+from rag_core.store import Store
 
 if TYPE_CHECKING:
     from rag_core.dump import DocSummary
@@ -86,56 +85,29 @@ def preview(
 
 
 def ingest(paths: list[Path], *, force: bool = False) -> None:
-    """Parse + chunk + embed + ghi SQLite; trùng sha256 thì bỏ qua (trừ force)."""
-    from rag_core.embedcache import load_or_embed
-    from rag_core.embedder import get_embedder
+    """Ingest PDF vào SQLite qua ingest_file; trùng sha256 thì bỏ qua (trừ force)."""
+    from rag_core.ingest import ingest_file
 
     settings = get_settings()
-    embedder = None
     store = Store(settings.db_path)
     added = skipped = failed = 0
     started = time.perf_counter()
     try:
         for path in paths:
-            sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
-            existing = store.find_by_sha(sha256)
-            if existing is not None and not force:
-                skipped += 1
-                print(f"bỏ qua (đã có): {path.name} -> {existing.id[:8]}")
-                continue
             try:
-                pages = read_pdf_pages(path)
+                result = ingest_file(store, settings, path, force=force)
             except PdfTextError as exc:
                 failed += 1
                 print(f"!!! {exc}")
                 continue
-            chunks = chunk_document(
-                pages,
-                title=path.stem,
-                max_chars=settings.max_chunk_chars,
-                overlap_chars=settings.chunk_overlap_chars,
-                min_chars=settings.min_chunk_chars,
-            )
-            if embedder is None:  # chỉ nạp model khi thật sự có file mới
-                embedder = get_embedder()
-            texts = [build_embed_text(chunk, path.stem) for chunk in chunks]
-            vectors = load_or_embed(texts, settings.embedding_cache, embedder)
-            document_id = store.add_document(
-                NewDocument(
-                    sha256=sha256,
-                    filename=path.name,
-                    title=path.stem,
-                    page_count=len(pages),
-                    char_count=sum(len(page.markdown) for page in pages),
-                    metadata={"source": str(path)},
-                ),
-                chunks,
-                vectors,
-                embedding_model=settings.embed_model,
-                force=force,
-            )
-            added += 1
-            print(f"nạp: {path.name} | {len(chunks)} chunk | id {document_id[:8]}")
+            if result.deduped:
+                skipped += 1
+                print(f"bỏ qua (đã có): {path.name} -> {result.document_id[:8]}")
+            else:
+                added += 1
+                print(
+                    f"nạp: {path.name} | {result.chunk_count} chunk | id {result.document_id[:8]}"
+                )
         stats = store.stats()
     finally:
         store.close()

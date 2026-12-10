@@ -1,0 +1,102 @@
+"""Pydantic model cho HTTP API. Chi tiết: docs/rag-core/api.md"""
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class DocumentOut(BaseModel):
+    id: str
+    sha256: str
+    filename: str
+    title: str
+    page_count: int
+    char_count: int
+    chunk_count: int
+    pipeline_version: str
+    embedding_model: str
+    embedding_dim: int
+    status: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    created_at: str
+
+
+class DocumentListOut(BaseModel):
+    total: int
+    items: list[DocumentOut]
+
+
+class UploadOut(BaseModel):
+    document: DocumentOut
+    deduped: bool
+
+
+class ChunkOut(BaseModel):
+    ordinal: int
+    text: str
+    section_path: str
+    page_from: int
+    page_to: int
+    char_count: int
+
+
+class ChunkListOut(BaseModel):
+    total: int
+    items: list[ChunkOut]
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=1000)
+    top_k: int = Field(default=5, ge=1, le=50)
+
+
+class HitOut(BaseModel):
+    rank: int
+    score_fused: float
+    score_dense: float
+    score_bm25: float
+    weak_match: bool
+    document: str
+    document_id: str
+    section_path: str
+    page_from: int
+    page_to: int
+    snippet: str
+
+
+class SearchResponse(BaseModel):
+    query: str
+    hits: list[HitOut]
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=5, ge=1, le=20)
+    stream: bool = False
+
+
+class CitationOut(BaseModel):
+    index: int
+    document: str
+    section_path: str
+    page_from: int
+    page_to: int
+    snippet: str
+
+
+class ChatResponse(BaseModel):
+    question: str
+    answer: str
+    citations: list[CitationOut]
+    refused: bool
+    reason: str | None
+
+
+class StatsOut(BaseModel):
+    documents: int
+    chunks: int
+    embedding_model: str
+    embedding_dim: int
+    db_bytes: int
+    llm_model: str
+    corpus_loaded: bool
