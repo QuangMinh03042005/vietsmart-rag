@@ -33,6 +33,7 @@ SYSTEM_PROMPT = (
     "- Trả lời ngắn gọn, đúng câu hỏi, bằng tiếng Việt.\n"
     "- Sau mỗi ý phải ghi nguồn dạng [n] theo số ghi trong ngữ cảnh.\n"
     "- Không suy đoán ngoài ngữ cảnh, không bịa số hiệu hay ngày tháng.\n"
+    '- Nếu nguồn ghi "scan" (bản chụp, độ tin cậy thấp), nói rõ điều đó khi trích dẫn.\n'
     f"- Nếu ngữ cảnh không chứa câu trả lời, trả đúng một dòng: {REFUSAL_MARKER}"
 )
 
@@ -45,6 +46,7 @@ class Citation:
     page_from: int
     page_to: int
     snippet: str
+    verified: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,9 +65,10 @@ def build_context(hits: Sequence[SearchHit], max_chars: int) -> str:
     budget = max_chars
     for hit in hits:
         chunk = hit.chunk
+        quality = "" if chunk.verified else f" | scan, tin cậy {chunk.confidence:.2f}"
         header = (
             f"[{hit.rank}] ({chunk.document} | {chunk.section_path} | "
-            f"tr.{chunk.page_from}-{chunk.page_to})"
+            f"tr.{chunk.page_from}-{chunk.page_to}{quality})"
         )
         if budget - len(header) <= 0:
             break
@@ -90,6 +93,7 @@ def build_citations(hits: Sequence[SearchHit]) -> tuple[Citation, ...]:
             page_from=hit.chunk.page_from,
             page_to=hit.chunk.page_to,
             snippet=hit.chunk.text.replace("\n", " ")[:SNIPPET_CHARS],
+            verified=hit.chunk.verified,
         )
         for hit in hits
     )

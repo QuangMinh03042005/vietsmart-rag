@@ -5,7 +5,7 @@
 Lưu kết quả ingest để không phải parse PDF lại mỗi lần. Ba bảng: tài liệu, chunk, vector. Không ORM,
 không thư viện ngoài — chỉ `sqlite3` + `numpy`.
 
-## 2. DDL (nằm ở `schema.py`)
+## 2. DDL (nằm ở `schema.py`, `SCHEMA_VERSION = 2`)
 
 ```sql
 PRAGMA journal_mode = WAL;
@@ -66,6 +66,21 @@ CREATE INDEX idx_chunks_document ON chunks(document_id);
 | `ON DELETE CASCADE`                   | xoá tài liệu là sạch chunk + vector, không mồ côi                             |
 | `PRAGMA user_version`                 | migrate bằng danh sách `(version, sql)` trong code, không cần Alembic         |
 | Không có bảng FTS/BM25                | BM25 dựng lại trong RAM khi load; 98 chunk tốn ~1ms, lưu tf/idf là tối ưu sớm |
+
+## 2.1 Migration v2
+
+```sql
+ALTER TABLE documents ADD COLUMN kind TEXT NOT NULL DEFAULT 'pdf_text';
+ALTER TABLE documents ADD COLUMN ocr_engine TEXT;
+ALTER TABLE documents ADD COLUMN scan_pages INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chunks ADD COLUMN verified INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE chunks ADD COLUMN confidence REAL NOT NULL DEFAULT 1.0;
+CREATE TABLE pages (document_id, page_no, source, chars, confidence, PRIMARY KEY(document_id, page_no));
+```
+
+- `kind`: `pdf_text` | `pdf_scan` | `mixed`; `scan_pages` = số trang OCR.
+- `verified` của chunk = min(confidence các trang mà chunk phủ) ≥ `RAGCORE_OCR_MIN_CONFIDENCE`
+  (trang text layer coi là 1.0). Doc cũ sau migrate mặc định `pdf_text`, `verified=1`.
 
 ## 4. Quy tắc ingest
 

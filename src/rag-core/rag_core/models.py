@@ -25,6 +25,17 @@ class DocumentRow:
     metadata_json: str
     created_at: str
     updated_at: str
+    kind: str = "pdf_text"
+    ocr_engine: str | None = None
+    scan_pages: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class PageMeta:
+    page_no: int
+    source: str
+    chars: int
+    confidence: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +47,10 @@ class NewDocument:
     char_count: int
     pipeline_version: str = PIPELINE_VERSION
     metadata: Mapping[str, Any] | None = None
+    kind: str = "pdf_text"
+    ocr_engine: str | None = None
+    scan_pages: int = 0
+    pages: tuple[PageMeta, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,4 +80,7 @@ def row_to_document(row: sqlite3.Row) -> DocumentRow:
         metadata_json=row["metadata_json"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
+        kind=row["kind"],
+        ocr_engine=row["ocr_engine"],
+        scan_pages=row["scan_pages"],
     )

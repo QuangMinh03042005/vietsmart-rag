@@ -13,12 +13,13 @@ from rag_core.pdf import PdfTextError
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
 
 
-@router.post("", response_model=schemas.UploadOut)
+@router.post("", response_model=None)
 def upload_document(
     request: Request,
     response: Response,
     file: UploadFile = File(...),
     title: str | None = Query(default=None, max_length=300),
+    background: bool | None = Query(default=None),
 ) -> dict[str, Any]:
     service = service_of(request)
     data = file.file.read()
@@ -31,8 +32,14 @@ def upload_document(
     target = service.settings.pdf_dir / f"{sha256}.pdf"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
+    doc_title = title or Path(file.filename or "tai-lieu").stem
+    run_background = service.settings.background_ingest if background is None else background
+    if run_background:
+        job = service.start_ingest(target, title=doc_title)
+        response.status_code = 202
+        return {"job": {"id": job.id, "status": job.status}}
     try:
-        result = service.ingest(target, title=title or Path(file.filename or "tai-lieu").stem)
+        result = service.ingest(target, title=doc_title)
     except PdfTextError as exc:
         target.unlink(missing_ok=True)  # không để lại file rác khi parse lỗi
         raise HTTPException(422, str(exc)) from exc
@@ -84,6 +91,8 @@ def list_chunks(
             page_from=chunk.page_from,
             page_to=chunk.page_to,
             char_count=len(chunk.text),
+            verified=chunk.verified,
+            confidence=chunk.confidence,
         )
         for chunk in chunks
     ]

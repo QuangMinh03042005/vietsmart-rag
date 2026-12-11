@@ -28,6 +28,8 @@ class Chunk:
     section_path: str
     document: str = ""
     document_id: str = ""
+    verified: bool = True
+    confidence: float = 1.0
 
 
 @dataclass(slots=True)

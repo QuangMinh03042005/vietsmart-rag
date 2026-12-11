@@ -55,13 +55,12 @@ Surya 0.24 quản lý process theo POSIX (`os.waitpid`/`os.WNOHANG`); `ocr/surya
 (`WinError 87`); OCR vẫn hoàn tất. Nếu chạy `llama-server` thủ công, đặt `SURYA_INFERENCE_URL` để
 Surya attach, bỏ hẳn shim.
 
-## 5. Chưa có (bước tiếp của v2)
+## 5. Trạng thái
 
-- Schema v2: `pages` (source/confidence từng trang), `documents.kind` (pdf_text/pdf_scan/mixed),
-  `chunks.verified` và cảnh báo độ tin cậy trong citation/answer.
-- Ingest nền cho API: upload scan hiện chặn request ~2 phút/trang.
-- OCR eval tự động (CER/WER) trên bộ synthetic + scan thật; hiện chỉ có số spike.
-- Xử lý 2 cột/bảng trong scan, deskew, chữ viết tay.
+Đã có: schema v2 (`pages`, `kind`, `verified`, `confidence`), cảnh báo scan trong prompt/citation,
+ingest nền qua `POST /v1/documents?background=true` + `GET /v1/jobs/{id}`.
+
+Chưa có: OCR eval tự động (CER/WER), xử lý 2 cột/bảng trong scan, deskew, chữ viết tay.
 
 ## 6. Kiểm chứng
 

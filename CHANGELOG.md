@@ -12,6 +12,9 @@ mục: Added, Changed, Fixed, Removed, Security.
   `pdf.read_pdf_pages(ocr=..., force_ocr=...)`, lưu ảnh trang, CLI `--ocr`, `--force-ocr`, extra
   `ocr` (`uv sync --extra ocr`).
 - `PageText` mang `source` (text/ocr), `confidence`, `ocr_engine`.
+- Schema v2: bảng `pages`, `documents.kind/ocr_engine/scan_pages`, `chunks.verified/confidence`;
+  citation/hit trả `verified`, prompt cảnh báo nguồn scan.
+- Ingest nền: `POST /v1/documents?background=true` (202) + `GET /v1/jobs/{id}`.
 
 ### Changed
 

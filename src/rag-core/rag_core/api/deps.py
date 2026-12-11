@@ -29,6 +29,9 @@ def document_out(row: DocumentRow) -> dict[str, Any]:
         "embedding_model": row.embedding_model,
         "embedding_dim": row.embedding_dim,
         "status": row.status,
+        "kind": row.kind,
+        "ocr_engine": row.ocr_engine,
+        "scan_pages": row.scan_pages,
         "metadata": json.loads(row.metadata_json or "{}"),
         "created_at": row.created_at,
     }
@@ -48,6 +51,7 @@ def hit_out(hit: SearchHit) -> dict[str, Any]:
         "page_from": chunk.page_from,
         "page_to": chunk.page_to,
         "snippet": chunk.text.replace("\n", " ")[:SNIPPET_CHARS],
+        "verified": chunk.verified,
     }
 
 

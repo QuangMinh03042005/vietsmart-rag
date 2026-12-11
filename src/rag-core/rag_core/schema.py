@@ -3,7 +3,7 @@
 Chi tiết: docs/rag-core/store.md
 """
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 PIPELINE_VERSION = "core-v1"
 
 MIGRATIONS: list[tuple[int, str]] = [
@@ -49,5 +49,24 @@ MIGRATIONS: list[tuple[int, str]] = [
 
         CREATE INDEX idx_chunks_document ON chunks(document_id);
         """,
-    )
+    ),
+    (
+        2,
+        """
+        ALTER TABLE documents ADD COLUMN kind TEXT NOT NULL DEFAULT 'pdf_text';
+        ALTER TABLE documents ADD COLUMN ocr_engine TEXT;
+        ALTER TABLE documents ADD COLUMN scan_pages INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE chunks ADD COLUMN verified INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE chunks ADD COLUMN confidence REAL NOT NULL DEFAULT 1.0;
+
+        CREATE TABLE pages (
+          document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+          page_no     INTEGER NOT NULL,
+          source      TEXT NOT NULL,
+          chars       INTEGER NOT NULL,
+          confidence  REAL,
+          PRIMARY KEY (document_id, page_no)
+        );
+        """,
+    ),
 ]

@@ -37,6 +37,7 @@ class Settings:
     keep_page_images: bool
     pages_dir: Path
     llama_server: str
+    background_ingest: bool
     embed_model: str
     embed_device: str
     embed_batch_size: int
@@ -121,6 +122,7 @@ def get_settings() -> Settings:
         keep_page_images=_env_flag("RAGCORE_KEEP_PAGE_IMAGES", True),
         pages_dir=data_dir / "pages",
         llama_server=_env_str("RAGCORE_LLAMA_SERVER", ""),
+        background_ingest=_env_flag("RAGCORE_BACKGROUND_INGEST", False),
         embed_model=_env_str("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
         embed_device=_env_str("RAGCORE_EMBED_DEVICE", "cpu"),
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),

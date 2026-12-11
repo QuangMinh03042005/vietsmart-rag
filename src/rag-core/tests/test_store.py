@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 from rag_core.chunker import Chunk
-from rag_core.models import NewDocument
-from rag_core.schema import PIPELINE_VERSION
+from rag_core.models import NewDocument, PageMeta
+from rag_core.schema import PIPELINE_VERSION, SCHEMA_VERSION
 from rag_core.store import Store
 
 
@@ -131,7 +131,7 @@ def test_schema_init_is_idempotent(tmp_path: Path) -> None:
     Store(path).close()
     with Store(path) as store:
         version = store._conn.execute("PRAGMA user_version").fetchone()[0]
-        assert version == 1
+        assert version == SCHEMA_VERSION
 
 
 def test_rejects_chunk_vector_mismatch(tmp_path: Path) -> None:
@@ -146,3 +146,58 @@ def test_load_corpus_rejects_mixed_dimensions(tmp_path: Path) -> None:
 
         with pytest.raises(ValueError, match="nhiều số chiều"):
             store.load_corpus()
+
+
+def test_migrates_v1_database_to_v2(tmp_path: Path) -> None:
+    import sqlite3
+
+    from rag_core.schema import MIGRATIONS
+
+    path = tmp_path / "old.db"
+    connection = sqlite3.connect(path)
+    connection.executescript(MIGRATIONS[0][1])
+    connection.execute("PRAGMA user_version = 1")
+    connection.commit()
+    connection.close()
+
+    with Store(path) as store:
+        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = {row[1] for row in store._conn.execute("PRAGMA table_info(documents)")}
+
+    assert version == SCHEMA_VERSION
+    assert "kind" in columns
+    assert "scan_pages" in columns
+
+
+def test_pages_drive_verified_and_confidence(tmp_path: Path) -> None:
+    chunks = _chunks()
+    document = NewDocument(
+        sha256="scan1",
+        filename="scan.pdf",
+        title="Scan",
+        page_count=2,
+        char_count=100,
+        kind="mixed",
+        ocr_engine="surya",
+        scan_pages=1,
+        pages=(
+            PageMeta(page_no=1, source="text", chars=50),
+            PageMeta(page_no=2, source="ocr", chars=50, confidence=0.5),
+        ),
+    )
+    with _store(tmp_path) as store:
+        store.add_document(
+            document,
+            chunks,
+            _vectors(),
+            embedding_model="m",
+            min_confidence=0.75,
+        )
+        loaded, _ = store.load_corpus()
+        row = store.list_documents()[0]
+
+    assert [chunk.verified for chunk in loaded] == [True, False]
+    assert [round(chunk.confidence, 2) for chunk in loaded] == [1.0, 0.5]
+    assert row.kind == "mixed"
+    assert row.scan_pages == 1
+    assert row.ocr_engine == "surya"

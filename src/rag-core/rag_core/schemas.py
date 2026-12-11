@@ -17,6 +17,9 @@ class DocumentOut(BaseModel):
     embedding_model: str
     embedding_dim: int
     status: str
+    kind: str = "pdf_text"
+    ocr_engine: str | None = None
+    scan_pages: int = 0
     metadata: dict[str, Any] = Field(default_factory=dict)
     created_at: str
 
@@ -38,6 +41,8 @@ class ChunkOut(BaseModel):
     page_from: int
     page_to: int
     char_count: int
+    verified: bool = True
+    confidence: float = 1.0
 
 
 class ChunkListOut(BaseModel):
@@ -62,6 +67,7 @@ class HitOut(BaseModel):
     page_from: int
     page_to: int
     snippet: str
+    verified: bool = True
 
 
 class SearchResponse(BaseModel):
@@ -101,3 +107,10 @@ class StatsOut(BaseModel):
     llm_model: str
     corpus_loaded: bool
     stale_documents: int
+
+
+class JobOut(BaseModel):
+    id: str
+    status: str
+    document_id: str | None = None
+    error: str | None = None

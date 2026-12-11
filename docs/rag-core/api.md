@@ -24,17 +24,18 @@ Mỗi thread có connection SQLite riêng (`check_same_thread=False`, WAL, busy_
 
 ## 3. Endpoint
 
-| Method | Path                        | Chức năng                                             |
-| ------ | --------------------------- | ----------------------------------------------------- |
-| GET    | `/health`                   | trạng thái + số tài liệu/chunk (public)               |
-| GET    | `/v1/stats`                 | thống kê store + model + corpus_loaded                |
-| POST   | `/v1/documents`             | upload PDF (multipart `file`, query `title` tuỳ chọn) |
-| GET    | `/v1/documents`             | danh sách, `limit/offset`                             |
-| GET    | `/v1/documents/{id}`        | chi tiết                                              |
-| GET    | `/v1/documents/{id}/chunks` | chunk của tài liệu                                    |
-| DELETE | `/v1/documents/{id}`        | xoá cascade, 204                                      |
-| POST   | `/v1/search`                | `{query, top_k}` → hits + điểm từng nhánh             |
-| POST   | `/v1/chat`                  | `{question, top_k, stream}` → answer + citations      |
+| Method | Path                        | Chức năng                                        |
+| ------ | --------------------------- | ------------------------------------------------ |
+| GET    | `/health`                   | trạng thái + số tài liệu/chunk (public)          |
+| GET    | `/v1/stats`                 | thống kê store + model + corpus_loaded           |
+| POST   | `/v1/documents`             | upload PDF (`file`, `title?`, `background?`)     |
+| GET    | `/v1/jobs/{job_id}`         | trạng thái job ingest nền                        |
+| GET    | `/v1/documents`             | danh sách, `limit/offset`                        |
+| GET    | `/v1/documents/{id}`        | chi tiết                                         |
+| GET    | `/v1/documents/{id}/chunks` | chunk của tài liệu                               |
+| DELETE | `/v1/documents/{id}`        | xoá cascade, 204                                 |
+| POST   | `/v1/search`                | `{query, top_k}` → hits + điểm từng nhánh        |
+| POST   | `/v1/chat`                  | `{question, top_k, stream}` → answer + citations |
 
 ## 4. Ví dụ
 
@@ -47,8 +48,15 @@ $r.document.id; $r.document.chunk_count; $r.deduped
 ```
 
 - `201` nạp mới, `200` + `deduped: true` khi sha256 đã có.
+- `background=true` (hoặc `RAGCORE_BACKGROUND_INGEST=true`) → trả `202` + `job.id`; poll
+  `GET /v1/jobs/{id}` tới `done` (kèm `document_id`) hoặc `failed` (kèm `error`). Bắt buộc dùng chế
+  độ này cho PDF scan vì OCR ~2 phút/trang.
+- Upload trùng sha của tài liệu đã có sẽ trả về chính tài liệu đó; **xoá nó là xoá bản gốc**.
 - Parse lỗi (`422`) thì file vừa ghi bị xoá, không để rác trong `pdfs/`.
 - `DELETE` xoá cả bản ghi DB lẫn file PDF tương ứng.
+- Tài liệu trả thêm `kind` (`pdf_text|pdf_scan|mixed`), `scan_pages`, `ocr_engine`;
+  chunk/hit/citation có `verified` và `confidence` (chunk phủ trang scan có confidence thấp →
+  `verified=false`).
 - `GET .../chunks` trả `total` là tổng số chunk của tài liệu (không phải số item trang hiện tại).
 - `413` file vượt `RAGCORE_MAX_UPLOAD_MB`, `415` không phải PDF, `422` PDF không có text layer.
 
@@ -97,7 +105,9 @@ header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
 
 ## 7. Giới hạn (chấp nhận ở v1)
 
-- Ingest **đồng bộ**: request upload chờ parse + embed (2 trang ~5s, 27 trang ~15s).
+- Mặc định ingest **đồng bộ** (2 trang ~5s, 27 trang ~15s); OCR 1 trang ~111s → dùng
+  `background=true`.
+- Job registry nằm trong RAM: restart server sẽ mất trạng thái job (tài liệu đã ghi vẫn còn).
 - Không tự re-embed: đổi `RAGCORE_EMBED_MODEL` sẽ khiến `/health` báo `degraded` cho tới khi ingest
   lại (xem `check_compat` trong `store.md`).
 - Một process, index trong RAM; chạy nhiều worker sẽ mỗi worker nạp riêng (chưa hỗ trợ).
@@ -110,6 +120,7 @@ header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
 | Bước              | Kết quả                                                              |
 | ----------------- | -------------------------------------------------------------------- |
 | `GET /health`     | `{"status":"ok","documents":7,"chunks":98,"stale_documents":0}`      |
+| Background upload | `202` + job `processing` → `done` + `document_id`; `kind=pdf_text`   |
 | `GET /v1/stats`   | 7 tài liệu, 98 chunk, bge-m3 1024d, DB 708 KB, `corpus_loaded: true` |
 | `POST /v1/search` | top-1 Điều 16 (dense 0.7729)                                         |
 | `POST /v1/chat`   | `refused=false`, 3 citation, trả lời đúng 30/20/10 năm               |

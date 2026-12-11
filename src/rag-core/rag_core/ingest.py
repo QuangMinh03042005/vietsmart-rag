@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from rag_core.chunker import build_embed_text, chunk_document
 from rag_core.config import Settings
-from rag_core.models import NewDocument
+from rag_core.models import NewDocument, PageMeta
 from rag_core.pdf import read_pdf_pages
 from rag_core.store import Store
 
@@ -62,6 +62,18 @@ def ingest_file(
         embedder = get_embedder()
     texts = [build_embed_text(chunk, doc_title) for chunk in chunks]
     vectors = load_or_embed(texts, settings.embedding_cache, embedder)
+    scan_pages = sum(1 for page in pages if page.source == "ocr")
+    kind = "pdf_scan" if scan_pages == len(pages) else "mixed" if scan_pages else "pdf_text"
+    ocr_engine = next((page.ocr_engine for page in pages if page.ocr_engine), None)
+    page_metas = tuple(
+        PageMeta(
+            page_no=page.page_no,
+            source=page.source,
+            chars=len(page.markdown),
+            confidence=page.confidence if page.source == "ocr" else None,
+        )
+        for page in pages
+    )
     document_id = store.add_document(
         NewDocument(
             sha256=sha256,
@@ -70,10 +82,15 @@ def ingest_file(
             page_count=len(pages),
             char_count=sum(len(page.markdown) for page in pages),
             metadata={"source": str(path)},
+            kind=kind,
+            ocr_engine=ocr_engine,
+            scan_pages=scan_pages,
+            pages=page_metas,
         ),
         chunks,
         vectors,
         embedding_model=settings.embed_model,
         force=force,
+        min_confidence=settings.ocr_min_confidence,
     )
     return IngestResult(document_id, doc_title, len(chunks), False)

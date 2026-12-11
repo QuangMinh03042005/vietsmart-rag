@@ -78,6 +78,7 @@ class Store:
         *,
         embedding_model: str,
         force: bool = False,
+        min_confidence: float = 0.75,
     ) -> str:
         """Ghi tài liệu + chunk + vector trong MỘT transaction; trả document id."""
         if len(chunks) != len(vectors):
@@ -99,9 +100,38 @@ class Store:
             self._insert_document(
                 document, document_id, len(chunks), embedding_model, matrix, metadata_json, now
             )
+            page_confidence = {
+                page.page_no: (
+                    page.confidence if page.source == "ocr" and page.confidence is not None else 1.0
+                )
+                for page in document.pages
+            }
             for chunk, vector in zip(chunks, matrix, strict=True):
-                self._insert_chunk(document_id, chunk, vector, embedding_model)
+                scores = [
+                    page_confidence.get(page_no, 1.0)
+                    for page_no in range(chunk.page_from, chunk.page_to + 1)
+                ]
+                score = min(scores, default=1.0)
+                self._insert_chunk(
+                    document_id,
+                    chunk,
+                    vector,
+                    embedding_model,
+                    verified=score >= min_confidence,
+                    confidence=score,
+                )
+            self._insert_pages(document_id, document)
         return document_id
+
+    def _insert_pages(self, document_id: str, document: NewDocument) -> None:
+        for page in document.pages:
+            self._conn.execute(
+                """
+                INSERT INTO pages (document_id, page_no, source, chars, confidence)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (document_id, page.page_no, page.source, page.chars, page.confidence),
+            )
 
     def _insert_document(
         self,
@@ -118,8 +148,8 @@ class Store:
             INSERT INTO documents (
                 id, sha256, filename, title, page_count, char_count, chunk_count,
                 pipeline_version, embedding_model, embedding_dim, status, error,
-                metadata_json, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', NULL, ?, ?, ?)
+                metadata_json, created_at, updated_at, kind, ocr_engine, scan_pages
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', NULL, ?, ?, ?, ?, ?, ?)
             """,
             (
                 document_id,
@@ -135,19 +165,29 @@ class Store:
                 metadata_json,
                 now,
                 now,
+                document.kind,
+                document.ocr_engine,
+                document.scan_pages,
             ),
         )
 
     def _insert_chunk(
-        self, document_id: str, chunk: Chunk, vector: np.ndarray, embedding_model: str
+        self,
+        document_id: str,
+        chunk: Chunk,
+        vector: np.ndarray,
+        embedding_model: str,
+        *,
+        verified: bool,
+        confidence: float,
     ) -> None:
         chunk_id = str(uuid.uuid4())
         self._conn.execute(
             """
             INSERT INTO chunks (
                 id, document_id, ordinal, text, section_path,
-                page_from, page_to, char_count
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                page_from, page_to, char_count, verified, confidence
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 chunk_id,
@@ -158,6 +198,8 @@ class Store:
                 chunk.page_from,
                 chunk.page_to,
                 len(chunk.text),
+                int(verified),
+                confidence,
             ),
         )
         self._conn.execute(
@@ -209,6 +251,8 @@ class Store:
                 section_path=row["section_path"],
                 document=row["title"],
                 document_id=row["document_id"],
+                verified=bool(row["verified"]),
+                confidence=float(row["confidence"]),
             )
             for row in rows
         ]
@@ -238,6 +282,8 @@ class Store:
                 section_path=row["section_path"],
                 document=row["title"],
                 document_id=row["document_id"],
+                verified=bool(row["verified"]),
+                confidence=float(row["confidence"]),
             )
             for row in rows
         ]

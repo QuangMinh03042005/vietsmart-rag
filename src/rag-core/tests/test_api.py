@@ -1,5 +1,6 @@
 """Test HTTP API: upload, CRUD, search, chat, auth."""
 
+import time
 from dataclasses import replace
 from typing import Any
 
@@ -85,6 +86,7 @@ def test_get_chunks_and_delete(client: TestClient, settings: Settings) -> None:
     chunks = client.get(f"/v1/documents/{document_id}/chunks").json()
     assert chunks["total"] == 1
     assert chunks["items"][0]["ordinal"] == 0
+    assert chunks["items"][0]["verified"] is True
     assert chunks["items"][0]["page_from"] == 1
 
     assert client.delete(f"/v1/documents/{document_id}").status_code == 204
@@ -224,3 +226,26 @@ def test_chat_uses_precomputed_index(client: TestClient, monkeypatch: pytest.Mon
 
     assert response.status_code == 200
     assert captured["index"] is not None
+
+
+def test_upload_background_creates_job(client: TestClient) -> None:
+    response = client.post(
+        "/v1/documents?background=true",
+        files={"file": ("scan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+    )
+
+    assert response.status_code == 202
+    job_id = response.json()["job"]["id"]
+    body: dict[str, Any] = {}
+    for _ in range(60):
+        body = client.get(f"/v1/jobs/{job_id}").json()
+        if body["status"] != "processing":
+            break
+        time.sleep(0.05)
+
+    assert body["status"] == "done"
+    assert client.get(f"/v1/documents/{body['document_id']}").status_code == 200
+
+
+def test_unknown_job_returns_404(client: TestClient) -> None:
+    assert client.get("/v1/jobs/khong-ton-tai").status_code == 404

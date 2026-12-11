@@ -88,6 +88,7 @@ uv sync --extra ocr
 # tải llama.cpp CPU build (llama-server.exe) và đặt RAGCORE_LLAMA_SERVER
 # bật OCR: RAGCORE_OCR_ENGINE=surya
 rag-core --ocr "<file-scan>.pdf" --show 3
+# qua API nên dùng job nền: POST /v1/documents?background=true → GET /v1/jobs/{id}
 ```
 
 - Dùng Surya 2.5 (GGUF, OpenRAIL-M weights); lần đầu tải ~1.4GB model.
@@ -115,7 +116,7 @@ answer, api).
 | Search từ DB                                    | 6.1s lần đầu (phần lớn là nạp bge-m3), ~0.03–0.05s/truy vấn khi model đã nạp |
 | Eval 21 câu (18 trả lời được + 3 ngoài phạm vi) | Recall@1 1.00, MRR 1.000, abstain 0.00                                       |
 | Ask với qwen3:4b                                | 26.8s/lượt (CLI, gồm nạp model), trả lời đúng Điều 16/17                     |
-| Test                                            | 88 passed, ruff sạch                                                         |
+| Test                                            | 96 passed, ruff sạch                                                         |
 
 Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — không phải benchmark.
 

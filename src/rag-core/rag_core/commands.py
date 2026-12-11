@@ -241,9 +241,10 @@ def _print_citations(citations: Sequence[Citation]) -> None:
         return
     print("Nguồn:")
     for item in citations:
+        flag = "" if item.verified else "  [scan]"
         print(
             f"  [{item.index}] {item.document} | {item.section_path} | "
-            f"tr.{item.page_from}-{item.page_to}"
+            f"tr.{item.page_from}-{item.page_to}{flag}"
         )
 
 

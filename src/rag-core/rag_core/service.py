@@ -5,6 +5,8 @@ Chi tiết: docs/rag-core/api.md
 
 import logging
 import threading
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -29,6 +31,14 @@ class Corpus:
     index: ChunkIndex | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Job:
+    id: str
+    status: str  # processing | done | failed
+    document_id: str | None = None
+    error: str | None = None
+
+
 class Service:
     """Store + corpus; reload dựng Corpus mới rồi swap một lần dưới lock."""
 
@@ -39,9 +49,13 @@ class Service:
         self._corpus = Corpus()
         self._stats = self.store.stats()
         self._stale: list[str] = []
+        self._jobs: dict[str, Job] = {}
+        self._jobs_lock = threading.Lock()
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ingest")
         self.reload()
 
     def close(self) -> None:
+        self._executor.shutdown(wait=False, cancel_futures=True)
         self.store.close()
 
     def snapshot(self) -> Corpus:
@@ -81,6 +95,28 @@ class Service:
         result = ingest_file(self.store, self.settings, path, title=title)
         self.reload()
         return result
+
+    def start_ingest(self, path: Path, *, title: str | None) -> Job:
+        """Chạy ingest trong 1 worker; trả job để client poll."""
+        job = Job(id=str(uuid.uuid4()), status="processing")
+        with self._jobs_lock:
+            self._jobs[job.id] = job
+        self._executor.submit(self._run_job, job.id, path, title)
+        return job
+
+    def _run_job(self, job_id: str, path: Path, title: str | None) -> None:
+        try:
+            result = self.ingest(path, title=title)
+            job = Job(id=job_id, status="done", document_id=result.document_id)
+        except Exception as exc:  # giữ lỗi cho client, không làm chết worker
+            logger.exception("Ingest nền lỗi")
+            job = Job(id=job_id, status="failed", error=str(exc))
+        with self._jobs_lock:
+            self._jobs[job_id] = job
+
+    def get_job(self, job_id: str) -> Job | None:
+        with self._jobs_lock:
+            return self._jobs.get(job_id)
 
     def delete(self, document_id: str) -> bool:
         """Xoá DB (cascade) và file PDF đã lưu; reload corpus."""

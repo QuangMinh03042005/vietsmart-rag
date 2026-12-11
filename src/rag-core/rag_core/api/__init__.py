@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from rag_core import __version__
-from rag_core.api import chat, documents, health, search
+from rag_core.api import chat, documents, health, jobs, search
 from rag_core.config import Settings, get_settings
 from rag_core.service import Service
 
@@ -48,5 +48,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(documents.router)
     application.include_router(search.router)
+    application.include_router(jobs.router)
     application.include_router(chat.router)
     return application
