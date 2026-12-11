@@ -10,7 +10,8 @@ Hệ thống tra cứu tài liệu thông minh, cá nhân nhưng hướng produc
 - Cấm dùng framework RAG (LangChain, LlamaIndex, hay tương tự). Thuật toán cốt lõi (chunking, BM25,
   cosine, RRF, prompt) **tự viết**.
 - Thư viện được phép: `pymupdf4llm` (parse), `sentence-transformers` (chạy model),
-  `fastapi`/`uvicorn`, `httpx`, `pytest`, `ruff`, `numpy`. Thêm dependency mới → hỏi trước.
+  `fastapi`/`uvicorn`, `httpx`, `pytest`, `ruff`, `numpy`, `python-docx`, `openpyxl`. Thêm
+  dependency mới → hỏi trước.
 - Quản lý dependency bằng **uv**: workspace ở root, member `src/rag-core`; commit `uv.lock`. Không
   dùng pip hay `requirements.txt`. `torch`, `transformers`, `sentence-transformers` pin cứng
   (`transformers==5.17.0` vì Surya 2.5 cần < 5.18). OCR nằm trong extra `ocr`, không kéo vào base.
@@ -115,6 +116,7 @@ src/rag-core/
   pyproject.toml   # package rag-core; scripts rag-core, rag-core-api
   rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
                     schema.py  models.py  service.py  api/  ocr/  logging.py
+                    reader.py  docx.py  xlsx.py  errors.py
                     index.py  embedcache.py  store.py  ingest.py  rag.py  llm.py
                     eval.py  dump.py  commands.py  cli.py  schemas.py  main.py
   tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
@@ -124,8 +126,8 @@ src/rag-core/
   eval/            questions.json
 ```
 
-Docs: `docs/rag-core/` (12 file: index, pdf, markdown, chunker, embedder, search, store, eval,
-answer, api, ocr, logging).
+Docs: `docs/rag-core/` (13 file: index, pdf, markdown, chunker, embedder, search, store, eval,
+answer, api, ocr, logging, formats).
 
 ## Phát hành & changelog
 

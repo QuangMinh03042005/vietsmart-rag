@@ -13,4 +13,4 @@ def run() -> None:
     """Console script rag-core-api."""
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8001)
+    uvicorn.run(app, host="127.0.0.1", port=8001, access_log=False)

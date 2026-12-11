@@ -46,6 +46,8 @@ pdf.read_pdf_pages(ocr=True)
 ```
 
 - OCR chạy **đồng bộ** trong ingest; 1 trang ~2 phút CPU. 27 trang scan ~50 phút.
+- Ảnh trang nằm ở `data/rag-core/pages/<sha>/`; xoá theo tài liệu khi `DELETE`, hoặc toàn bộ bằng
+  `rag-core --clean-pages`.
 - Giới hạn: `RAGCORE_OCR_MAX_PAGES` (200), `RAGCORE_OCR_MIN_PAGE_CHARS` (200), `RAGCORE_OCR_DPI`
   (200), `RAGCORE_OCR_MIN_CONFIDENCE` (0.75, chưa nối vào citation).
 - Không bật OCR mà gặp trang scan → `PdfTextError` nêu rõ số trang, hướng dẫn bật.
@@ -75,7 +77,9 @@ uv run python scripts/ocr_eval.py --pages 6 --dpi 200
 Đã có: schema v2 (`pages`, `kind`, `verified`, `confidence`), cảnh báo scan trong prompt/citation,
 ingest nền qua `POST /v1/documents?background=true` + `GET /v1/jobs/{id}`.
 
-Chưa có: OCR eval tự động (CER/WER), xử lý 2 cột/bảng trong scan, deskew, chữ viết tay.
+Đã có thêm: `scripts/ocr_eval.py` (CER/WER) và `scripts/setup_llama_cpp.py`.
+
+Chưa có: xử lý 2 cột/bảng trong scan, deskew, chữ viết tay.
 
 ## 7. Kiểm chứng
 

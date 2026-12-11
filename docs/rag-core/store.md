@@ -78,7 +78,7 @@ ALTER TABLE chunks ADD COLUMN confidence REAL NOT NULL DEFAULT 1.0;
 CREATE TABLE pages (document_id, page_no, source, chars, confidence, PRIMARY KEY(document_id, page_no));
 ```
 
-- `kind`: `pdf_text` | `pdf_scan` | `mixed`; `scan_pages` = số trang OCR.
+- `kind`: `pdf_text` | `pdf_scan` | `mixed` | `docx` | `xlsx`; `scan_pages` = số trang OCR.
 - `verified` của chunk = min(confidence các trang mà chunk phủ) ≥ `RAGCORE_OCR_MIN_CONFIDENCE`
   (trang text layer coi là 1.0). Doc cũ sau migrate mặc định `pdf_text`, `verified=1`.
 

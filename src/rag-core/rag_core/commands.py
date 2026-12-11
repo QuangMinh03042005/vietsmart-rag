@@ -17,8 +17,10 @@ import numpy as np
 from rag_core.chunker import Chunk, build_embed_text, chunk_document
 from rag_core.config import Settings, get_settings
 from rag_core.dump import summarize, write_chunks, write_summary
+from rag_core.errors import DocumentError
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
-from rag_core.pdf import PdfTextError, read_pdf_pages, write_markdown
+from rag_core.pdf import PdfTextError, write_markdown
+from rag_core.reader import SUPPORTED_SUFFIXES, read_document_pages
 from rag_core.store import Store
 
 logger = logging.getLogger(__name__)
@@ -28,11 +30,16 @@ if TYPE_CHECKING:
     from rag_core.rag import Citation
 
 
-def collect_pdfs(target: Path) -> list[Path]:
-    """Danh sách PDF cần xử lý; rỗng thì dừng với thông báo rõ."""
-    paths = [target] if target.is_file() else sorted(target.glob("*.pdf"))
+def collect_documents(target: Path) -> list[Path]:
+    """Danh sách tài liệu (pdf/docx/xlsx) cần xử lý."""
+    if target.is_file():
+        paths = [target]
+    else:
+        paths = sorted(
+            path for path in target.iterdir() if path.suffix.lower() in SUPPORTED_SUFFIXES
+        )
     if not paths:
-        raise SystemExit(f"Không tìm thấy PDF nào trong {target}")
+        raise SystemExit(f"Không tìm thấy tài liệu nào trong {target}")
     return paths
 
 
@@ -60,8 +67,8 @@ def preview(
     started = time.perf_counter()
     for path in paths:
         try:
-            pages = read_pdf_pages(path, ocr=ocr, force_ocr=force_ocr)
-        except PdfTextError as exc:
+            pages = read_document_pages(path, ocr=ocr, force_ocr=force_ocr)
+        except DocumentError as exc:
             print(f"\n!!! {exc}")
             continue
         if save_md:

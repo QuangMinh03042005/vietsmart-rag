@@ -6,6 +6,8 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 
 - OCR trang scan bằng Surya 2.5 (GGUF qua llama.cpp): `rag_core/ocr/` (engine, factory, `OcrLine`),
@@ -15,7 +17,11 @@ mục: Added, Changed, Fixed, Removed, Security.
 - Schema v2: bảng `pages`, `documents.kind/ocr_engine/scan_pages`, `chunks.verified/confidence`;
   citation/hit trả `verified`, prompt cảnh báo nguồn scan.
 - Ingest nền: `POST /v1/documents?background=true` (202) + `GET /v1/jobs/{id}`.
+- `GET /v1/documents/{id}/pages`; xoá document xoá ảnh trang; `--clean-pages`; tắt access log trùng
+  của uvicorn khi chạy `rag-core-api`.
 - `scripts/ocr_eval.py` (CER/WER + report JSON) và `scripts/setup_llama_cpp.py` (tải llama-server).
+- Hỗ trợ **DOCX** (python-docx: heading, paragraph, bảng) và **XLSX** (openpyxl: mỗi sheet một
+  "trang"); `reader.py` chọn reader theo đuôi; API upload nhận `.pdf/.docx/.xlsx`.
 - Logging: `setup_logging` (stderr + file xoay vòng), JSON tuỳ chọn, `X-Request-ID`, log ingest/OCR/
   search/answer/LLM/job; không log nội dung tài liệu, prompt, câu hỏi hay API key.
 

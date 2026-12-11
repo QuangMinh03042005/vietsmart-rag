@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from rag_core.chunker import Chunk
-from rag_core.models import DocumentRow, NewDocument, StoreStats, row_to_document
+from rag_core.models import DocumentRow, NewDocument, PageRow, StoreStats, row_to_document
 from rag_core.schema import MIGRATIONS, PIPELINE_VERSION
 
 
@@ -253,6 +253,23 @@ class Store:
                 document_id=row["document_id"],
                 verified=bool(row["verified"]),
                 confidence=float(row["confidence"]),
+            )
+            for row in rows
+        ]
+
+    def list_pages(self, document_id: str) -> list[PageRow]:
+        """Trang của tài liệu: nguồn, số ký tự, confidence (nếu OCR)."""
+        rows = self._conn.execute(
+            "SELECT page_no, source, chars, confidence FROM pages "
+            "WHERE document_id = ? ORDER BY page_no",
+            (document_id,),
+        ).fetchall()
+        return [
+            PageRow(
+                page_no=row["page_no"],
+                source=row["source"],
+                chars=row["chars"],
+                confidence=row["confidence"],
             )
             for row in rows
         ]

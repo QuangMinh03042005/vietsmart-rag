@@ -7,30 +7,30 @@ import numpy as np
 import pytest
 
 from rag_core.chunker import Chunk
-from rag_core.commands import collect_pdfs, load_corpus
+from rag_core.commands import collect_documents, load_corpus
 from rag_core.config import get_settings
 from rag_core.models import NewDocument
 from rag_core.store import Store
 
 
-def test_collect_pdfs_from_directory(tmp_path: Path) -> None:
+def test_collect_documents_from_directory(tmp_path: Path) -> None:
     (tmp_path / "a.pdf").write_bytes(b"%PDF-1")
     (tmp_path / "b.pdf").write_bytes(b"%PDF-1")
     (tmp_path / "c.txt").write_text("x", encoding="utf-8")
 
-    assert [path.name for path in collect_pdfs(tmp_path)] == ["a.pdf", "b.pdf"]
+    assert [path.name for path in collect_documents(tmp_path)] == ["a.pdf", "b.pdf"]
 
 
-def test_collect_pdfs_single_file(tmp_path: Path) -> None:
+def test_collect_documents_single_file(tmp_path: Path) -> None:
     pdf = tmp_path / "a.pdf"
     pdf.write_bytes(b"%PDF-1")
 
-    assert collect_pdfs(pdf) == [pdf]
+    assert collect_documents(pdf) == [pdf]
 
 
-def test_collect_pdfs_empty_directory_exits(tmp_path: Path) -> None:
-    with pytest.raises(SystemExit, match="Không tìm thấy PDF"):
-        collect_pdfs(tmp_path)
+def test_collect_documents_empty_directory_exits(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="Không tìm thấy tài liệu"):
+        collect_documents(tmp_path)
 
 
 def test_load_corpus_without_db_exits(tmp_path: Path) -> None:

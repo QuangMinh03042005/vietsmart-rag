@@ -58,7 +58,8 @@ $r.document.id; $r.document.chunk_count; $r.deduped
   chunk/hit/citation có `verified` và `confidence` (chunk phủ trang scan có confidence thấp →
   `verified=false`).
 - `GET .../chunks` trả `total` là tổng số chunk của tài liệu (không phải số item trang hiện tại).
-- `413` file vượt `RAGCORE_MAX_UPLOAD_MB`, `415` không phải PDF, `422` PDF không có text layer.
+- `413` file vượt `RAGCORE_MAX_UPLOAD_MB`, `415` sai định dạng (chỉ `.pdf/.docx/.xlsx`), `422` không
+  đọc được nội dung.
 
 ### Search
 

@@ -45,6 +45,18 @@ class ChunkOut(BaseModel):
     confidence: float = 1.0
 
 
+class PageOut(BaseModel):
+    page_no: int
+    source: str
+    chars: int
+    confidence: float | None = None
+
+
+class PageListOut(BaseModel):
+    total: int
+    items: list[PageOut]
+
+
 class ChunkListOut(BaseModel):
     total: int
     items: list[ChunkOut]

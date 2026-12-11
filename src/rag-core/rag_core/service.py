@@ -4,6 +4,7 @@ Chi tiết: docs/rag-core/api.md
 """
 
 import logging
+import shutil
 import threading
 import time
 import uuid
@@ -152,6 +153,8 @@ class Service:
         if row is None:
             return False
         self.store.delete_document(document_id)
-        (self.settings.pdf_dir / f"{row.sha256}.pdf").unlink(missing_ok=True)
+        suffix = Path(row.filename).suffix.lower() or ".pdf"
+        (self.settings.pdf_dir / f"{row.sha256}{suffix}").unlink(missing_ok=True)
+        shutil.rmtree(self.settings.pages_dir / row.sha256, ignore_errors=True)
         self.reload()
         return True

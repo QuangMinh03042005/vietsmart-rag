@@ -54,6 +54,14 @@ class NewDocument:
 
 
 @dataclass(frozen=True, slots=True)
+class PageRow:
+    page_no: int
+    source: str
+    chars: int
+    confidence: float | None
+
+
+@dataclass(frozen=True, slots=True)
 class StoreStats:
     documents: int
     chunks: int

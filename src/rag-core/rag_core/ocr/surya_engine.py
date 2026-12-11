@@ -6,6 +6,7 @@ Chi tiết: docs/rag-core/ocr.md
 """
 
 import html as html_lib
+import importlib
 import logging
 import os
 import re
@@ -13,7 +14,6 @@ import sys
 from typing import Any
 
 import numpy as np
-from PIL import Image
 
 from rag_core.config import Settings
 from rag_core.ocr.base import OcrLine
@@ -58,13 +58,14 @@ class SuryaEngine:
         os.environ["IMAGE_DPI_HIGHRES"] = str(settings.ocr_dpi)
         if settings.llama_server:
             os.environ["LLAMA_CPP_BINARY"] = settings.llama_server
-        from surya.recognition import RecognitionPredictor  # import nặng, lazy
-
-        self._predictor: Any = RecognitionPredictor()
+        # surya/PIL chỉ có trong extra "ocr" -> import động để base không cần cài
+        recognition = importlib.import_module("surya.recognition")
+        self._image_module: Any = importlib.import_module("PIL.Image")
+        self._predictor: Any = recognition.RecognitionPredictor()
         self._dpi = settings.ocr_dpi
 
     def read_page(self, image: np.ndarray) -> list[OcrLine]:
-        pil = Image.fromarray(image)
+        pil = self._image_module.fromarray(image)
         results = self._predictor([pil])
         blocks = [
             block

@@ -4,6 +4,7 @@ Dùng: rag-core --ingest | rag-core --search "..." | rag-core --eval <questions.
 """
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 from typing import TextIO
@@ -23,11 +24,15 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"rag-core {__version__}")
     parser.add_argument("--log-level", help="debug|info|warning (mặc định theo RAGCORE_LOG_LEVEL)")
     parser.add_argument(
-        "target", nargs="?", default=str(DEFAULT_TARGET), help="file hoặc thư mục PDF"
+        "target",
+        nargs="?",
+        default=str(DEFAULT_TARGET),
+        help="file hoặc thư mục tài liệu (pdf/docx/xlsx)",
     )
     parser.add_argument("--ingest", action="store_true", help="nạp PDF vào SQLite")
     parser.add_argument("--ocr", action="store_true", help="bật OCR cho trang scan")
     parser.add_argument("--force-ocr", action="store_true", help="OCR cả trang có text layer")
+    parser.add_argument("--clean-pages", action="store_true", help="xoá ảnh trang đã lưu")
     parser.add_argument(
         "--force", action="store_true", help="ingest lại cả file đã có (thay bản cũ)"
     )
@@ -97,9 +102,14 @@ def main() -> None:
         log_file=settings.log_file,
     )
 
+    if args.clean_pages:
+        shutil.rmtree(settings.pages_dir, ignore_errors=True)
+        print(f"Đã xoá ảnh trang: {settings.pages_dir}")
+        return
+
     if args.ingest:
         commands.ingest(
-            commands.collect_pdfs(Path(args.target)),
+            commands.collect_documents(Path(args.target)),
             force=args.force,
             ocr=args.ocr or None,
             force_ocr=args.force_ocr,
@@ -112,7 +122,7 @@ def main() -> None:
         return
 
     commands.preview(
-        commands.collect_pdfs(Path(args.target)),
+        commands.collect_documents(Path(args.target)),
         show=args.show,
         save_md=args.save_md,
         save_chunks=args.save_chunks,

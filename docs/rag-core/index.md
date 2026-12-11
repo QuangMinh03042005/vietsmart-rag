@@ -54,6 +54,9 @@ PDF
 | `rag_core/main.py`       | entrypoint FastAPI (`app`, `run`)               | [api.md](api.md)           |
 | `rag_core/ocr/`          | Surya engine, hợp đồng OcrLine, factory         | [ocr.md](ocr.md)           |
 | `rag_core/logging.py`    | setup logging (stderr + file, JSON tuỳ chọn)    | [logging.md](logging.md)   |
+| `rag_core/reader.py`     | chọn reader theo pdf/docx/xlsx                  | [formats.md](formats.md)   |
+| `rag_core/docx.py`       | DOCX → markdown (heading/bảng)                  | [formats.md](formats.md)   |
+| `rag_core/xlsx.py`       | XLSX → markdown (mỗi sheet 1 "trang")           | [formats.md](formats.md)   |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -91,6 +94,7 @@ uv run rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
 uv run rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
 rag-core --ocr "scan.pdf" --show 3   # cần RAGCORE_OCR_ENGINE=surya
+rag-core --clean-pages               # xoá data/rag-core/pages/
 
 # 4) HTTP API (Swagger: http://127.0.0.1:8001/docs)
 uv run rag-core-api
@@ -119,13 +123,13 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
 | Thời gian parse + chunk 7 file     | 11.7s                                                 |
 | Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 104 passed, ruff sạch, basedpyright 0 lỗi             |
+| Test                               | 109 passed, ruff sạch, basedpyright 0 lỗi             |
 | Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
 | `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17   |
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |
 | Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
 
-## 7. Chưa có (v2)
+## 7. Chưa có (v3)
 
-OCR/PDF scan, DOCX/XLSX, reranker, ANN, `doc_versions`, collections/multi-user, ingest nền + job
-queue, Docker/CI.
+Reranker, ANN, `doc_versions`, collections/multi-user, PPTX/CSV/HTML, Docker/CI, 2 cột/bảng trong
+scan, chữ viết tay.

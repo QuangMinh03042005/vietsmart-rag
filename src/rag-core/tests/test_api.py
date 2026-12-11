@@ -1,9 +1,11 @@
 """Test HTTP API: upload, CRUD, search, chat, auth."""
 
+import io
 import time
 from dataclasses import replace
 from typing import Any
 
+import docx
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -79,8 +81,16 @@ def test_upload_rejects_oversize(
 
 
 def test_get_chunks_and_delete(client: TestClient, settings: Settings) -> None:
-    document_id = upload_pdf(client).json()["document"]["id"]
+    body = upload_pdf(client).json()
+    document_id = body["document"]["id"]
+    sha256 = body["document"]["sha256"]
     assert len(list(settings.pdf_dir.glob("*.pdf"))) == 1
+    pages = client.get(f"/v1/documents/{document_id}/pages").json()
+    assert pages["total"] == 1
+    assert pages["items"][0]["source"] == "text"
+    page_dir = settings.pages_dir / sha256
+    page_dir.mkdir(parents=True)
+    (page_dir / "p0001.png").write_bytes(b"x")
 
     assert client.get(f"/v1/documents/{document_id}").status_code == 200
     chunks = client.get(f"/v1/documents/{document_id}/chunks").json()
@@ -91,6 +101,7 @@ def test_get_chunks_and_delete(client: TestClient, settings: Settings) -> None:
 
     assert client.delete(f"/v1/documents/{document_id}").status_code == 204
     assert list(settings.pdf_dir.glob("*.pdf")) == []
+    assert not page_dir.exists()
     assert client.get(f"/v1/documents/{document_id}").status_code == 404
     assert client.get("/v1/documents").json()["total"] == 0
 
@@ -249,3 +260,25 @@ def test_upload_background_creates_job(client: TestClient) -> None:
 
 def test_unknown_job_returns_404(client: TestClient) -> None:
     assert client.get("/v1/jobs/khong-ton-tai").status_code == 404
+
+
+def test_upload_docx_creates_document(client: TestClient) -> None:
+    document = docx.Document()
+    document.add_heading("Điều 1. Phạm vi", level=1)
+    document.add_paragraph("Nội dung bảo vệ bí mật nhà nước trong đơn vị.")
+    buffer = io.BytesIO()
+    document.save(buffer)
+
+    response = client.post(
+        "/v1/documents",
+        files={
+            "file": (
+                "quy-che.docx",
+                buffer.getvalue(),
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["document"]["kind"] == "docx"

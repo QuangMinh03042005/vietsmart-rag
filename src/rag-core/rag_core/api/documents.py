@@ -9,7 +9,8 @@ from fastapi import APIRouter, File, HTTPException, Query, Request, Response, Up
 
 from rag_core import schemas
 from rag_core.api.deps import document_out, service_of
-from rag_core.pdf import PdfTextError
+from rag_core.errors import DocumentError
+from rag_core.reader import SUPPORTED_SUFFIXES
 
 logger = logging.getLogger(__name__)
 
@@ -30,11 +31,18 @@ def upload_document(
     if len(data) > limit:
         logger.info("upload reject reason=413 size=%d", len(data))
         raise HTTPException(413, f"File vượt quá {service.settings.max_upload_mb} MB")
-    if not data.startswith(b"%PDF"):
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in SUPPORTED_SUFFIXES:
         logger.info("upload reject reason=415 name=%s", file.filename)
-        raise HTTPException(415, "Chỉ hỗ trợ PDF")
+        raise HTTPException(415, "Chỉ hỗ trợ PDF, DOCX, XLSX")
+    if suffix == ".pdf" and not data.startswith(b"%PDF"):
+        logger.info("upload reject reason=415 name=%s", file.filename)
+        raise HTTPException(415, "File không phải PDF hợp lệ")
+    if suffix in {".docx", ".xlsx"} and not data.startswith(b"PK"):
+        logger.info("upload reject reason=415 name=%s", file.filename)
+        raise HTTPException(415, "File không phải DOCX/XLSX hợp lệ")
     sha256 = hashlib.sha256(data).hexdigest()
-    target = service.settings.pdf_dir / f"{sha256}.pdf"
+    target = service.settings.pdf_dir / f"{sha256}{suffix}"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
     doc_title = title or Path(file.filename or "tai-lieu").stem
@@ -48,7 +56,7 @@ def upload_document(
         return {"job": {"id": job.id, "status": job.status}}
     try:
         result = service.ingest(target, title=doc_title)
-    except PdfTextError as exc:
+    except DocumentError as exc:
         target.unlink(missing_ok=True)  # không để lại file rác khi parse lỗi
         raise HTTPException(422, str(exc)) from exc
     row = service.store.get_document(result.document_id)
@@ -113,6 +121,25 @@ def list_chunks(
         for chunk in chunks
     ]
     return schemas.ChunkListOut(total=row.chunk_count, items=items)
+
+
+@router.get("/{document_id}/pages", response_model=schemas.PageListOut)
+def list_pages(request: Request, document_id: str) -> schemas.PageListOut:
+    service = service_of(request)
+    row = service.store.get_document(document_id)
+    if row is None:
+        raise HTTPException(404, "Không tìm thấy tài liệu")
+    pages = service.store.list_pages(document_id)
+    items = [
+        schemas.PageOut(
+            page_no=page.page_no,
+            source=page.source,
+            chars=page.chars,
+            confidence=page.confidence,
+        )
+        for page in pages
+    ]
+    return schemas.PageListOut(total=len(pages), items=items)
 
 
 @router.delete("/{document_id}", status_code=204)

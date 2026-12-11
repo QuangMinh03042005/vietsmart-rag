@@ -1,0 +1,81 @@
+"""Test đọc DOCX/XLSX và dispatcher định dạng."""
+
+from pathlib import Path
+
+import docx
+import openpyxl
+import pytest
+
+from rag_core.docx import read_docx_pages
+from rag_core.errors import DocumentError
+from rag_core.reader import read_document_pages
+from rag_core.xlsx import read_xlsx_pages
+
+
+def _docx_file(path: Path) -> None:
+    document = docx.Document()
+    document.add_heading("Điều 1. Phạm vi điều chỉnh", level=1)
+    document.add_paragraph("Quy chế này quy định về bảo vệ bí mật nhà nước.")
+    table = document.add_table(rows=2, cols=2)
+    table.cell(0, 0).text = "STT"
+    table.cell(0, 1).text = "Nội dung"
+    table.cell(1, 0).text = "1"
+    table.cell(1, 1).text = "Bảo vệ bí mật"
+    document.save(str(path))
+
+
+def _xlsx_file(path: Path) -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.title = "Danh muc"
+    sheet.append(["STT", "Nội dung"])
+    sheet.append([1, "Bảo vệ bí mật"])
+    extra = workbook.create_sheet("Ghi chu")
+    extra.append(["Ghi chú"])
+    extra.append(["Nội dung thêm"])
+    workbook.save(path)
+
+
+def test_docx_markdown_has_heading_and_table(tmp_path: Path) -> None:
+    path = tmp_path / "a.docx"
+    _docx_file(path)
+
+    pages = read_docx_pages(path)
+
+    assert len(pages) == 1
+    assert pages[0].source == "docx"
+    assert "# Điều 1. Phạm vi điều chỉnh" in pages[0].markdown
+    assert "| STT | Nội dung |" in pages[0].markdown
+    assert "| 1 | Bảo vệ bí mật |" in pages[0].markdown
+
+
+def test_xlsx_markdown_one_page_per_sheet(tmp_path: Path) -> None:
+    path = tmp_path / "a.xlsx"
+    _xlsx_file(path)
+
+    pages = read_xlsx_pages(path)
+
+    assert [page.page_no for page in pages] == [1, 2]
+    assert pages[0].source == "xlsx"
+    assert "# Danh muc" in pages[0].markdown
+    assert "| 1 | Bảo vệ bí mật |" in pages[0].markdown
+    assert "# Ghi chu" in pages[1].markdown
+
+
+def test_reader_dispatches_by_suffix(tmp_path: Path) -> None:
+    docx_path = tmp_path / "a.docx"
+    _docx_file(docx_path)
+    xlsx_path = tmp_path / "a.xlsx"
+    _xlsx_file(xlsx_path)
+
+    assert read_document_pages(docx_path)[0].source == "docx"
+    assert read_document_pages(xlsx_path)[0].source == "xlsx"
+
+
+def test_reader_rejects_unknown_suffix(tmp_path: Path) -> None:
+    path = tmp_path / "a.txt"
+    path.write_text("x", encoding="utf-8")
+
+    with pytest.raises(DocumentError, match="chưa hỗ trợ"):
+        read_document_pages(path)

@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from rag_core.chunker import build_embed_text, chunk_document
 from rag_core.config import Settings
 from rag_core.models import NewDocument, PageMeta
-from rag_core.pdf import read_pdf_pages
+from rag_core.reader import read_document_pages
 from rag_core.store import Store
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ def ingest_file(
     started = time.perf_counter()
 
     use_ocr = settings.ocr_engine.strip().lower() not in {"", "none", "off"} if ocr is None else ocr
-    pages = read_pdf_pages(path, ocr=use_ocr, force_ocr=force_ocr)
+    pages = read_document_pages(path, ocr=use_ocr, force_ocr=force_ocr)
     doc_title = title or path.stem
     chunks = chunk_document(
         pages,
@@ -69,7 +69,13 @@ def ingest_file(
     texts = [build_embed_text(chunk, doc_title) for chunk in chunks]
     vectors = load_or_embed(texts, settings.embedding_cache, embedder)
     scan_pages = sum(1 for page in pages if page.source == "ocr")
-    kind = "pdf_scan" if scan_pages == len(pages) else "mixed" if scan_pages else "pdf_text"
+    suffix = path.suffix.lower().lstrip(".")
+    if suffix == "docx":
+        kind = "docx"
+    elif suffix == "xlsx":
+        kind = "xlsx"
+    else:
+        kind = "pdf_scan" if scan_pages == len(pages) else "mixed" if scan_pages else "pdf_text"
     ocr_engine = next((page.ocr_engine for page in pages if page.ocr_engine), None)
     page_metas = tuple(
         PageMeta(

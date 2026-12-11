@@ -54,7 +54,7 @@ def client(
     settings: Settings, fake_embedder: FakeEmbedder, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[TestClient]:
     monkeypatch.setattr(
-        "rag_core.ingest.read_pdf_pages",
+        "rag_core.ingest.read_document_pages",
         lambda path, **kwargs: [
             PageText(
                 page_no=1,

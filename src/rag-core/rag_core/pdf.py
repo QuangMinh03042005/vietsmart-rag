@@ -15,6 +15,7 @@ import pymupdf
 import pymupdf4llm
 
 from rag_core.config import Settings, get_settings
+from rag_core.errors import DocumentError
 from rag_core.ocr.base import OcrEngine, lines_to_markdown, mean_confidence
 from rag_core.ocr.factory import get_engine
 from rag_core.text import normalize_text
@@ -31,7 +32,7 @@ _MARKDOWN_OPTIONS: dict[str, Any] = {
 }
 
 
-class PdfTextError(ValueError):
+class PdfTextError(DocumentError):
     """PDF không đọc được, không có text layer hoặc thiếu OCR."""
 
 
