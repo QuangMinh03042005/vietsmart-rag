@@ -63,11 +63,14 @@ uv run python scripts/fetch_corpus.py --limit 100
 uv run rag-core --ingest data/raw/corpus
 # sinh câu hỏi bằng LLM local (cần Ollama), có validate answer nằm trong chunk
 uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v2.json
+uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
 ```
 
 - Câu sinh ra ở trạng thái tự động; phải review tay trước khi coi là gold chuẩn.
 - `answer_contains` được kiểm tra tự động (phải xuất hiện nguyên văn trong chunk).
 - 10 câu ngoài phạm vi được thêm cố định.
+- `filter_gold.py` loại câu meta ("bài viết này", "liên kết ngoài"...) và câu chứa đáp án trong
+  chính câu hỏi. Lần chạy 11/12: sinh 84 câu → giữ **80** (70 trả lời được + 10 ngoài phạm vi).
 
 ## 5. Kết quả (bộ 21 câu: 18 trả lời được + 3 ngoài phạm vi)
 
@@ -99,6 +102,26 @@ nhóm              top_dense nhỏ nhất / lớn nhất
 Ngưỡng 0.35 hiện tại **không** đánh dấu được câu ngoài phạm vi nào (abstain = 0.00). Trên bộ này,
 0.55 tách hoàn hảo hai nhóm, nhưng chỉ có 3 câu âm nên **chưa đủ để đổi hằng số**: bước answer (v2)
 sẽ dùng ngưỡng riêng cao hơn, kèm điều kiện "LLM không tìm thấy trong context".
+
+## 5.1 Biểu đồ
+
+![Metrics theo split](figures/eval_metrics.png)
+
+- So sánh Recall@1/5/10, MRR, citation_hit, abstain giữa all/dev/test.
+
+![Phân bố hạng](figures/eval_rank.png)
+
+- Hạng của chunk đúng đầu tiên; cột "miss" là câu không tìm thấy trong top-10.
+
+![Recall@1 theo tài liệu](figures/eval_per_doc.png)
+
+- Tài liệu nào đang yếu top-1; dùng để chọn tài liệu cần thêm chunk/eval.
+
+![OCR CER/WER](figures/ocr_metrics.png)
+
+- Từ `scripts/ocr_eval.py` (synthetic); chỉ để theo dõi, không đại diện scan thật.
+
+Vẽ lại: `uv run python scripts/plot_eval.py`.
 
 ## 6. Giới hạn (đọc trước khi trích số)
 

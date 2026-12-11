@@ -89,6 +89,8 @@ def _run_query(args: argparse.Namespace, chunks: list[Chunk], vectors: np.ndarra
             top_k=args.top_k,
             dense_weight=args.dense_weight,
             bm25_weight=args.bm25_weight,
+            split=args.split,
+            domain=args.domain,
         )
 
 

@@ -87,6 +87,25 @@ class EvalReport:
         return [item for item in self._answerable() if item.rank is None]
 
 
+_META_PHRASES = (
+    "bài viết này",
+    "chú thích nguồn gốc",
+    "liên kết ngoài",
+    "đoạn văn",
+    "tài liệu này",
+    "văn bản này",
+    "trang web",
+    "hình ảnh này",
+    "kiểm chứng thông tin",
+)
+
+
+def looks_like_meta_question(question: str) -> bool:
+    """Câu hỏi tự sinh về bản thân bài viết/nguồn, không phải nội dung cần tra."""
+    lowered = question.lower()
+    return any(phrase in lowered for phrase in _META_PHRASES)
+
+
 def load_questions(path: Path) -> list[Question]:
     """Đọc và validate bộ câu hỏi, báo lỗi rõ khi JSON sai."""
     raw = json.loads(path.read_text(encoding="utf-8"))

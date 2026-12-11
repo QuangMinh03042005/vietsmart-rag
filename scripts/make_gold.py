@@ -14,6 +14,7 @@ from pathlib import Path
 from rag_core import llm
 from rag_core.chunker import Chunk
 from rag_core.config import get_settings
+from rag_core.eval import looks_like_meta_question
 from rag_core.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,8 @@ def _valid(item: dict[str, str], text: str) -> bool:
     answer = item["answer"]
     if not 12 <= len(question) <= 250 or not 2 <= len(answer) <= 80:
         return False
+    if looks_like_meta_question(question):
+        return False
     if _normalize(answer) not in _normalize(text):
         return False
     return _normalize(answer) not in _normalize(question)
@@ -122,9 +125,8 @@ def main() -> None:
         if len(rows) >= args.num:
             break
         try:
-            reply = llm.chat(
-                [{"role": "user", "content": PROMPT.format(text=chunk.text[:MAX_CHARS])}]
-            )
+            prompt = PROMPT.replace("{text}", chunk.text[:MAX_CHARS])
+            reply = llm.chat([{"role": "user", "content": prompt}])
         except llm.LlmError as exc:
             failures += 1
             print(f"LLM lỗi: {exc}", flush=True)
@@ -153,8 +155,11 @@ def main() -> None:
         print(f"[{len(rows)}] {item['question']}  ->  {item['answer']}", flush=True)
 
     for question in UNANSWERABLE:
+        if question in seen:
+            continue
         if len(rows) >= args.num + len(UNANSWERABLE):
             break
+        seen.add(question)
         rows.append(
             {
                 "id": f"u{len(rows) + 1:03d}",

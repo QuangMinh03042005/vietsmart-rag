@@ -101,7 +101,9 @@ rag-core --clean-pages               # xoá data/rag-core/pages/
 uv run python scripts/fetch_corpus.py --limit 100
 uv run rag-core --ingest data/raw/corpus
 uv run python scripts/make_gold.py --num 100
+uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
 uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
+uv run python scripts/plot_eval.py          # biểu đồ → docs/rag-core/figures/
 
 # 4) HTTP API (Swagger: http://127.0.0.1:8001/docs)
 uv run rag-core-api

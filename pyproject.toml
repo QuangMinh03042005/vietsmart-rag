@@ -20,7 +20,12 @@ members = ["src/rag-core"]
 rag-core = { workspace = true }
 
 [dependency-groups]
-dev = ["pytest", "ruff", "basedpyright"]
+dev = [
+    "pytest",
+    "ruff",
+    "basedpyright",
+    "matplotlib>=3.11.2",
+]
 
 [tool.basedpyright]
 # 1. Chỉ định môi trường ảo để lấy gợi ý code chính xác

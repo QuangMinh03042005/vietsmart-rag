@@ -11,7 +11,7 @@ Hệ thống tra cứu tài liệu thông minh, cá nhân nhưng hướng produc
   cosine, RRF, prompt) **tự viết**.
 - Thư viện được phép: `pymupdf4llm` (parse), `sentence-transformers` (chạy model),
   `fastapi`/`uvicorn`, `httpx`, `pytest`, `ruff`, `numpy`, `python-docx`, `openpyxl`, `python-pptx`,
-  `lxml`. Thêm dependency mới → hỏi trước.
+  `lxml`, `matplotlib` (dev). Thêm dependency mới → hỏi trước.
 - Quản lý dependency bằng **uv**: workspace ở root, member `src/rag-core`; commit `uv.lock`. Không
   dùng pip hay `requirements.txt`. `torch`, `transformers`, `sentence-transformers` pin cứng
   (`transformers==5.17.0` vì Surya 2.5 cần < 5.18). OCR nằm trong extra `ocr`, không kéo vào base.
