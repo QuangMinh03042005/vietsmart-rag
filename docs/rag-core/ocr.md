@@ -13,6 +13,8 @@
 - Ảnh render đã kiểm tra trực quan: đủ dấu. Vậy lỗi 15% của họ PP-OCR là ở model nhận dạng.
 - End-to-end qua CLI (`--ocr`) trên 1 trang scan giả lập: 3 chunk, section **Điều 16** và **Điều
   17** được nhận đúng, 111.6s cho cả parse + OCR 1 trang.
+- Qua API nền (`background=true` → `/v1/jobs`): `kind=pdf_scan`, `scan_pages=1`, `ocr_engine=surya`,
+  3 chunk, `verified=true`, `confidence=0.991`, section Điều 16/17 đúng.
 - Surya weights: **OpenRAIL-M (modified)**; cần `transformers < 5.18` (5.18+ decode dấu thành
   U+FFFD), và binary `llama-server` native.
 - Đo trên **synthetic** (render từ PDF text), chưa có scan thật; scan mờ/nghiêng sẽ kém hơn.

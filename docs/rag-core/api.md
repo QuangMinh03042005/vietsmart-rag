@@ -117,13 +117,14 @@ header `X-API-Key`. Không đặt → mở, phù hợp chạy local.
 
 ## 8. Kết quả smoke (server thật, DB 98 chunk, Ollama qwen3:4b)
 
-| Bước              | Kết quả                                                              |
-| ----------------- | -------------------------------------------------------------------- |
-| `GET /health`     | `{"status":"ok","documents":7,"chunks":98,"stale_documents":0}`      |
-| Background upload | `202` + job `processing` → `done` + `document_id`; `kind=pdf_text`   |
-| `GET /v1/stats`   | 7 tài liệu, 98 chunk, bge-m3 1024d, DB 708 KB, `corpus_loaded: true` |
-| `POST /v1/search` | top-1 Điều 16 (dense 0.7729)                                         |
-| `POST /v1/chat`   | `refused=false`, 3 citation, trả lời đúng 30/20/10 năm               |
+| Bước                         | Kết quả                                                               |
+| ---------------------------- | --------------------------------------------------------------------- |
+| `GET /health`                | `{"status":"ok","documents":7,"chunks":98,"stale_documents":0}`       |
+| Background upload            | `202` + job `processing` → `done` + `document_id`; `kind=pdf_text`    |
+| Background upload scan (OCR) | `kind=pdf_scan`, `scan_pages=1`, 3 chunk, `verified=true`, conf 0.991 |
+| `GET /v1/stats`              | 7 tài liệu, 98 chunk, bge-m3 1024d, DB 708 KB, `corpus_loaded: true`  |
+| `POST /v1/search`            | top-1 Điều 16 (dense 0.7729)                                          |
+| `POST /v1/chat`              | `refused=false`, 3 citation, trả lời đúng 30/20/10 năm                |
 
 ## 9. Kiểm chứng
 
