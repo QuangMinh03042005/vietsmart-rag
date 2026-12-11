@@ -126,17 +126,18 @@ uv run ruff check src/rag-core
 
 Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 
-| Chỉ số                             | Giá trị                                               |
-| ---------------------------------- | ----------------------------------------------------- |
-| Tổng chunk                         | 98                                                    |
-| Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
-| Thời gian parse + chunk 7 file     | 11.7s                                                 |
-| Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 115 passed, ruff sạch, basedpyright 0 lỗi             |
-| Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
-| `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17   |
-| SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |
-| Eval 21 câu (18 + 3 ngoài phạm vi) | Recall@1 1.00, Recall@5 1.00, MRR 1.000, abstain 0.00 |
+| Chỉ số                           | Giá trị                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| Tổng chunk                       | 98                                                                       |
+| Quy chế 27 trang                 | 71 chunk, 26/26 Điều được nhận đúng                                      |
+| Thời gian parse + chunk 7 file   | 11.7s                                                                    |
+| Ký tự marker rác còn trong chunk | 0                                                                        |
+| Test                             | 115 passed, ruff sạch, basedpyright 0 lỗi                                |
+| Ingest 7 PDF lần đầu / lần sau   | 14.7s / 0.0s (bỏ qua theo sha256)                                        |
+| `--ask` với Ollama qwen3:4b      | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17                      |
+| SQLite sau ingest 7 PDF          | 7 tài liệu, 98 chunk, 1.07 MB                                            |
+| Corpus evalu                     | 21 tài liệu, 1.039 chunk (14 Wikipedia + 7 PDF)                          |
+| Eval gold_v2 (111 câu)           | Recall@1 0.92, Recall@5 0.99, MRR 0.945, citation_hit 0.98, abstain 0.00 |
 
 ## 7. Chưa có (v3)
 

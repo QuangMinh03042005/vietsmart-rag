@@ -72,7 +72,47 @@ uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
 - `filter_gold.py` loại câu meta ("bài viết này", "liên kết ngoài"...) và câu chứa đáp án trong
   chính câu hỏi. Lần chạy 11/12: sinh 84 câu → giữ **80** (70 trả lời được + 10 ngoài phạm vi).
 
-## 5. Kết quả (bộ 21 câu: 18 trả lời được + 3 ngoài phạm vi)
+## 5. Kết quả gold_v2 (111 câu: 101 trả lời được + 10 ngoài phạm vi)
+
+Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**; gold tự sinh bằng
+`scripts/make_gold.py` + lọc `filter_gold.py`, **chưa review tay từng câu**.
+
+| split     | Recall@1 | Recall@5 | Recall@10 | MRR   | citation_hit | abstain |
+| --------- | -------- | -------- | --------- | ----- | ------------ | ------- |
+| all (111) | 0.921    | 0.990    | 0.990     | 0.945 | 0.980        | 0.000   |
+| dev (80)  | 0.925    | 0.985    | 0.985     | 0.951 | 0.970        | 0.000   |
+| test (31) | 0.912    | 1.000    | 1.000     | 0.932 | 1.000        | 0.000   |
+
+- `citation_hit`: tỉ lệ câu có `answer_contains` nằm trong chunk top-k — cao vì câu sinh từ chính
+  chunk; không thay thế đánh giá answer của LLM.
+- **abstain = 0**: 10 câu ngoài phạm vi vẫn có top dense ≥ 0.5 trên corpus 1.039 chunk → ngưỡng 0.35
+  và 0.5 đều không bắt. Cần ngưỡng riêng hoặc classifier cho bước answer.
+- Corpus đa miền (công nghệ, pháp luật, y tế, giáo dục…) nên khó hơn bộ 98 chunk trước đó.
+- Test là holdout: không dùng để chỉnh trọng số.
+
+### 5.1 Biểu đồ
+
+![Metrics theo split](figures/eval_metrics.png)
+
+- Recall@1/5/10, MRR, citation_hit, abstain theo all/dev/test.
+
+![Phân bố hạng](figures/eval_rank.png)
+
+- Hạng của chunk đúng đầu tiên; cột "miss" = không có trong top-10.
+
+![Recall@1 theo tài liệu](figures/eval_per_doc.png)
+
+- Tài liệu yếu top-1; dùng để chọn tài liệu cần bổ sung chunk/eval.
+
+![OCR CER/WER](figures/ocr_metrics.png)
+
+- Từ `scripts/ocr_eval.py` (synthetic); không đại diện scan thật.
+
+Vẽ lại: `uv run python scripts/plot_eval.py`.
+
+### 5.2 Bộ 21 câu smoke (lịch sử, 98 chunk)
+
+Bộ cũ vẫn giữ để so sánh cách chọn trọng số; **không** dùng để kết luận chất lượng hiện tại.
 
 ```text
 biến thể            Recall@1  Recall@5  MRR    abstain
@@ -80,48 +120,10 @@ dense only          1.00      1.00      1.000  0.00
 bm25 only           0.83      1.00      0.889  0.67
 hybrid 1.0 / 0.7    0.94      1.00      0.972  0.00
 hybrid 1.0 / 0.5    1.00      1.00      1.000  0.00
-hybrid 1.0 / 0.3    1.00      1.00      1.000  0.00
 ```
 
-- Quyết định: đặt `BM25_WEIGHT = 0.5` (0.7 làm 1 câu tụt hạng).
-- `bm25 only` có Recall@5 = 1.00 nhưng Recall@1 thấp hơn và `abstain=0.67` chỉ vì không có ứng viên
-  từ khoá nào (hits rỗng), **không phải** cơ chế abstain thật.
-- Toàn bộ 6 câu paraphrase (q16–q21) đều vào top-2; chỉ q21 ở hạng 2.
-- Thử truy vấn số hiệu ("Quyết định 16/2016/QĐ-UBND về bộ tiêu thức phân công cơ quan thuế"): top-1
-  đúng tài liệu 6508 ở **cả** dense-only và hybrid → trên bộ này chưa chứng minh được BM25 cứu query
-  nào; vẫn giữ BM25 vì truy vấn số hiệu là điểm yếu điển hình của dense khi kho lớn.
-
-### 5.1 Ngưỡng `weak_match`
-
-```text
-nhóm              top_dense nhỏ nhất / lớn nhất
-18 câu trả lời    0.596 .. 0.770
-3 câu ngoài       0.373 .. 0.502
-```
-
-Ngưỡng 0.35 hiện tại **không** đánh dấu được câu ngoài phạm vi nào (abstain = 0.00). Trên bộ này,
-0.55 tách hoàn hảo hai nhóm, nhưng chỉ có 3 câu âm nên **chưa đủ để đổi hằng số**: bước answer (v2)
-sẽ dùng ngưỡng riêng cao hơn, kèm điều kiện "LLM không tìm thấy trong context".
-
-## 5.1 Biểu đồ
-
-![Metrics theo split](figures/eval_metrics.png)
-
-- So sánh Recall@1/5/10, MRR, citation_hit, abstain giữa all/dev/test.
-
-![Phân bố hạng](figures/eval_rank.png)
-
-- Hạng của chunk đúng đầu tiên; cột "miss" là câu không tìm thấy trong top-10.
-
-![Recall@1 theo tài liệu](figures/eval_per_doc.png)
-
-- Tài liệu nào đang yếu top-1; dùng để chọn tài liệu cần thêm chunk/eval.
-
-![OCR CER/WER](figures/ocr_metrics.png)
-
-- Từ `scripts/ocr_eval.py` (synthetic); chỉ để theo dõi, không đại diện scan thật.
-
-Vẽ lại: `uv run python scripts/plot_eval.py`.
+- Quyết định: `BM25_WEIGHT = 0.5` (0.7 làm 1 câu tụt hạng).
+- `bm25 only` có abstain 0.67 chỉ vì hits rỗng, không phải cơ chế abstain thật.
 
 ## 6. Giới hạn (đọc trước khi trích số)
 

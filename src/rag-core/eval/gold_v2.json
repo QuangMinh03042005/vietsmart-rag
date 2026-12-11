@@ -1238,5 +1238,501 @@
     "expect_pages": [],
     "answer_contains": null,
     "answerable": false
+  },
+  {
+    "id": "g081",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Việc dùng trí tuệ nhân tạo để xâm phạm bí mật nhà nước có được phép không?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương I - QUY ĐỊNH CHUNG > Điều 4. Các hành vi bị nghiêm cấm trong bảo vệ bí mật nhà nước"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Sử dụng trí tuệ nhân tạo hoặc công nghệ mới để xâm phạm bí mật nhà nước",
+    "answerable": true
+  },
+  {
+    "id": "g082",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Ai phải đề xuất xác định bí mật nhà nước khi tạo ra thông tin thuộc danh mục bí mật nhà nước?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "Người soạn thảo, tạo ra thông tin thuộc danh mục bí mật nhà nước",
+    "answerable": true
+  },
+  {
+    "id": "g083",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Teradata đã thêm những kiểu dữ liệu gì vào năm 2008?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Teradata đã thêm các kiểu dữ liệu phi cấu trúc bao gồm XML, JSON và Avro.",
+    "answerable": true
+  },
+  {
+    "id": "g084",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Hệ thống HPCC có mã nguồn mở dựa trên giấy phép nào?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "dựa trên giấy phép Apache v2.0",
+    "answerable": true
+  },
+  {
+    "id": "g085",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Máy tính nào là đầu tiên đánh bại Garry Kasparov trong cờ vua?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "máy tính Deep Blue của IBM",
+    "answerable": true
+  },
+  {
+    "id": "g086",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Mô hình nào giành chiến thắng tại ILSVRC năm 2012?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "Mô hình AlexNet",
+    "answerable": true
+  },
+  {
+    "id": "g087",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "AlphaGo đã đánh bại ai trong trận đấu cờ vây năm 2016?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "đánh bại kỳ thủ cờ vây chuyên nghiệp Lee Sedol",
+    "answerable": true
+  },
+  {
+    "id": "g088",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Hàm mất mát phổ biến nhất cho bài toán hồi quy là gì?",
+    "expect_doc": "Mạng nơ-ron nhân tạo",
+    "expect_sections": [
+      "Mạng nơ-ron nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "sai số toàn phương trung bình",
+    "answerable": true
+  },
+  {
+    "id": "g089",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tại sao phương pháp suy diễn từng bước ít được con người sử dụng?",
+    "expect_doc": "Trí tuệ nhân tạo",
+    "expect_sections": [
+      "Trí tuệ nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Ngay cả con người cũng hiếm khi sử dụng phương pháp suy diễn từng bước",
+    "answerable": true
+  },
+  {
+    "id": "g090",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tại sao tri thức trong đời sống hằng ngày khó biểu diễn trong AI?",
+    "expect_doc": "Trí tuệ nhân tạo",
+    "expect_sections": [
+      "Trí tuệ nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "phần lớn loại tri thức này còn tồn tại dưới dạng phi biểu tượng",
+    "answerable": true
+  },
+  {
+    "id": "g091",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Phần mềm sửa lỗi chính tả thường được tích hợp ở đâu?",
+    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
+    "expect_sections": [
+      "Xử lý ngôn ngữ tự nhiên"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "các ứng dụng văn phòng như Microsoft Word hay Google Docs",
+    "answerable": true
+  },
+  {
+    "id": "g092",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Các lĩnh vực liên quan đến chuyên ngành Tin học là gì?",
+    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
+    "expect_sections": [
+      "Xử lý ngôn ngữ tự nhiên"
+    ],
+    "expect_pages": [
+      8
+    ],
+    "answer_contains": "Kinh tế Luật pháp Tài chính Kế toán Kinh doanh Tổ chức Xã hội Quản lý",
+    "answerable": true
+  },
+  {
+    "id": "g093",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tên gọi gốc của vùng đất Sài Gòn theo tiếng Khmer là gì?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "ព្រៃនគរ",
+    "answerable": true
+  },
+  {
+    "id": "g094",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Có bao nhiêu hecta đất phèn ở Thành phố Hồ Chí Minh?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "40.800 ha",
+    "answerable": true
+  },
+  {
+    "id": "g095",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Sông nào là đường thủy chính cho tàu ra vào bến cảng Sài Gòn?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "ngả Gành Rái",
+    "answerable": true
+  },
+  {
+    "id": "g096",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Trường Đại học Khoa học Sức khỏe là trường thành viên thứ mấy của Đại học Quốc gia TP.HCM?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "trường đại học thành viên thứ 8",
+    "answerable": true
+  },
+  {
+    "id": "g097",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Trường Đại học Tây Nam Bộ sẽ được thành lập từ cơ sở nào?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Phân hiệu Đại học Quốc gia tại tỉnh Bến Tre",
+    "answerable": true
+  },
+  {
+    "id": "g098",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Khi nào Chính phủ ban hành quyết định đưa hai Đại học Quốc gia vào danh sách đơn vị sự nghiệp công lập thuộc Bộ Giáo dục và Đào tạo?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Đến ngày 12 tháng 8 năm 2025",
+    "answerable": true
+  },
+  {
+    "id": "g099",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tại sao sự gia tăng nhiệt độ hiện đại lại khác biệt so với các sự kiện địa vật lý trước?",
+    "expect_doc": "Biến đổi khí hậu",
+    "expect_sections": [
+      "Biến đổi khí hậu"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "sự gia tăng nhiệt độ và nồng độ CO2 quan sát thời hiện đại là quá nhanh",
+    "answerable": true
+  },
+  {
+    "id": "g100",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Sân bay nào được xây dựng vào năm 1930 tại Việt Nam?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "sân bay Đồng Hới và sân bay Tân Sơn Nhất",
+    "answerable": true
+  },
+  {
+    "id": "g101",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Các quốc lộ ở Việt Nam có tổng chiều dài khoảng bao nhiêu?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "khoảng 17.300 km",
+    "answerable": true
+  },
+  {
+    "id": "g102",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Lượng năng lượng mặt trời hằng năm được hấp thụ bởi Trái Đất là bao nhiêu?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "3,850,000 EJ",
+    "answerable": true
+  },
+  {
+    "id": "g103",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Làm thế nào để giảm nhiệt độ đô thị theo phương pháp đơn giản?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "sơn các tòa nhà và đường trắng và trồng cây",
+    "answerable": true
+  },
+  {
+    "id": "g104",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Nông dân Pháp và Anh dùng bức tường trái cây để làm gì trong thời kỳ Little Ice Age?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "tối đa hóa việc thu năng lượng mặt trời",
+    "answerable": true
+  },
+  {
+    "id": "g105",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tỷ lệ thu nhập nông dân phải cống hiến để đổi lấy lương thực năm 1986 là bao nhiêu?",
+    "expect_doc": "Nông nghiệp Việt Nam",
+    "expect_sections": [
+      "Nông nghiệp Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "80%",
+    "answerable": true
+  },
+  {
+    "id": "g106",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tại sao sản lượng gia súc được báo cáo sẽ tiếp tục phát triển mặc dù giá cả không ổn định?",
+    "expect_doc": "Nông nghiệp Việt Nam",
+    "expect_sections": [
+      "Nông nghiệp Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "bỏ mặc sự không ổn định giá cả và sự thiếu lương thực cho gia súc",
+    "answerable": true
+  },
+  {
+    "id": "g107",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Tháng 12 năm nào là tháng phát hiện ca đầu tiên của SARS-CoV-2?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Tháng 12 2019",
+    "answerable": true
+  },
+  {
+    "id": "g108",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Bệnh này được phát hiện đầu tiên ở đâu?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "thành phố Vũ Hán, thủ phủ của tỉnh Hồ Bắc, Trung Quốc",
+    "answerable": true
+  },
+  {
+    "id": "g109",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Virus corona có nguồn gốc từ loài động vật nào?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "loài dơi",
+    "answerable": true
+  },
+  {
+    "id": "g110",
+    "split": "dev",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Bệnh COVID-19 có lây qua đường nào?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "bệnh cũng có thể lây qua đường tiêu hóa",
+    "answerable": true
+  },
+  {
+    "id": "g111",
+    "split": "test",
+    "domain": "auto",
+    "difficulty": "auto",
+    "question": "Mất khứu giác có phổ biến như thế nào ở người mắc bệnh nhẹ?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "mất khứu giác có thể là triệu chứng phổ biến",
+    "answerable": true
   }
 ]
