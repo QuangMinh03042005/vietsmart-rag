@@ -47,6 +47,8 @@ def preview(
     save_md: bool,
     save_chunks: bool,
     embed: bool,
+    ocr: bool,
+    force_ocr: bool,
 ) -> None:
     """Parse + chunk (chưa ghi DB) để xem nhanh ranh giới chunk."""
     settings = get_settings()
@@ -55,7 +57,7 @@ def preview(
     started = time.perf_counter()
     for path in paths:
         try:
-            pages = read_pdf_pages(path)
+            pages = read_pdf_pages(path, ocr=ocr, force_ocr=force_ocr)
         except PdfTextError as exc:
             print(f"\n!!! {exc}")
             continue
@@ -84,7 +86,9 @@ def preview(
         _print_embedding(all_texts)
 
 
-def ingest(paths: list[Path], *, force: bool = False) -> None:
+def ingest(
+    paths: list[Path], *, force: bool = False, ocr: bool | None = None, force_ocr: bool = False
+) -> None:
     """Ingest PDF vào SQLite qua ingest_file; trùng sha256 thì bỏ qua (trừ force)."""
     from rag_core.ingest import ingest_file
 
@@ -95,7 +99,14 @@ def ingest(paths: list[Path], *, force: bool = False) -> None:
     try:
         for path in paths:
             try:
-                result = ingest_file(store, settings, path, force=force)
+                result = ingest_file(
+                    store,
+                    settings,
+                    path,
+                    force=force,
+                    ocr=ocr,
+                    force_ocr=force_ocr,
+                )
             except PdfTextError as exc:
                 failed += 1
                 print(f"!!! {exc}")

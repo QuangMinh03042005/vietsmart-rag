@@ -5,6 +5,10 @@ description = "Tra cứu tài liệu thông minh: RAG core microservice"
 requires-python = ">=3.12"
 dependencies = ["rag-core"]
 
+[project.optional-dependencies]
+# bật: uv sync --extra ocr (kéo extra ocr của member rag-core)
+ocr = ["rag-core[ocr]"]
+
 [tool.uv]
 # root chỉ là workspace, không phải package phát hành
 package = false

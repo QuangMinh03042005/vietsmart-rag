@@ -29,6 +29,14 @@ class Settings:
     max_context_chars: int
     api_key: str
     max_upload_mb: int
+    ocr_engine: str
+    ocr_dpi: int
+    ocr_min_page_chars: int
+    ocr_max_pages: int
+    ocr_min_confidence: float
+    keep_page_images: bool
+    pages_dir: Path
+    llama_server: str
     embed_model: str
     embed_device: str
     embed_batch_size: int
@@ -55,6 +63,13 @@ def _load_dotenv() -> None:
 def _env_str(name: str, default: str) -> str:
     value = os.getenv(name)
     return value.strip() if value and value.strip() else default
+
+
+def _env_flag(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _env_int(name: str, default: int) -> int:
@@ -98,6 +113,14 @@ def get_settings() -> Settings:
         max_context_chars=_env_int("RAGCORE_MAX_CONTEXT_CHARS", 6000),
         api_key=_env_str("RAGCORE_API_KEY", ""),
         max_upload_mb=_env_int("RAGCORE_MAX_UPLOAD_MB", 50),
+        ocr_engine=_env_str("RAGCORE_OCR_ENGINE", "none"),
+        ocr_dpi=_env_int("RAGCORE_OCR_DPI", 200),
+        ocr_min_page_chars=_env_int("RAGCORE_OCR_MIN_PAGE_CHARS", 200),
+        ocr_max_pages=_env_int("RAGCORE_OCR_MAX_PAGES", 200),
+        ocr_min_confidence=_env_float("RAGCORE_OCR_MIN_CONFIDENCE", 0.75),
+        keep_page_images=_env_flag("RAGCORE_KEEP_PAGE_IMAGES", True),
+        pages_dir=data_dir / "pages",
+        llama_server=_env_str("RAGCORE_LLAMA_SERVER", ""),
         embed_model=_env_str("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
         embed_device=_env_str("RAGCORE_EMBED_DEVICE", "cpu"),
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),

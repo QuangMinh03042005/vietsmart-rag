@@ -55,7 +55,7 @@ def client(
 ) -> Iterator[TestClient]:
     monkeypatch.setattr(
         "rag_core.ingest.read_pdf_pages",
-        lambda path: [
+        lambda path, **kwargs: [
             PageText(
                 page_no=1,
                 markdown="# Điều 1. Phạm vi điều chỉnh\nNội dung bảo vệ bí mật nhà nước.",

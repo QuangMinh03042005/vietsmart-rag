@@ -6,6 +6,18 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
 
+### Added
+
+- OCR trang scan bằng Surya 2.5 (GGUF qua llama.cpp): `rag_core/ocr/` (engine, factory, `OcrLine`),
+  `pdf.read_pdf_pages(ocr=..., force_ocr=...)`, lưu ảnh trang, CLI `--ocr`, `--force-ocr`, extra
+  `ocr` (`uv sync --extra ocr`).
+- `PageText` mang `source` (text/ocr), `confidence`, `ocr_engine`.
+
+### Changed
+
+- Hạ pin `transformers` 5.26.0 → **5.17.0** (Surya 2.5 yêu cầu < 5.18); bge-m3 đã smoke lại (vector
+  1024d, norm 1.0).
+
 ## [0.1.0] - 2026-12-11
 
 Bản v1: tra cứu PDF text tiếng Việt bằng hybrid search và trả lời có trích dẫn.

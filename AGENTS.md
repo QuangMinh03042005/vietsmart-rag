@@ -12,7 +12,8 @@ Hệ thống tra cứu tài liệu thông minh, cá nhân nhưng hướng produc
 - Thư viện được phép: `pymupdf4llm` (parse), `sentence-transformers` (chạy model),
   `fastapi`/`uvicorn`, `httpx`, `pytest`, `ruff`, `numpy`. Thêm dependency mới → hỏi trước.
 - Quản lý dependency bằng **uv**: workspace ở root, member `src/rag-core`; commit `uv.lock`. Không
-  dùng pip hay `requirements.txt`. `torch`, `transformers`, `sentence-transformers` pin cứng.
+  dùng pip hay `requirements.txt`. `torch`, `transformers`, `sentence-transformers` pin cứng
+  (`transformers==5.17.0` vì Surya 2.5 cần < 5.18). OCR nằm trong extra `ocr`, không kéo vào base.
 
 ## Quy ước đặt tên
 
@@ -111,7 +112,7 @@ docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   pyproject.toml   # package rag-core; scripts rag-core, rag-core-api
   rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
-                    schema.py  models.py  service.py  api/
+                    schema.py  models.py  service.py  api/  ocr/
                     index.py  embedcache.py  store.py  ingest.py  rag.py  llm.py
                     eval.py  dump.py  commands.py  cli.py  schemas.py  main.py
   tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py

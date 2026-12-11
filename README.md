@@ -79,6 +79,22 @@ uv run rag-core-api             # http://127.0.0.1:8001, Swagger ở /docs
 
 Chi tiết request/response, mã lỗi, auth: `docs/rag-core/api.md`.
 
+## OCR (tuỳ chọn)
+
+PDF scan cần cài thêm engine:
+
+```powershell
+uv sync --extra ocr
+# tải llama.cpp CPU build (llama-server.exe) và đặt RAGCORE_LLAMA_SERVER
+# bật OCR: RAGCORE_OCR_ENGINE=surya
+rag-core --ocr "<file-scan>.pdf" --show 3
+```
+
+- Dùng Surya 2.5 (GGUF, OpenRAIL-M weights); lần đầu tải ~1.4GB model.
+- Đo synthetic: CER **0.29%**, ~**111s/trang** trên CPU (AMD iGPU, không CUDA) → phù hợp chạy
+  nền/CLI, chưa phù hợp upload đồng bộ qua API.
+- Chi tiết + giới hạn: [docs/rag-core/ocr.md](docs/rag-core/ocr.md).
+
 ## Kiến trúc
 
 ```text

@@ -35,6 +35,8 @@ def ingest_file(
     title: str | None = None,
     force: bool = False,
     embedder: "EmbedderLike | None" = None,
+    ocr: bool | None = None,
+    force_ocr: bool = False,
 ) -> IngestResult:
     """Ingest một file PDF; trùng sha256 thì trả bản cũ (trừ force)."""
     from rag_core.embedcache import load_or_embed
@@ -44,7 +46,8 @@ def ingest_file(
     if existing is not None and not force:
         return IngestResult(existing.id, existing.title, existing.chunk_count, True)
 
-    pages = read_pdf_pages(path)
+    use_ocr = settings.ocr_engine.strip().lower() not in {"", "none", "off"} if ocr is None else ocr
+    pages = read_pdf_pages(path, ocr=use_ocr, force_ocr=force_ocr)
     doc_title = title or path.stem
     chunks = chunk_document(
         pages,

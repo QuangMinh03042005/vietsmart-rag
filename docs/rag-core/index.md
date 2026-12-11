@@ -52,6 +52,7 @@ PDF
 | `rag_core/service.py`    | `Corpus` + snapshot nguyên tử cho API           | [api.md](api.md)           |
 | `rag_core/api/`          | router health/documents/search/chat             | [api.md](api.md)           |
 | `rag_core/main.py`       | entrypoint FastAPI (`app`, `run`)               | [api.md](api.md)           |
+| `rag_core/ocr/`          | Surya engine, hợp đồng OcrLine, factory         | [ocr.md](ocr.md)           |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -88,6 +89,7 @@ uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-
 uv run rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
 uv run rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
+rag-core --ocr "scan.pdf" --show 3   # cần RAGCORE_OCR_ENGINE=surya
 
 # 4) HTTP API (Swagger: http://127.0.0.1:8001/docs)
 uv run rag-core-api

@@ -24,6 +24,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "target", nargs="?", default=str(DEFAULT_TARGET), help="file hoặc thư mục PDF"
     )
     parser.add_argument("--ingest", action="store_true", help="nạp PDF vào SQLite")
+    parser.add_argument("--ocr", action="store_true", help="bật OCR cho trang scan")
+    parser.add_argument("--force-ocr", action="store_true", help="OCR cả trang có text layer")
     parser.add_argument(
         "--force", action="store_true", help="ingest lại cả file đã có (thay bản cũ)"
     )
@@ -88,7 +90,12 @@ def main() -> None:
     args = _build_parser().parse_args()
 
     if args.ingest:
-        commands.ingest(commands.collect_pdfs(Path(args.target)), force=args.force)
+        commands.ingest(
+            commands.collect_pdfs(Path(args.target)),
+            force=args.force,
+            ocr=args.ocr or None,
+            force_ocr=args.force_ocr,
+        )
         return
 
     if args.ask or args.search or args.eval:
@@ -102,6 +109,8 @@ def main() -> None:
         save_md=args.save_md,
         save_chunks=args.save_chunks,
         embed=args.embed,
+        ocr=args.ocr,
+        force_ocr=args.force_ocr,
     )
 
 
