@@ -5,6 +5,7 @@ Chi tiết: docs/rag-core/answer.md
 
 import logging
 import re
+import time
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -135,6 +136,17 @@ def retrieve(
     return index.search(question, embedder.embed([question])[0], top_k=top_k)
 
 
+def _log_answer(result: Answer, started: float) -> None:
+    logger.info(
+        "answer refused=%s reason=%s citations=%d hits=%d %.1fs",
+        result.refused,
+        result.reason or "-",
+        len(result.citations),
+        len(result.hits),
+        time.perf_counter() - started,
+    )
+
+
 def _refusal_events(reason: str) -> Iterator[dict[str, Any]]:
     yield {"type": "citations", "citations": ()}
     yield {"type": "delta", "text": NO_ANSWER_TEXT}
@@ -166,29 +178,34 @@ def answer(
 ) -> Answer:
     """Trả lời một câu hỏi; từ chối trước khi gọi LLM nếu thiếu căn cứ."""
     settings = get_settings()
+    started = time.perf_counter()
     threshold = settings.answer_min_dense if min_dense is None else min_dense
     hits = retrieve(question, chunks, vectors, top_k, embedder, index)
     if not hits:
-        return _refusal(question, "no_hits")
-    if hits[0].score_dense < threshold or hits[0].weak_match:
-        return _refusal(question, "weak_match", hits)
-
-    messages = build_prompt(question, hits, settings.max_context_chars)
-    try:
-        text = (chat_fn or llm.chat)(messages).strip()
-    except llm.LlmError as exc:
-        logger.warning("LLM lỗi: %s", exc)
-        return _refusal(question, "llm_error", hits)
-    if not text or text.startswith(REFUSAL_MARKER):
-        return _refusal(question, "llm_empty", hits)
-    return Answer(
-        question=question,
-        text=text,
-        citations=build_citations(hits),
-        hits=tuple(hits),
-        refused=False,
-        reason=citation_problem(text, len(hits)),
-    )
+        result = _refusal(question, "no_hits")
+    elif hits[0].score_dense < threshold or hits[0].weak_match:
+        result = _refusal(question, "weak_match", hits)
+    else:
+        messages = build_prompt(question, hits, settings.max_context_chars)
+        try:
+            text = (chat_fn or llm.chat)(messages).strip()
+        except llm.LlmError as exc:
+            logger.warning("LLM lỗi: %s", exc)
+            result = _refusal(question, "llm_error", hits)
+        else:
+            if not text or text.startswith(REFUSAL_MARKER):
+                result = _refusal(question, "llm_empty", hits)
+            else:
+                result = Answer(
+                    question=question,
+                    text=text,
+                    citations=build_citations(hits),
+                    hits=tuple(hits),
+                    refused=False,
+                    reason=citation_problem(text, len(hits)),
+                )
+    _log_answer(result, started)
+    return result
 
 
 def answer_stream(
@@ -206,7 +223,13 @@ def answer_stream(
     settings = get_settings()
     threshold = settings.answer_min_dense if min_dense is None else min_dense
     hits = retrieve(question, chunks, vectors, top_k, embedder, index)
+    started = time.perf_counter()
     if not hits or hits[0].score_dense < threshold or hits[0].weak_match:
+        logger.info(
+            "answer_stream refused=true reason=%s %.1fs",
+            "no_hits" if not hits else "weak_match",
+            time.perf_counter() - started,
+        )
         yield from _refusal_events("no_hits" if not hits else "weak_match")
         return
 
@@ -240,4 +263,9 @@ def answer_stream(
         return
     if not decided:
         yield {"type": "delta", "text": text}
+    logger.info(
+        "answer_stream refused=false citations=%d %.1fs",
+        len(hits),
+        time.perf_counter() - started,
+    )
     yield {"type": "done", "refused": False, "reason": citation_problem(text, len(hits))}

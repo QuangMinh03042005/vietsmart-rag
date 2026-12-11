@@ -51,7 +51,9 @@ lỗi dùng **tiếng Việt**.
   - `uv run ruff check --fix src/rag-core`
 - Hàm ≤ 50 dòng, file ≤ 300 dòng, lồng ≤ 3 cấp. Vượt → tách hàm.
 - Không global mutable state; singleton lười qua `get_embedder()`, `get_settings()`.
-- Log bằng `logging`, không `print` (chỉ CLI `rag_core/cli.py` và `scripts/` được print).
+- Log bằng `logging`, không `print` (chỉ CLI `rag_core/cli.py` và `scripts/` được print). Gọi
+  `setup_logging` ở CLI/API; sự kiện nghiệp vụ ở INFO (`%s` lazy). Không log nội dung tài liệu,
+  prompt, câu hỏi, API key — chi tiết `docs/rag-core/logging.md`.
 - Docstring 1 dòng nêu mục đích. Comment giải thích **vì sao**, không kể lại code.
 - Lỗi: raise `ValueError`/`IngestError` với thông điệp tiếng Việt, kèm ngữ cảnh (tên file, số
   trang). Không nuốt exception.
@@ -112,7 +114,7 @@ docs/rag-core/  index.md  pdf.md  markdown.md  chunker.md  embedder.md
 src/rag-core/
   pyproject.toml   # package rag-core; scripts rag-core, rag-core-api
   rag_core/        config.py  text.py  pdf.py  markdown.py  chunker.py  embedder.py
-                    schema.py  models.py  service.py  api/  ocr/
+                    schema.py  models.py  service.py  api/  ocr/  logging.py
                     index.py  embedcache.py  store.py  ingest.py  rag.py  llm.py
                     eval.py  dump.py  commands.py  cli.py  schemas.py  main.py
   tests/           test_text.py  test_text_doctest.py  test_markdown.py  test_chunker.py
@@ -122,8 +124,8 @@ src/rag-core/
   eval/            questions.json
 ```
 
-Docs: `docs/rag-core/` (10 file: index, pdf, markdown, chunker, embedder, search, store, eval,
-answer, api).
+Docs: `docs/rag-core/` (12 file: index, pdf, markdown, chunker, embedder, search, store, eval,
+answer, api, ocr, logging).
 
 ## Phát hành & changelog
 

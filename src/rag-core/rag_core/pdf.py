@@ -5,6 +5,7 @@ Chi tiết: docs/rag-core/pdf.md và docs/rag-core/ocr.md
 
 import hashlib
 import logging
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -80,12 +81,22 @@ def _ocr_page(
     if image_dir is not None:
         image_dir.mkdir(parents=True, exist_ok=True)
         pix.save(str(image_dir / f"p{_page_index(page) + 1:04d}.png"))
+    started = time.perf_counter()
     lines = engine.read_page(image)
+    confidence = mean_confidence(lines)
+    logger.info(
+        "ocr page=%d dpi=%d lines=%d conf=%.3f %.1fs",
+        _page_index(page) + 1,
+        dpi,
+        len(lines),
+        confidence,
+        time.perf_counter() - started,
+    )
     return PageText(
         page_no=_page_index(page) + 1,
         markdown=normalize_text(lines_to_markdown(lines)),
         source="ocr",
-        confidence=mean_confidence(lines),
+        confidence=confidence,
         ocr_engine=engine.name,
     )
 

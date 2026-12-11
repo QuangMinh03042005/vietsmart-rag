@@ -13,6 +13,7 @@ import numpy as np
 from rag_core import __version__, commands
 from rag_core.chunker import Chunk
 from rag_core.config import get_settings
+from rag_core.logging import setup_logging
 
 DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
 
@@ -20,6 +21,7 @@ DEFAULT_TARGET = get_settings().data_dir.parent / "raw" / "pdf"
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="RAG core cho PDF text layer tiếng Việt.")
     parser.add_argument("--version", action="version", version=f"rag-core {__version__}")
+    parser.add_argument("--log-level", help="debug|info|warning (mặc định theo RAGCORE_LOG_LEVEL)")
     parser.add_argument(
         "target", nargs="?", default=str(DEFAULT_TARGET), help="file hoặc thư mục PDF"
     )
@@ -88,6 +90,12 @@ def main() -> None:
     _force_utf8(sys.stdout)
     _force_utf8(sys.stderr)
     args = _build_parser().parse_args()
+    settings = get_settings()
+    setup_logging(
+        args.log_level or settings.log_level,
+        json_mode=settings.log_json,
+        log_file=settings.log_file,
+    )
 
     if args.ingest:
         commands.ingest(

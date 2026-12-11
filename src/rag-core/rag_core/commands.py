@@ -5,6 +5,7 @@ Luồng và lệnh chạy: docs/rag-core/index.md mục 5.
 
 from __future__ import annotations
 
+import logging
 import statistics
 import time
 from collections.abc import Sequence
@@ -19,6 +20,8 @@ from rag_core.dump import summarize, write_chunks, write_summary
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
 from rag_core.pdf import PdfTextError, read_pdf_pages, write_markdown
 from rag_core.store import Store
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from rag_core.dump import DocSummary
@@ -140,6 +143,7 @@ def load_corpus(settings: Settings | None = None) -> tuple[list[Chunk], np.ndarr
         stale = store.check_compat(settings.embed_model)
     if not chunks:
         raise SystemExit("DB chưa có chunk nào. Chạy: rag-core --ingest")
+    logger.info("corpus loaded chunks=%d stale=%d", len(chunks), len(stale))
     if stale:
         print(f"CẢNH BÁO: {len(stale)} tài liệu cần re-ingest (model/pipeline khác hiện tại).")
         print(f"  ví dụ: {stale[0]}")
@@ -166,6 +170,16 @@ def search(
         top_k=top_k,
         dense_weight=_weights(dense_weight, bm25_weight)[0],
         bm25_weight=_weights(dense_weight, bm25_weight)[1],
+    )
+    top = hits[0] if hits else None
+    logger.info(
+        "search q_len=%d top_k=%d hits=%d top=%s weak=%s %.1fms",
+        len(query),
+        top_k,
+        len(hits),
+        f"{top.score_dense:.3f}" if top else "-",
+        top.weak_match if top else "-",
+        (time.perf_counter() - started) * 1000,
     )
     _print_hits(query, hits)
     elapsed = time.perf_counter() - started

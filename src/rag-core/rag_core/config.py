@@ -38,6 +38,9 @@ class Settings:
     pages_dir: Path
     llama_server: str
     background_ingest: bool
+    log_level: str
+    log_json: bool
+    log_file: str
     embed_model: str
     embed_device: str
     embed_batch_size: int
@@ -123,6 +126,9 @@ def get_settings() -> Settings:
         pages_dir=data_dir / "pages",
         llama_server=_env_str("RAGCORE_LLAMA_SERVER", ""),
         background_ingest=_env_flag("RAGCORE_BACKGROUND_INGEST", False),
+        log_level=_env_str("RAGCORE_LOG_LEVEL", "INFO"),
+        log_json=_env_flag("RAGCORE_LOG_JSON", False),
+        log_file=_env_str("RAGCORE_LOG_FILE", str(data_dir / "logs" / "rag-core.log")),
         embed_model=_env_str("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
         embed_device=_env_str("RAGCORE_EMBED_DEVICE", "cpu"),
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),

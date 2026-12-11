@@ -53,6 +53,7 @@ PDF
 | `rag_core/api/`          | router health/documents/search/chat             | [api.md](api.md)           |
 | `rag_core/main.py`       | entrypoint FastAPI (`app`, `run`)               | [api.md](api.md)           |
 | `rag_core/ocr/`          | Surya engine, hợp đồng OcrLine, factory         | [ocr.md](ocr.md)           |
+| `rag_core/logging.py`    | setup logging (stderr + file, JSON tuỳ chọn)    | [logging.md](logging.md)   |
 | `rag_core/cli.py`        | chạy thử trên PDF thật                          | mục 5                      |
 
 ## 4. Cấu hình (biến môi trường)
@@ -118,7 +119,7 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
 | Thời gian parse + chunk 7 file     | 11.7s                                                 |
 | Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 99 passed, ruff sạch, basedpyright 0 lỗi              |
+| Test                               | 104 passed, ruff sạch, basedpyright 0 lỗi             |
 | Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
 | `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17   |
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |

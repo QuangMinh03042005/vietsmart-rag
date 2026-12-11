@@ -118,9 +118,16 @@ answer, api).
 | Search từ DB                                    | 6.1s lần đầu (phần lớn là nạp bge-m3), ~0.03–0.05s/truy vấn khi model đã nạp |
 | Eval 21 câu (18 trả lời được + 3 ngoài phạm vi) | Recall@1 1.00, MRR 1.000, abstain 0.00                                       |
 | Ask với qwen3:4b                                | 26.8s/lượt (CLI, gồm nạp model), trả lời đúng Điều 16/17                     |
-| Test                                            | 99 passed, ruff sạch                                                         |
+| Test                                            | 104 passed, ruff sạch                                                        |
 
 Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — không phải benchmark.
+
+## Log
+
+- Mặc định: stderr + `data/rag-core/logs/rag-core.log` (xoay vòng 5MB × 3), level INFO.
+- `RAGCORE_LOG_LEVEL=debug`, `RAGCORE_LOG_JSON=true`; CLI có `--log-level`.
+- Không log nội dung tài liệu/prompt/câu hỏi/API key. Chi tiết:
+  [docs/rag-core/logging.md](docs/rag-core/logging.md).
 
 ## Kiểm tra
 

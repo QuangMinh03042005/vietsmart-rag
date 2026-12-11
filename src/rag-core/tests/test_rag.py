@@ -1,5 +1,7 @@
 """Test prompt, từ chối và citation của tầng answer (không gọi LLM thật)."""
 
+import logging
+
 import numpy as np
 import pytest
 
@@ -203,3 +205,11 @@ def test_answer_stream_refuses_weak_before_llm() -> None:
 def test_citation_problem_ignores_year_like_brackets() -> None:
     assert rag.citation_problem("Quy định ban hành năm [2016].", 2) == "no_citation"
     assert rag.citation_problem("Theo [1], ban hành năm [2016].", 2) is None
+
+
+def test_answer_logs_refusal(caplog: pytest.LogCaptureFixture) -> None:
+    chunks, vectors = _weak_corpus()
+    with caplog.at_level(logging.INFO):
+        rag.answer("câu hỏi", chunks, vectors, embedder=_FixedEmbedder())
+
+    assert "refused=True reason=weak_match" in caplog.text

@@ -5,6 +5,7 @@ Chi tiết: docs/rag-core/answer.md
 
 import json
 import logging
+import time
 from collections.abc import Iterator
 
 import httpx
@@ -50,7 +51,9 @@ def _client(client: httpx.Client | None) -> tuple[httpx.Client, bool]:
 
 def chat(messages: list[dict[str, str]], *, client: httpx.Client | None = None) -> str:
     """Gọi /chat/completions không stream, trả nội dung message."""
+    settings = get_settings()
     http, owns = _client(client)
+    started = time.perf_counter()
     try:
         response = http.post(_endpoint(), headers=_headers(), json=_payload(messages, stream=False))
     except httpx.HTTPError as exc:
@@ -58,6 +61,12 @@ def chat(messages: list[dict[str, str]], *, client: httpx.Client | None = None) 
     finally:
         if owns:
             http.close()
+    logger.info(
+        "llm model=%s status=%d %.1fs",
+        settings.llm_model,
+        response.status_code,
+        time.perf_counter() - started,
+    )
     if response.status_code >= 400:
         raise LlmError(f"LLM trả lỗi {response.status_code}: {response.text[:300]}")
     try:

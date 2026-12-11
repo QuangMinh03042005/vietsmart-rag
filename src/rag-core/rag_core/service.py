@@ -5,6 +5,7 @@ Chi tiết: docs/rag-core/api.md
 
 import logging
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -80,6 +81,12 @@ class Service:
             self._corpus = Corpus(tuple(chunks), vectors, index)
             self._stats = stats
             self._stale = stale
+        logger.info(
+            "corpus docs=%d chunks=%d stale=%d",
+            stats.documents,
+            stats.chunks,
+            len(stale),
+        )
         if stale:
             logger.warning("%d tài liệu cần re-ingest: %s", len(stale), stale[0])
 
@@ -89,7 +96,19 @@ class Service:
             return []
         from rag_core.embedder import get_embedder
 
-        return corpus.index.search(query, get_embedder().embed([query])[0], top_k=top_k)
+        started = time.perf_counter()
+        hits = corpus.index.search(query, get_embedder().embed([query])[0], top_k=top_k)
+        top = hits[0] if hits else None
+        logger.info(
+            "search q_len=%d top_k=%d hits=%d top=%s weak=%s %.1fms",
+            len(query),
+            top_k,
+            len(hits),
+            f"{top.score_dense:.3f}" if top else "-",
+            top.weak_match if top else "-",
+            (time.perf_counter() - started) * 1000,
+        )
+        return hits
 
     def ingest(self, path: Path, *, title: str | None) -> IngestResult:
         result = ingest_file(self.store, self.settings, path, title=title)
@@ -101,15 +120,24 @@ class Service:
         job = Job(id=str(uuid.uuid4()), status="processing")
         with self._jobs_lock:
             self._jobs[job.id] = job
+        logger.info("job start id=%s file=%s title=%s", job.id[:8], path.name, title)
         self._executor.submit(self._run_job, job.id, path, title)
         return job
 
     def _run_job(self, job_id: str, path: Path, title: str | None) -> None:
+        started = time.perf_counter()
         try:
             result = self.ingest(path, title=title)
             job = Job(id=job_id, status="done", document_id=result.document_id)
+            logger.info(
+                "job done id=%s doc=%s chunks=%d %.1fs",
+                job_id[:8],
+                result.document_id[:8],
+                result.chunk_count,
+                time.perf_counter() - started,
+            )
         except Exception as exc:  # giữ lỗi cho client, không làm chết worker
-            logger.exception("Ingest nền lỗi")
+            logger.exception("job failed id=%s", job_id[:8])
             job = Job(id=job_id, status="failed", error=str(exc))
         with self._jobs_lock:
             self._jobs[job_id] = job

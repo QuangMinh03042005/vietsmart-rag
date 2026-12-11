@@ -5,6 +5,8 @@ Chi tiết: docs/rag-core/store.md và docs/rag-core/api.md
 """
 
 import hashlib
+import logging
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -14,6 +16,8 @@ from rag_core.config import Settings
 from rag_core.models import NewDocument, PageMeta
 from rag_core.pdf import read_pdf_pages
 from rag_core.store import Store
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from rag_core.embedder import EmbedderLike
@@ -44,7 +48,9 @@ def ingest_file(
     sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
     existing = store.find_by_sha(sha256)
     if existing is not None and not force:
+        logger.info("ingest skip sha=%s title=%s", sha256[:8], existing.title)
         return IngestResult(existing.id, existing.title, existing.chunk_count, True)
+    started = time.perf_counter()
 
     use_ocr = settings.ocr_engine.strip().lower() not in {"", "none", "off"} if ocr is None else ocr
     pages = read_pdf_pages(path, ocr=use_ocr, force_ocr=force_ocr)
@@ -92,5 +98,15 @@ def ingest_file(
         embedding_model=settings.embed_model,
         force=force,
         min_confidence=settings.ocr_min_confidence,
+    )
+    logger.info(
+        "ingest file=%s sha=%s pages_text=%d pages_ocr=%d chunks=%d kind=%s %.1fs",
+        path.name,
+        sha256[:8],
+        len(pages) - scan_pages,
+        scan_pages,
+        len(chunks),
+        kind,
+        time.perf_counter() - started,
     )
     return IngestResult(document_id, doc_title, len(chunks), False)

@@ -16,6 +16,8 @@ mục: Added, Changed, Fixed, Removed, Security.
   citation/hit trả `verified`, prompt cảnh báo nguồn scan.
 - Ingest nền: `POST /v1/documents?background=true` (202) + `GET /v1/jobs/{id}`.
 - `scripts/ocr_eval.py` (CER/WER + report JSON) và `scripts/setup_llama_cpp.py` (tải llama-server).
+- Logging: `setup_logging` (stderr + file xoay vòng), JSON tuỳ chọn, `X-Request-ID`, log ingest/OCR/
+  search/answer/LLM/job; không log nội dung tài liệu, prompt, câu hỏi hay API key.
 
 ### Changed
 
