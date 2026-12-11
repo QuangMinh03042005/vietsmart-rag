@@ -6,6 +6,11 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
 
+### Added
+
+- Reader **PPTX, HTML, Markdown, CSV, TXT, EML** (cùng hợp đồng `PageText`), mở rộng upload API và
+  `collect_documents`.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

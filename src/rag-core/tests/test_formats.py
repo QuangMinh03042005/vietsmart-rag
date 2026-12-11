@@ -1,10 +1,13 @@
 """Test đọc DOCX/XLSX và dispatcher định dạng."""
 
+import email.message
 from pathlib import Path
+from typing import Any
 
 import docx
 import openpyxl
 import pytest
+from pptx import Presentation
 
 from rag_core.docx import read_docx_pages
 from rag_core.errors import DocumentError
@@ -74,8 +77,80 @@ def test_reader_dispatches_by_suffix(tmp_path: Path) -> None:
 
 
 def test_reader_rejects_unknown_suffix(tmp_path: Path) -> None:
-    path = tmp_path / "a.txt"
+    path = tmp_path / "a.xyz"
     path.write_text("x", encoding="utf-8")
 
     with pytest.raises(DocumentError, match="chưa hỗ trợ"):
         read_document_pages(path)
+
+
+def test_html_markdown_has_heading_and_table(tmp_path: Path) -> None:
+    path = tmp_path / "a.html"
+    path.write_text(
+        "<html><body><nav>menu</nav>"
+        "<h1>Điều 1. Phạm vi</h1><p>Nội dung bảo vệ bí mật nhà nước.</p>"
+        "<table><tr><th>STT</th><th>Nội dung</th></tr>"
+        "<tr><td>1</td><td>Bảo vệ</td></tr></table></body></html>",
+        encoding="utf-8",
+    )
+
+    pages = read_document_pages(path)
+
+    assert pages[0].source == "html"
+    assert "# Điều 1. Phạm vi" in pages[0].markdown
+    assert "| STT | Nội dung |" in pages[0].markdown
+    assert "menu" not in pages[0].markdown
+
+
+def test_md_reader_splits_on_h1(tmp_path: Path) -> None:
+    path = tmp_path / "a.md"
+    path.write_text(
+        "# Phần một\n\nNội dung phần một đủ dài để đọc.\n\n# Phần hai\n\nNội dung hai.",
+        encoding="utf-8",
+    )
+
+    pages = read_document_pages(path)
+
+    assert [page.page_no for page in pages] == [1, 2]
+    assert pages[1].markdown.startswith("# Phần hai")
+
+
+def test_csv_reader_makes_markdown_table(tmp_path: Path) -> None:
+    path = tmp_path / "a.csv"
+    path.write_text("STT,Nội dung\n1,Bảo vệ bí mật\n", encoding="utf-8")
+
+    pages = read_document_pages(path)
+
+    assert pages[0].source == "csv"
+    assert "| STT | Nội dung |" in pages[0].markdown
+
+
+def test_txt_and_eml_readers(tmp_path: Path) -> None:
+    txt = tmp_path / "a.txt"
+    txt.write_text("Nội dung văn bản thuần đủ dài để vượt ngưỡng tối thiểu.", encoding="utf-8")
+    assert read_document_pages(txt)[0].source == "txt"
+
+    message = email.message.EmailMessage()
+    message["Subject"] = "Báo cáo"
+    message.set_content("Nội dung email bảo vệ bí mật nhà nước.")
+    eml = tmp_path / "a.eml"
+    eml.write_bytes(message.as_bytes())
+    pages = read_document_pages(eml)
+    assert pages[0].source == "eml"
+    assert "Báo cáo" in pages[0].markdown
+
+
+def test_pptx_reader_slide_per_page(tmp_path: Path) -> None:
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[1])
+    title: Any = slide.shapes.title
+    body: Any = slide.placeholders[1]
+    title.text = "Điều 1. Phạm vi"
+    body.text = "Nội dung bảo vệ bí mật nhà nước."
+    path = tmp_path / "a.pptx"
+    presentation.save(str(path))
+
+    pages = read_document_pages(path)
+
+    assert pages[0].source == "pptx"
+    assert "# Điều 1. Phạm vi" in pages[0].markdown

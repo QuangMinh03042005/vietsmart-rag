@@ -17,8 +17,9 @@ def test_collect_documents_from_directory(tmp_path: Path) -> None:
     (tmp_path / "a.pdf").write_bytes(b"%PDF-1")
     (tmp_path / "b.pdf").write_bytes(b"%PDF-1")
     (tmp_path / "c.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "d.xyz").write_text("x", encoding="utf-8")
 
-    assert [path.name for path in collect_documents(tmp_path)] == ["a.pdf", "b.pdf"]
+    assert [path.name for path in collect_documents(tmp_path)] == ["a.pdf", "b.pdf", "c.txt"]
 
 
 def test_collect_documents_single_file(tmp_path: Path) -> None:

@@ -34,13 +34,13 @@ def upload_document(
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in SUPPORTED_SUFFIXES:
         logger.info("upload reject reason=415 name=%s", file.filename)
-        raise HTTPException(415, "Chỉ hỗ trợ PDF, DOCX, XLSX")
+        raise HTTPException(415, "Chỉ hỗ trợ PDF, DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML")
     if suffix == ".pdf" and not data.startswith(b"%PDF"):
         logger.info("upload reject reason=415 name=%s", file.filename)
         raise HTTPException(415, "File không phải PDF hợp lệ")
-    if suffix in {".docx", ".xlsx"} and not data.startswith(b"PK"):
+    if suffix in {".docx", ".xlsx", ".pptx"} and not data.startswith(b"PK"):
         logger.info("upload reject reason=415 name=%s", file.filename)
-        raise HTTPException(415, "File không phải DOCX/XLSX hợp lệ")
+        raise HTTPException(415, "File không phải DOCX/XLSX/PPTX hợp lệ")
     sha256 = hashlib.sha256(data).hexdigest()
     target = service.settings.pdf_dir / f"{sha256}{suffix}"
     target.parent.mkdir(parents=True, exist_ok=True)

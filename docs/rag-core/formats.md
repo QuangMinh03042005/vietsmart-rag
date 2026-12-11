@@ -10,7 +10,7 @@
 | XLSX           | openpyxl    | `xlsx`   | số thứ tự sheet |
 
 `reader.read_document_pages` chọn reader theo đuôi file; `ingest_file` ghi `documents.kind` tương
-ứng (`pdf_text | pdf_scan | mixed | docx | xlsx`).
+ứng (`pdf_text | pdf_scan | mixed | docx | xlsx | pptx | html | md | csv | txt | eml`).
 
 ## 2. DOCX
 
@@ -28,6 +28,17 @@
   công thức.
 - Ô trống được đệm để bảng đủ cột; merged cell chỉ giữ giá trị ô đầu.
 - `.xls` (định dạng cũ) chưa hỗ trợ.
+
+## 3.1 PPTX / HTML / Markdown / CSV / TXT / EML
+
+- **PPTX**: mỗi slide một "trang"; title → heading, text frame → paragraph, table → markdown.
+- **HTML**: bỏ script/style/nav/footer/aside; heading H1/H2 bắt đầu trang mới; bảng → markdown. File
+  phải UTF-8 (thiếu `<meta charset>` cũng đọc đúng vì reader đọc text UTF-8 trước).
+- **Markdown**: mỗi heading `#` là một "trang".
+- **CSV**: header + 300 dòng/"trang", bảng markdown; ô có `|` được escape.
+- **TXT/EML**: một trang; EML lấy `text/plain`, subject giải mã RFC2047.
+- Giới hạn: HTML không chạy JS (chỉ nội dung tĩnh), EML không đọc attachment, CSV coi dòng đầu là
+  header.
 
 ## 4. Cách dùng
 

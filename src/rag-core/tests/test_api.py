@@ -64,7 +64,7 @@ def test_upload_same_bytes_is_deduped(client: TestClient) -> None:
 def test_upload_rejects_non_pdf(client: TestClient) -> None:
     response = client.post(
         "/v1/documents",
-        files={"file": ("a.txt", b"hello", "text/plain")},
+        files={"file": ("a.xyz", b"hello", "application/octet-stream")},
     )
 
     assert response.status_code == 415

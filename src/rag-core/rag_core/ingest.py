@@ -70,12 +70,20 @@ def ingest_file(
     vectors = load_or_embed(texts, settings.embedding_cache, embedder)
     scan_pages = sum(1 for page in pages if page.source == "ocr")
     suffix = path.suffix.lower().lstrip(".")
-    if suffix == "docx":
-        kind = "docx"
-    elif suffix == "xlsx":
-        kind = "xlsx"
-    else:
-        kind = "pdf_scan" if scan_pages == len(pages) else "mixed" if scan_pages else "pdf_text"
+    kind_by_suffix = {
+        "docx": "docx",
+        "xlsx": "xlsx",
+        "pptx": "pptx",
+        "html": "html",
+        "htm": "html",
+        "md": "md",
+        "csv": "csv",
+        "txt": "txt",
+        "eml": "eml",
+    }
+    kind = kind_by_suffix.get(
+        suffix, "pdf_scan" if scan_pages == len(pages) else "mixed" if scan_pages else "pdf_text"
+    )
     ocr_engine = next((page.ocr_engine for page in pages if page.ocr_engine), None)
     page_metas = tuple(
         PageMeta(
