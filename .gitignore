@@ -9,6 +9,8 @@ __pycache__/
 build/
 dist/
 
+tools/llama/
+
 # runtime data
 data/rag-core/
 data/raw/

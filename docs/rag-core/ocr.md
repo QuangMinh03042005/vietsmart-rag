@@ -57,14 +57,27 @@ Surya 0.24 quản lý process theo POSIX (`os.waitpid`/`os.WNOHANG`); `ocr/surya
 (`WinError 87`); OCR vẫn hoàn tất. Nếu chạy `llama-server` thủ công, đặt `SURYA_INFERENCE_URL` để
 Surya attach, bỏ hẳn shim.
 
-## 5. Trạng thái
+## 5. Đánh giá OCR
+
+```powershell
+uv run python scripts/ocr_eval.py --pages 6 --dpi 200
+```
+
+- So OCR với text layer của chính PDF (render → OCR → CER/WER), ghi `data/rag-core/ocr_eval.json`;
+  mỗi trang in giây + CER + WER.
+- Đây là **synthetic**: render sạch, không đại diện scan mờ/nghiêng; cần scan thật để kết luận.
+- Metric: CER/WER chuẩn hoá khoảng trắng, edit distance ở `rag_core/ocr/metrics.py`.
+- Đo thử 1 trang (4257-QĐ-UBND tr.1): **CER 3.77%, WER 4.1%, 79.8s** — cao hơn trang Quy chế vì
+  header 2 cột của văn bản này bị đọc lẫn (đúng như backlog).
+
+## 6. Trạng thái
 
 Đã có: schema v2 (`pages`, `kind`, `verified`, `confidence`), cảnh báo scan trong prompt/citation,
 ingest nền qua `POST /v1/documents?background=true` + `GET /v1/jobs/{id}`.
 
 Chưa có: OCR eval tự động (CER/WER), xử lý 2 cột/bảng trong scan, deskew, chữ viết tay.
 
-## 6. Kiểm chứng
+## 7. Kiểm chứng
 
 ```powershell
 uv run pytest src/rag-core/tests/test_ocr.py -q

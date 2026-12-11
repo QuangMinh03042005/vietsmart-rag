@@ -85,8 +85,10 @@ PDF scan cần cài thêm engine:
 
 ```powershell
 uv sync --extra ocr
-# tải llama.cpp CPU build (llama-server.exe) và đặt RAGCORE_LLAMA_SERVER
+uv run python scripts/setup_llama_cpp.py --dest tools/llama
+# đặt RAGCORE_LLAMA_SERVER=<repo>\tools\llama\llama-server.exe
 # bật OCR: RAGCORE_OCR_ENGINE=surya
+uv run python scripts/ocr_eval.py --pages 6   # CER/WER synthetic
 rag-core --ocr "<file-scan>.pdf" --show 3
 # qua API nên dùng job nền: POST /v1/documents?background=true → GET /v1/jobs/{id}
 ```

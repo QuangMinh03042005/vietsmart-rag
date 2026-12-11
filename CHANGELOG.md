@@ -15,6 +15,7 @@ mục: Added, Changed, Fixed, Removed, Security.
 - Schema v2: bảng `pages`, `documents.kind/ocr_engine/scan_pages`, `chunks.verified/confidence`;
   citation/hit trả `verified`, prompt cảnh báo nguồn scan.
 - Ingest nền: `POST /v1/documents?background=true` (202) + `GET /v1/jobs/{id}`.
+- `scripts/ocr_eval.py` (CER/WER + report JSON) và `scripts/setup_llama_cpp.py` (tải llama-server).
 
 ### Changed
 
