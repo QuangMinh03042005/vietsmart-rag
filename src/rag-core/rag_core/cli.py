@@ -41,6 +41,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-dense", type=float, help="ngưỡng dense tối thiểu để trả lời")
     parser.add_argument("--search", help="tìm kiếm hybrid trên corpus đã ingest")
     parser.add_argument("--eval", help="chạy eval retrieval với file câu hỏi JSON")
+    parser.add_argument("--split", default="all", help="dev|test|all (mặc định all)")
+    parser.add_argument("--domain", default="", help="lọc theo domain trong gold")
     parser.add_argument("--top-k", type=int, default=5, help="số kết quả trả về (mặc định 5)")
     parser.add_argument("--dense-weight", type=float, help="trọng số dense trong RRF")
     parser.add_argument("--bm25-weight", type=float, help="trọng số BM25 trong RRF")

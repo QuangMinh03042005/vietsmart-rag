@@ -89,6 +89,10 @@ def test_load_questions_converts_fields(tmp_path: Path) -> None:
                     "expect_doc": "Quy chế",
                     "expect_sections": ["Điều 16"],
                     "expect_pages": [16],
+                    "answer_contains": "30 năm",
+                    "split": "test",
+                    "domain": "legal",
+                    "difficulty": "number",
                 },
                 {"id": "q2", "question": "Ngoài phạm vi?", "answerable": False},
             ],
@@ -102,6 +106,9 @@ def test_load_questions_converts_fields(tmp_path: Path) -> None:
     assert [question.id for question in questions] == ["q1", "q2"]
     assert questions[0].expect_sections == ("Điều 16",)
     assert questions[0].expect_pages == (16,)
+    assert questions[0].answer_contains == "30 năm"
+    assert questions[0].split == "test"
+    assert questions[0].domain == "legal"
     assert questions[0].answerable is True
     assert questions[1].answerable is False
 
@@ -173,3 +180,19 @@ def test_save_report_writes_metrics(tmp_path: Path) -> None:
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["metrics"]["recall_at_1"] == 1.0
     assert payload["results"][0]["rank"] == 1
+
+
+def test_citation_precision_counts_answer_hits() -> None:
+    q1 = Question(id="q1", question="?", expect_doc="A", answer_contains="30 năm")
+    q2 = Question(id="q2", question="?", expect_doc="A", answer_contains="20 năm")
+    report = EvalReport(
+        results=(
+            QuestionResult(q1, 1, "", "", 0.8, False, answer_hit=True),
+            QuestionResult(q2, 2, "", "", 0.7, False, answer_hit=False),
+        ),
+        top_k=5,
+        dense_weight=1.0,
+        bm25_weight=0.5,
+    )
+
+    assert report.citation_precision() == 0.5

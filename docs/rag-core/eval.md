@@ -25,6 +25,8 @@ File `src/rag-core/eval/questions.json`, mỗi câu:
 | Khó (paraphrase) | q16–q21 | hỏi cùng nội dung nhưng **không dùng lại từ khoá tiêu đề** |
 | Ngoài phạm vi    | q13–q15 | nồng độ cồn, học phí, hộ chiếu — không có trong 7 PDF      |
 
+- `answer_contains`: cụm đáp án phải nằm trong chunk top-k → đo **citation_hit**.
+- `split` (`dev|test`), `domain`, `difficulty`: dùng để lọc báo cáo.
 - `expect_sections`: hit đúng khi `section_path` chứa chuỗi này (ưu tiên dùng).
 - `expect_pages`: dùng khi tài liệu không có Chương/Điều.
 - Không khai báo cả hai → chỉ cần đúng `expect_doc` (mọi chunk của văn bản 2 trang).
@@ -47,10 +49,25 @@ uv run rag-core --eval src/rag-core/eval/questions.json --top-k 10 --show 0
 # so sánh nhánh: dense-only / bm25-only / trọng số khác
 uv run rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 1 --bm25-weight 0
 uv run rag-core --eval src/rag-core/eval/questions.json --show 0 --dense-weight 0 --bm25-weight 1
+rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
 ```
 
 Chạy `rag-core --ingest` trước: eval đọc corpus từ `data/rag-core/rag.db`. Kết quả từng câu in ra
 bảng; báo cáo JSON ghi ở `data/rag-core/eval_report.json`.
+
+## 4.1 Tạo gold tự động
+
+```powershell
+# tải corpus công khai (Wikipedia + manifest URL)
+uv run python scripts/fetch_corpus.py --limit 100
+uv run rag-core --ingest data/raw/corpus
+# sinh câu hỏi bằng LLM local (cần Ollama), có validate answer nằm trong chunk
+uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v2.json
+```
+
+- Câu sinh ra ở trạng thái tự động; phải review tay trước khi coi là gold chuẩn.
+- `answer_contains` được kiểm tra tự động (phải xuất hiện nguyên văn trong chunk).
+- 10 câu ngoài phạm vi được thêm cố định.
 
 ## 5. Kết quả (bộ 21 câu: 18 trả lời được + 3 ngoài phạm vi)
 

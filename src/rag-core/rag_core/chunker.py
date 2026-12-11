@@ -119,7 +119,12 @@ def _split_table(text: str, max_chars: int) -> list[str]:
         buffer.append(line)
         size += len(line) + 1
     pieces.append("\n".join(buffer))
-    return pieces
+    # một dòng bảng quá dài (ô lớn) vẫn phải bị cắt cứng để không vượt giới hạn model
+    capped: list[str] = []
+    for piece in pieces:
+        for start in range(0, len(piece), max_chars):
+            capped.append(piece[start : start + max_chars])
+    return capped
 
 
 def _split_oversize(block: Block, max_chars: int) -> list[str]:

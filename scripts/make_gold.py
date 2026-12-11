@@ -1,0 +1,179 @@
+"""Sinh câu hỏi gold cho eval retrieval từ chunk đã ingest.
+
+Chạy (cần Ollama + corpus đã ingest):
+    uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v2.json
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+from rag_core import llm
+from rag_core.chunker import Chunk
+from rag_core.config import get_settings
+from rag_core.store import Store
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUT = ROOT / "src" / "rag-core" / "eval" / "gold_v2.json"
+MIN_CHARS = 250
+MAX_CHARS = 1400
+
+PROMPT = """Bạn tạo MỘT câu hỏi tra cứu tiếng Việt từ đoạn văn dưới đây.
+Trả về đúng một JSON: {"question": "...", "answer": "..."}
+Yêu cầu:
+- Câu hỏi trả lời được chỉ bằng đoạn văn, tự nhiên như người dùng thật.
+- "answer" là cụm ngắn ≤ 80 ký tự, xuất hiện NGUYÊN VĂN trong đoạn văn.
+- Không chép nguyên tiêu đề mục; không hỏi "đoạn văn này nói gì".
+ĐOẠN VĂN:
+{text}"""
+
+UNANSWERABLE = [
+    "Giá vàng SJC hôm nay là bao nhiêu?",
+    "Điểm chuẩn đại học năm 2026 là bao nhiêu?",
+    "Thủ tục cấp hộ chiếu phổ thông cần giấy tờ gì?",
+    "Mức xử phạt vi phạm nồng độ cồn khi lái xe là bao nhiêu?",
+    "Lãi suất tiết kiệm 12 tháng của ngân hàng nào cao nhất?",
+    "Tuyển Việt Nam đứng thứ mấy trên bảng xếp hạng FIFA?",
+    "Giá điện sinh hoạt bậc thang mới nhất là bao nhiêu?",
+    "Học phí trường đại học quốc tế năm nay là bao nhiêu?",
+    "Quy trình đăng ký kết hôn có yếu tố nước ngoài thế nào?",
+    "Dự báo thời tiết Hà Nội ngày mai ra sao?",
+]
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def _question_hash(question: str) -> str:
+    return hashlib.sha256(_normalize(question).encode("utf-8")).hexdigest()[:12]
+
+
+def _parse_json(reply: str) -> dict[str, str] | None:
+    match = re.search(r"\{.*\}", reply, re.DOTALL)
+    if not match:
+        return None
+    try:
+        data = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    question = str(data.get("question", "")).strip()
+    answer = str(data.get("answer", "")).strip()
+    if not question or not answer:
+        return None
+    return {"question": question, "answer": answer}
+
+
+def _valid(item: dict[str, str], text: str) -> bool:
+    question = item["question"]
+    answer = item["answer"]
+    if not 12 <= len(question) <= 250 or not 2 <= len(answer) <= 80:
+        return False
+    if _normalize(answer) not in _normalize(text):
+        return False
+    return _normalize(answer) not in _normalize(question)
+
+
+def _sample_chunks(store: Store, per_doc: int) -> list[tuple[str, Chunk]]:
+    chunks, _ = store.load_corpus()
+    by_doc: dict[str, list[Chunk]] = {}
+    for chunk in chunks:
+        if MIN_CHARS <= len(chunk.text) <= MAX_CHARS and chunk.verified:
+            by_doc.setdefault(chunk.document, []).append(chunk)
+    sampled: list[tuple[str, Chunk]] = []
+    for title, items in by_doc.items():
+        for chunk in items[:per_doc]:
+            sampled.append((title, chunk))
+    return sampled
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(description="Sinh gold questions từ chunk.")
+    parser.add_argument("--num", type=int, default=100, help="số câu trả lời được")
+    parser.add_argument("--per-doc", type=int, default=4)
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--resume", action="store_true", help="giữ câu đã có trong file")
+    args = parser.parse_args()
+
+    settings = get_settings()
+    store = Store(settings.db_path)
+    try:
+        samples = _sample_chunks(store, args.per_doc)
+    finally:
+        store.close()
+    if not samples:
+        raise SystemExit("Corpus rỗng hoặc không có chunk phù hợp; chạy --ingest trước")
+
+    existing: list[dict[str, object]] = []
+    seen: set[str] = set()
+    if args.resume and args.out.exists():
+        existing = json.loads(args.out.read_text(encoding="utf-8"))
+        seen = {str(item["question"]) for item in existing}
+
+    rows = list(existing)
+    failures = 0
+    for title, chunk in samples:
+        if len(rows) >= args.num:
+            break
+        try:
+            reply = llm.chat(
+                [{"role": "user", "content": PROMPT.format(text=chunk.text[:MAX_CHARS])}]
+            )
+        except llm.LlmError as exc:
+            failures += 1
+            print(f"LLM lỗi: {exc}", flush=True)
+            continue
+        item = _parse_json(reply)
+        if item is None or not _valid(item, chunk.text) or item["question"] in seen:
+            failures += 1
+            print(f"Bỏ câu không hợp lệ ({title})", flush=True)
+            continue
+        seen.add(item["question"])
+        index = len(rows)
+        rows.append(
+            {
+                "id": f"g{index + 1:03d}",
+                "split": "test" if index % 10 < 3 else "dev",
+                "domain": "auto",
+                "difficulty": "auto",
+                "question": item["question"],
+                "expect_doc": title,
+                "expect_sections": [chunk.section_path] if chunk.section_path else [],
+                "expect_pages": [chunk.page_from],
+                "answer_contains": item["answer"],
+                "answerable": True,
+            }
+        )
+        print(f"[{len(rows)}] {item['question']}  ->  {item['answer']}", flush=True)
+
+    for question in UNANSWERABLE:
+        if len(rows) >= args.num + len(UNANSWERABLE):
+            break
+        rows.append(
+            {
+                "id": f"u{len(rows) + 1:03d}",
+                "split": "test" if len(rows) % 10 < 3 else "dev",
+                "domain": "ngoai-pham-vi",
+                "difficulty": "unanswerable",
+                "question": question,
+                "expect_doc": "",
+                "expect_sections": [],
+                "expect_pages": [],
+                "answer_contains": None,
+                "answerable": False,
+            }
+        )
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Ghi {len(rows)} câu → {args.out} (lỗi/bỏ: {failures})")
+
+
+if __name__ == "__main__":
+    main()

@@ -22,6 +22,10 @@ class Question:
     answerable: bool = True
     expect_sections: tuple[str, ...] = ()
     expect_pages: tuple[int, ...] = ()
+    answer_contains: str | None = None
+    split: str = "dev"
+    domain: str = ""
+    difficulty: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +36,7 @@ class QuestionResult:
     top_section: str
     top_dense: float
     weak_match: bool
+    answer_hit: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +63,17 @@ class EvalReport:
         if not items:
             return 0.0
         return sum(1.0 / item.rank for item in items if item.rank) / len(items)
+
+    def citation_precision(self) -> float:
+        """Tỉ lệ câu có đáp án nằm trong chunk top-k (dùng answer_contains)."""
+        items = [
+            result
+            for result in self._answerable()
+            if result.question.answer_contains and result.answer_hit is not None
+        ]
+        if not items:
+            return 0.0
+        return sum(1.0 for item in items if item.answer_hit) / len(items)
 
     def abstain_rate(self) -> float:
         """Tỉ lệ câu ngoài phạm vi bị đánh dấu weak_match."""
@@ -90,6 +106,12 @@ def load_questions(path: Path) -> list[Question]:
                 answerable=bool(data.get("answerable", True)),
                 expect_sections=tuple(str(value) for value in data.get("expect_sections", [])),
                 expect_pages=tuple(int(value) for value in data.get("expect_pages", [])),
+                answer_contains=(
+                    str(data["answer_contains"]) if data.get("answer_contains") else None
+                ),
+                split=str(data.get("split", "dev")),
+                domain=str(data.get("domain", "")),
+                difficulty=str(data.get("difficulty", "")),
             )
         except KeyError as exc:
             raise ValueError(f"{path.name}: câu {index} thiếu trường {exc}") from exc
@@ -136,6 +158,10 @@ def evaluate(
         if question.answerable:
             rank = next((hit.rank for hit in hits if is_relevant(hit, question)), None)
         top = hits[0] if hits else None
+        answer_hit: bool | None = None
+        needle = (question.answer_contains or "").strip().lower()
+        if question.answerable and needle:
+            answer_hit = any(needle in " ".join(hit.chunk.text.split()).lower() for hit in hits)
         results.append(
             QuestionResult(
                 question=question,
@@ -144,6 +170,7 @@ def evaluate(
                 top_section=top.chunk.section_path if top else "",
                 top_dense=top.score_dense if top else 0.0,
                 weak_match=top.weak_match if top else True,
+                answer_hit=answer_hit,
             )
         )
     return EvalReport(tuple(results), top_k, dense_weight, bm25_weight)
@@ -161,7 +188,8 @@ def format_report(report: EvalReport) -> str:
         [
             "",
             f"Recall@1={report.recall_at(1):.2f}  Recall@5={report.recall_at(5):.2f}  "
-            f"MRR={report.mrr():.3f}  abstain={report.abstain_rate():.2f}",
+            f"MRR={report.mrr():.3f}  abstain={report.abstain_rate():.2f}  "
+            f"citation_hit={report.citation_precision():.2f}",
         ]
     )
     misses = report.misses()
@@ -181,6 +209,7 @@ def save_report(report: EvalReport, path: Path) -> None:
             "recall_at_5": report.recall_at(5),
             "mrr": report.mrr(),
             "abstain_rate": report.abstain_rate(),
+            "citation_hit": report.citation_precision(),
         },
         "results": [
             {
@@ -192,6 +221,7 @@ def save_report(report: EvalReport, path: Path) -> None:
                 "top_section": item.top_section,
                 "top_dense": round(item.top_dense, 4),
                 "weak_match": item.weak_match,
+                "answer_hit": item.answer_hit,
             }
             for item in report.results
         ],

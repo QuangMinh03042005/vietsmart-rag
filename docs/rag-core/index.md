@@ -97,6 +97,12 @@ uv run rag-core --ask "Ai có thẩm quyền gia hạn?" --stream
 rag-core --ocr "scan.pdf" --show 3   # cần RAGCORE_OCR_ENGINE=surya
 rag-core --clean-pages               # xoá data/rag-core/pages/
 
+# 5) corpus + gold eval
+uv run python scripts/fetch_corpus.py --limit 100
+uv run rag-core --ingest data/raw/corpus
+uv run python scripts/make_gold.py --num 100
+uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
+
 # 4) HTTP API (Swagger: http://127.0.0.1:8001/docs)
 uv run rag-core-api
 
@@ -124,7 +130,7 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                   |
 | Thời gian parse + chunk 7 file     | 11.7s                                                 |
 | Ký tự marker rác còn trong chunk   | 0                                                     |
-| Test                               | 114 passed, ruff sạch, basedpyright 0 lỗi             |
+| Test                               | 115 passed, ruff sạch, basedpyright 0 lỗi             |
 | Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                     |
 | `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17   |
 | SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                         |

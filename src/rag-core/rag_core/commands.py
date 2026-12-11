@@ -36,7 +36,7 @@ def collect_documents(target: Path) -> list[Path]:
         paths = [target]
     else:
         paths = sorted(
-            path for path in target.iterdir() if path.suffix.lower() in SUPPORTED_SUFFIXES
+            path for path in target.rglob("*") if path.suffix.lower() in SUPPORTED_SUFFIXES
         )
     if not paths:
         raise SystemExit(f"Không tìm thấy tài liệu nào trong {target}")
@@ -201,12 +201,20 @@ def run_eval(
     top_k: int,
     dense_weight: float | None,
     bm25_weight: float | None,
+    split: str = "all",
+    domain: str = "",
 ) -> None:
     from rag_core.embedder import get_embedder
     from rag_core.eval import evaluate, format_report, load_questions, save_report
 
     settings = get_settings()
-    questions = load_questions(questions_path)
+    questions = [
+        question
+        for question in load_questions(questions_path)
+        if (split == "all" or question.split == split) and (not domain or question.domain == domain)
+    ]
+    if not questions:
+        raise SystemExit("Không có câu hỏi nào khớp filter split/domain")
     embedder = get_embedder()
     index = ChunkIndex(chunks, vectors)
     resolved_dense, resolved_bm25 = _weights(dense_weight, bm25_weight)

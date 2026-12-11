@@ -118,7 +118,7 @@ answer, api).
 | Search từ DB                                    | 6.1s lần đầu (phần lớn là nạp bge-m3), ~0.03–0.05s/truy vấn khi model đã nạp |
 | Eval 21 câu (18 trả lời được + 3 ngoài phạm vi) | Recall@1 1.00, MRR 1.000, abstain 0.00                                       |
 | Ask với qwen3:4b                                | 26.8s/lượt (CLI, gồm nạp model), trả lời đúng Điều 16/17                     |
-| Test                                            | 114 passed, ruff sạch                                                        |
+| Test                                            | 115 passed, ruff sạch                                                        |
 
 Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — không phải benchmark.
 
@@ -128,6 +128,17 @@ Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — khôn
 - `RAGCORE_LOG_LEVEL=debug`, `RAGCORE_LOG_JSON=true`; CLI có `--log-level`.
 - Không log nội dung tài liệu/prompt/câu hỏi/API key. Chi tiết:
   [docs/rag-core/logging.md](docs/rag-core/logging.md).
+
+## Dữ liệu & eval
+
+```powershell
+uv run python scripts/fetch_corpus.py --limit 100   # Wikipedia + manifest URL
+uv run rag-core --ingest data/raw/corpus
+uv run python scripts/make_gold.py --num 100        # cần Ollama
+uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
+```
+
+Gold tự động cần review tay; chi tiết: [docs/rag-core/eval.md](docs/rag-core/eval.md).
 
 ## Kiểm tra
 
