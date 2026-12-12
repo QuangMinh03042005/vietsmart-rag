@@ -135,10 +135,13 @@ Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — khôn
 uv run python scripts/fetch_corpus.py --limit 100   # Wikipedia + manifest URL
 uv run rag-core --ingest data/raw/corpus
 uv run python scripts/make_gold.py --num 100        # cần Ollama
+uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
+uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
 uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
 ```
 
-Gold tự động cần review tay; chi tiết: [docs/rag-core/eval.md](docs/rag-core/eval.md).
+Gold tự sinh đã dọn 22 câu sai/trùng (biên bản ở `src/rag-core/eval/gold_drop.json`); phần còn lại
+vẫn nên đọc lại khi trích số. Chi tiết: [docs/rag-core/eval.md](docs/rag-core/eval.md).
 
 ## Kiểm tra
 
@@ -146,7 +149,6 @@ Gold tự động cần review tay; chi tiết: [docs/rag-core/eval.md](docs/rag
 uv run pytest src/rag-core/tests -q
 uv run ruff check src/rag-core
 uv run basedpyright src/rag-core
-uv run python scripts/check_docs.py
 uv run python scripts/check_docs.py
 npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md"
 ```

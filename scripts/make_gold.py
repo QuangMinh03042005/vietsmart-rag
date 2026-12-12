@@ -49,6 +49,13 @@ def _normalize(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
+def _next_id(rows: list[dict[str, object]], prefix: str, reserved: set[str]) -> str:
+    # id đã bỏ vẫn phải giữ chỗ để gold_drop.json không trỏ nhầm câu mới
+    used = {str(row.get("id")) for row in rows} | reserved
+    nums = [int(item[1:]) for item in used if item.startswith(prefix) and item[1:].isdigit()]
+    return f"{prefix}{max(nums, default=0) + 1:03d}"
+
+
 def _question_hash(question: str) -> str:
     return hashlib.sha256(_normalize(question).encode("utf-8")).hexdigest()[:12]
 
@@ -82,10 +89,20 @@ def _valid(item: dict[str, str], text: str) -> bool:
     return _normalize(answer) not in _normalize(question)
 
 
-def _sample_chunks(store: Store, per_doc: int) -> list[tuple[str, Chunk]]:
+def _sample_chunks(
+    store: Store,
+    per_doc: int,
+    doc_query: str = "",
+    page_min: int = 0,
+) -> list[tuple[str, Chunk]]:
     chunks, _ = store.load_corpus()
     by_doc: dict[str, list[Chunk]] = {}
     for chunk in chunks:
+        if doc_query and doc_query.lower() not in chunk.document.lower():
+            continue
+        # bỏ trang đầu để sinh câu cho phần chưa được test
+        if page_min and chunk.page_from < page_min:
+            continue
         if MIN_CHARS <= len(chunk.text) <= MAX_CHARS and chunk.verified:
             by_doc.setdefault(chunk.document, []).append(chunk)
     sampled: list[tuple[str, Chunk]] = []
@@ -102,12 +119,14 @@ def main() -> None:
     parser.add_argument("--per-doc", type=int, default=4)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--resume", action="store_true", help="giữ câu đã có trong file")
+    parser.add_argument("--doc", default="", help="chỉ sinh từ tài liệu có tên chứa chuỗi này")
+    parser.add_argument("--page-min", type=int, default=0, help="chỉ lấy chunk từ trang >= N")
     args = parser.parse_args()
 
     settings = get_settings()
     store = Store(settings.db_path)
     try:
-        samples = _sample_chunks(store, args.per_doc)
+        samples = _sample_chunks(store, args.per_doc, args.doc, args.page_min)
     finally:
         store.close()
     if not samples:
@@ -120,6 +139,10 @@ def main() -> None:
         seen = {str(item["question"]) for item in existing}
 
     rows = list(existing)
+    reserved: set[str] = set()
+    drop_file = args.out.parent / "gold_drop.json"
+    if drop_file.exists():
+        reserved = set(json.loads(drop_file.read_text(encoding="utf-8")))
     failures = 0
     for title, chunk in samples:
         if len(rows) >= args.num:
@@ -140,7 +163,7 @@ def main() -> None:
         index = len(rows)
         rows.append(
             {
-                "id": f"g{index + 1:03d}",
+                "id": _next_id(rows, "g", reserved),
                 "split": "test" if index % 10 < 3 else "dev",
                 "domain": "auto",
                 "difficulty": "auto",
@@ -162,7 +185,7 @@ def main() -> None:
         seen.add(question)
         rows.append(
             {
-                "id": f"u{len(rows) + 1:03d}",
+                "id": _next_id(rows, "u", reserved),
                 "split": "test" if len(rows) % 10 < 3 else "dev",
                 "domain": "ngoai-pham-vi",
                 "difficulty": "unanswerable",

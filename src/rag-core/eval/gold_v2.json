@@ -1,41 +1,9 @@
 [
   {
-    "id": "g001",
-    "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Quyết định nào được dùng để đính chính văn bản?",
-    "expect_doc": "4257-QĐ-UBND - liên quan QĐ 07.2026",
-    "expect_sections": [
-      "4257-QĐ-UBND - liên quan QĐ 07.2026"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "QUYẾT ĐỊNH Về việc đính chính văn bản",
-    "answerable": true
-  },
-  {
-    "id": "g002",
-    "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Nghị định nào quy định chi tiết việc kiểm tra, rà soát và xử lý văn bản quy phạm pháp luật?",
-    "expect_doc": "4257-QĐ-UBND - liên quan QĐ 07.2026",
-    "expect_sections": [
-      "4257-QĐ-UBND - liên quan QĐ 07.2026"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "Nghị định số 187/2025/NĐ-CP",
-    "answerable": true
-  },
-  {
     "id": "g003",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "date",
     "question": "Khi nào Quyết định số 07/2026/QĐ-UBND có hiệu lực thi hành?",
     "expect_doc": "4257-QĐ-UBND - liên quan QĐ 07.2026",
     "expect_sections": [
@@ -50,8 +18,8 @@
   {
     "id": "g004",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Nghị định nào sửa đổi, bổ sung Nghị định 78/2025/NĐ-CP?",
     "expect_doc": "4844-QĐ-UBND ngày 04.08.2026",
     "expect_sections": [
@@ -66,8 +34,8 @@
   {
     "id": "g006",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Sở Công Thương đề xuất bãi bỏ quyết định nào?",
     "expect_doc": "4981-QĐ-UBND ngày 10.08.2026",
     "expect_sections": [
@@ -82,8 +50,8 @@
   {
     "id": "g007",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Quy chế này điều chỉnh phạm vi nào?",
     "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
     "expect_sections": [
@@ -98,8 +66,8 @@
   {
     "id": "g008",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Ai là đối tượng được quy chế áp dụng?",
     "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
     "expect_sections": [
@@ -114,8 +82,8 @@
   {
     "id": "g009",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Hành vi nào bị cấm khi mang tài liệu bí mật ra khỏi nơi lưu giữ?",
     "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
     "expect_sections": [
@@ -128,26 +96,10 @@
     "answerable": true
   },
   {
-    "id": "g010",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Việc sử dụng trí tuệ nhân tạo để xâm phạm bí mật nhà nước có được phép không?",
-    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
-    "expect_sections": [
-      "Chương I - QUY ĐỊNH CHUNG > Điều 4. Các hành vi bị nghiêm cấm trong bảo vệ bí mật nhà nước"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "Sử dụng trí tuệ nhân tạo hoặc công nghệ mới để xâm phạm bí mật nhà nước",
-    "answerable": true
-  },
-  {
     "id": "g011",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Nghị định nào quy định chi tiết một số điều của Luật Giá?",
     "expect_doc": "6918-QĐ-UBND ngày 19.10.2026",
     "expect_sections": [
@@ -162,8 +114,8 @@
   {
     "id": "g012",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Quyết định nào được bãi bỏ theo Quyết định số 6508?",
     "expect_doc": "6508-QĐ-UBND ngày 01.10.2026",
     "expect_sections": [
@@ -178,8 +130,8 @@
   {
     "id": "g013",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Nghị định nào quy định kiểm tra, rà soát, hệ thống hóa và xử lý văn bản quy phạm pháp luật?",
     "expect_doc": "6508-QĐ-UBND ngày 01.10.2026",
     "expect_sections": [
@@ -192,42 +144,10 @@
     "answerable": true
   },
   {
-    "id": "g014",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Quyết định nào được bãi bỏ toàn bộ?",
-    "expect_doc": "6508-QĐ-UBND ngày 01.10.2026",
-    "expect_sections": [
-      "Điều 1. Bãi bỏ toàn bộ Quyết định"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "Quyết định số 16/2016/QĐ-UBND ngày 13 tháng 5 năm 2016",
-    "answerable": true
-  },
-  {
-    "id": "g015",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Dữ liệu lớn có đặc trưng gì phù hợp nhất không?",
-    "expect_doc": "Dữ liệu lớn",
-    "expect_sections": [
-      "Dữ liệu lớn"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "đó không phải là đặc trưng phù hợp nhất của hệ sinh thái dữ liệu mới này",
-    "answerable": true
-  },
-  {
     "id": "g016",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "number",
     "question": "Dữ liệu lớn cần bao nhiêu máy chủ để xử lý?",
     "expect_doc": "Dữ liệu lớn",
     "expect_sections": [
@@ -242,8 +162,8 @@
   {
     "id": "g017",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Dữ liệu lớn có thể được thu thập từ những dạng nào?",
     "expect_doc": "Dữ liệu lớn",
     "expect_sections": [
@@ -258,8 +178,8 @@
   {
     "id": "g018",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Công ty nào là phát hành báo cáo lớn nhất về cơ sở dữ liệu?",
     "expect_doc": "Dữ liệu lớn",
     "expect_sections": [
@@ -274,8 +194,8 @@
   {
     "id": "g019",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "AI tạo sinh được ứng dụng trong lĩnh vực nào?",
     "expect_doc": "Học máy",
     "expect_sections": [
@@ -290,8 +210,8 @@
   {
     "id": "g020",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Mô hình perceptron có thể làm gì trong học máy?",
     "expect_doc": "Học máy",
     "expect_sections": [
@@ -306,8 +226,8 @@
   {
     "id": "g021",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Hệ thống chuyên gia và mùa đông AI có điểm gì nổi bật?",
     "expect_doc": "Học máy",
     "expect_sections": [
@@ -322,8 +242,8 @@
   {
     "id": "g022",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Mạng thần kinh nhân tạo học được gì từ cấu trúc não người?",
     "expect_doc": "Mạng nơ-ron nhân tạo",
     "expect_sections": [
@@ -338,8 +258,8 @@
   {
     "id": "g023",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Mạng thần kinh sâu được gọi là gì khi có hai lớp ẩn trở lên?",
     "expect_doc": "Mạng nơ-ron nhân tạo",
     "expect_sections": [
@@ -352,26 +272,10 @@
     "answerable": true
   },
   {
-    "id": "g024",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Mô hình perceptron có thể giải quyết bài toán nào?",
-    "expect_doc": "Mạng nơ-ron nhân tạo",
-    "expect_sections": [
-      "Mạng nơ-ron nhân tạo"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "hàm XOR",
-    "answerable": true
-  },
-  {
     "id": "g025",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Mạng tích chập đầu tiên được triển khai thực tế ở quy mô lớn là gì?",
     "expect_doc": "Mạng nơ-ron nhân tạo",
     "expect_sections": [
@@ -386,8 +290,8 @@
   {
     "id": "g026",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Mạng hồi quy (RNN) có vấn đề gì khi xử lý chuỗi dữ liệu dài?",
     "expect_doc": "Mạng nơ-ron nhân tạo",
     "expect_sections": [
@@ -400,26 +304,10 @@
     "answerable": true
   },
   {
-    "id": "g027",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Mô hình nào giành chiến thắng tại ILSVRC 2012 với tỉ lệ lỗi top-5 là 15,3%?",
-    "expect_doc": "Mạng nơ-ron nhân tạo",
-    "expect_sections": [
-      "Mạng nơ-ron nhân tạo"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "mô hình AlexNet",
-    "answerable": true
-  },
-  {
     "id": "g028",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Thị giác máy tính cung cấp thông tin gì cho robot khi dò đường?",
     "expect_doc": "Thị giác máy tính",
     "expect_sections": [
@@ -432,26 +320,10 @@
     "answerable": true
   },
   {
-    "id": "g031",
-    "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Có những phương pháp nào để tái tạo hình ảnh 3D từ nhiều ảnh?",
-    "expect_doc": "Thị giác máy tính",
-    "expect_sections": [
-      "Thị giác máy tính"
-    ],
-    "expect_pages": [
-      5
-    ],
-    "answer_contains": "Tái tạo từ nhiều ảnh Chuyển đổi 2D sang 3D",
-    "answerable": true
-  },
-  {
     "id": "g032",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Trí tuệ nhân tạo có thể thực hiện những nhiệm vụ nào?",
     "expect_doc": "Trí tuệ nhân tạo",
     "expect_sections": [
@@ -466,8 +338,8 @@
   {
     "id": "g033",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Các công ty nào đang phát triển trí tuệ nhân tạo tổng quát?",
     "expect_doc": "Trí tuệ nhân tạo",
     "expect_sections": [
@@ -482,8 +354,8 @@
   {
     "id": "g034",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Những phương pháp xử lý thông tin nào được phát triển trong giai đoạn 1980-1990?",
     "expect_doc": "Trí tuệ nhân tạo",
     "expect_sections": [
@@ -496,26 +368,10 @@
     "answerable": true
   },
   {
-    "id": "g035",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tại sao phân tách từ trong tiếng Việt là một công việc khó?",
-    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
-    "expect_sections": [
-      "Xử lý ngôn ngữ tự nhiên"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "phân tách từ trong tiếng Việt là một công việc không hề đơn giản",
-    "answerable": true
-  },
-  {
     "id": "g036",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Máy tìm kiếm nào hiện nay hiểu được ngôn ngữ tự nhiên của con người?",
     "expect_doc": "Xử lý ngôn ngữ tự nhiên",
     "expect_sections": [
@@ -528,26 +384,10 @@
     "answerable": true
   },
   {
-    "id": "g037",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Wolfram Alpha có thể xử lý dữ liệu như thế nào để trả lời câu hỏi người dùng?",
-    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
-    "expect_sections": [
-      "Xử lý ngôn ngữ tự nhiên"
-    ],
-    "expect_pages": [
-      3
-    ],
-    "answer_contains": "nó đã biết xử lý dữ liệu để trả lời câu hỏi của người sử dụng",
-    "answerable": true
-  },
-  {
     "id": "g039",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
     "question": "TP. HCM có dân số bao nhiêu năm 2024?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -560,26 +400,10 @@
     "answerable": true
   },
   {
-    "id": "g040",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tên gọi nào của vùng đất Sài Gòn theo tiếng Khmer?",
-    "expect_doc": "Thành phố Hồ Chí Minh",
-    "expect_sections": [
-      "Thành phố Hồ Chí Minh"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "ព្រៃនគរ",
-    "answerable": true
-  },
-  {
     "id": "g041",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "date",
     "question": "Tên gọi 'Sài Gòn' xuất hiện lần đầu trong sử liệu người Việt vào năm nào?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -594,8 +418,8 @@
   {
     "id": "g042",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
     "question": "Thành phố Hồ Chí Minh cách Hà Nội bao nhiêu km theo đường bộ?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -610,8 +434,8 @@
   {
     "id": "g043",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
     "question": "Độ cao trung bình của các khu vực trung tâm TP.HCM là bao nhiêu?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -626,8 +450,8 @@
   {
     "id": "g044",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
     "question": "Ngôn ngữ chính của giáo dục tại Việt Nam là gì?",
     "expect_doc": "Giáo dục Việt Nam",
     "expect_sections": [
@@ -642,8 +466,8 @@
   {
     "id": "g045",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
     "question": "Hiến pháp 1980 quy định gì về giáo dục?",
     "expect_doc": "Giáo dục Việt Nam",
     "expect_sections": [
@@ -658,8 +482,8 @@
   {
     "id": "g046",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
     "question": "Hiến pháp 2013 đặt phát triển giáo dục ở vị trí nào?",
     "expect_doc": "Giáo dục Việt Nam",
     "expect_sections": [
@@ -674,8 +498,8 @@
   {
     "id": "g047",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "number",
     "question": "Đại học Quốc gia Thành phố Hồ Chí Minh được xếp hạng thế giới bao nhiêu trên QS Rankings 2027?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -690,8 +514,8 @@
   {
     "id": "g048",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
     "question": "Giám đốc Đại học Quốc gia TP.HCM thuộc nhóm lãnh đạo nào?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -706,8 +530,8 @@
   {
     "id": "g049",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "date",
     "question": "Trường Đại học Tổng hợp Thành phố Hồ Chí Minh được thành lập năm nào?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -722,8 +546,8 @@
   {
     "id": "g050",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
     "question": "Trường Đại học Khoa học được tách ra từ trường nào năm 1996?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -738,8 +562,8 @@
   {
     "id": "g051",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "date",
     "question": "Trường Đại học Quốc tế (VNUHCM-IU) được thành lập năm nào?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -754,8 +578,8 @@
   {
     "id": "g052",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-moi-truong",
+    "difficulty": "reason",
     "question": "Nguyên nhân chính gây biến đổi khí hậu hiện nay là gì?",
     "expect_doc": "Biến đổi khí hậu",
     "expect_sections": [
@@ -770,8 +594,8 @@
   {
     "id": "g053",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-moi-truong",
+    "difficulty": "reason",
     "question": "Tại sao các loài sinh vật ở vùng Bắc Cực bị nguy cơ tuyệt chủng?",
     "expect_doc": "Biến đổi khí hậu",
     "expect_sections": [
@@ -784,42 +608,10 @@
     "answerable": true
   },
   {
-    "id": "g054",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Biến đổi khí hậu đã ảnh hưởng đến điều gì ở mức độ ấm hiện tại?",
-    "expect_doc": "Biến đổi khí hậu",
-    "expect_sections": [
-      "Biến đổi khí hậu"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "Nhiều tác động này đã được cảm nhận thấy ở mức độ ấm hiện tại",
-    "answerable": true
-  },
-  {
-    "id": "g055",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Làm thế nào để giảm lượng khí nhà kính phát thải?",
-    "expect_doc": "Biến đổi khí hậu",
-    "expect_sections": [
-      "Biến đổi khí hậu"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "giảm lượng phát thải khí nhà kính và loại bỏ chúng khỏi bầu khí quyển",
-    "answerable": true
-  },
-  {
     "id": "g056",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-moi-truong",
+    "difficulty": "number",
     "question": "Nhiệt độ bề mặt đang tăng bao nhiêu mỗi thập kỷ?",
     "expect_doc": "Biến đổi khí hậu",
     "expect_sections": [
@@ -834,8 +626,8 @@
   {
     "id": "g057",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-thong",
+    "difficulty": "reason",
     "question": "Tại sao phần lớn các tuyến đường thủy nội địa ở Việt Nam có hướng Đông - Tây?",
     "expect_doc": "Giao thông Việt Nam",
     "expect_sections": [
@@ -850,8 +642,8 @@
   {
     "id": "g058",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-thong",
+    "difficulty": "fact",
     "question": "Tuyến đường sắt nào được xây dựng xong vào năm 1931?",
     "expect_doc": "Giao thông Việt Nam",
     "expect_sections": [
@@ -866,8 +658,8 @@
   {
     "id": "g059",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-thong",
+    "difficulty": "fact",
     "question": "Cầu Long Biên được xây dựng để phục vụ gì?",
     "expect_doc": "Giao thông Việt Nam",
     "expect_sections": [
@@ -882,8 +674,8 @@
   {
     "id": "g060",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-thong",
+    "difficulty": "number",
     "question": "Năm 1905, Đông Dương có bao nhiêu chiếc ô tô?",
     "expect_doc": "Giao thông Việt Nam",
     "expect_sections": [
@@ -896,26 +688,10 @@
     "answerable": true
   },
   {
-    "id": "g061",
-    "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tại sao người Pháp chỉ thích đi xe cá nhân?",
-    "expect_doc": "Giao thông Việt Nam",
-    "expect_sections": [
-      "Giao thông Việt Nam"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "vì người Pháp chỉ thích đi xe cá nhân",
-    "answerable": true
-  },
-  {
     "id": "g062",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nang-luong",
+    "difficulty": "fact",
     "question": "Năng lượng mặt trời ở bề mặt Trái Đất chủ yếu lan truyền qua khoảng nào?",
     "expect_doc": "Năng lượng mặt trời",
     "expect_sections": [
@@ -928,26 +704,10 @@
     "answerable": true
   },
   {
-    "id": "g063",
-    "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Năng lượng mặt trời được sử dụng để làm gì trong công nghệ?",
-    "expect_doc": "Năng lượng mặt trời",
-    "expect_sections": [
-      "Năng lượng mặt trời"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "sử dụng bức xạ mặt trời để kết thúc thực tế",
-    "answerable": true
-  },
-  {
     "id": "g064",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nang-luong",
+    "difficulty": "reason",
     "question": "Tại sao Hy Lạp và Trung Quốc lại chọn hướng phía nam cho tòa nhà?",
     "expect_doc": "Năng lượng mặt trời",
     "expect_sections": [
@@ -962,8 +722,8 @@
   {
     "id": "g065",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nong-nghiep",
+    "difficulty": "number",
     "question": "Nông nghiệp Việt Nam đóng góp bao nhiêu phần trăm vào GDP?",
     "expect_doc": "Nông nghiệp Việt Nam",
     "expect_sections": [
@@ -976,26 +736,10 @@
     "answerable": true
   },
   {
-    "id": "g066",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Năm 1976, sản xuất nông nghiệp Việt Nam giảm bao nhiêu phần trăm?",
-    "expect_doc": "Nông nghiệp Việt Nam",
-    "expect_sections": [
-      "Nông nghiệp Việt Nam"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "giảm khoảng đến còn 95%",
-    "answerable": true
-  },
-  {
     "id": "g067",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nong-nghiep",
+    "difficulty": "reason",
     "question": "Tại sao chính sách nông nghiệp từ 1976 đến 1980 lại thất bại?",
     "expect_doc": "Nông nghiệp Việt Nam",
     "expect_sections": [
@@ -1008,26 +752,10 @@
     "answerable": true
   },
   {
-    "id": "g068",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tại sao năng suất nhân công giảm trong những năm 1975-1977?",
-    "expect_doc": "Nông nghiệp Việt Nam",
-    "expect_sections": [
-      "Nông nghiệp Việt Nam"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "dẫn tới năng suất nhân công giảm",
-    "answerable": true
-  },
-  {
     "id": "g069",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Các biến chứng của bệnh hô hấp cấp COVID-19 là gì?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1042,8 +770,8 @@
   {
     "id": "g070",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "date",
     "question": "Tháng nào là tháng phát hiện ca đầu tiên của SARS-CoV-2?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1058,8 +786,8 @@
   {
     "id": "g071",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Virus SARS-CoV-2 được phát hiện ở đâu?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1074,8 +802,8 @@
   {
     "id": "g072",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Triệu chứng của virus ảnh hưởng đến đường hô hấp dưới là gì?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1090,8 +818,8 @@
   {
     "id": "g073",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "reason",
     "question": "Bệnh viêm phổi không rõ nguyên nhân được phát hiện ở đâu?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1106,8 +834,8 @@
   {
     "id": "g074",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "date",
     "question": "Việt Nam công bố dịch COVID-19 vào ngày nào?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1242,8 +970,8 @@
   {
     "id": "g081",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Việc dùng trí tuệ nhân tạo để xâm phạm bí mật nhà nước có được phép không?",
     "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
     "expect_sections": [
@@ -1258,8 +986,8 @@
   {
     "id": "g082",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
     "question": "Ai phải đề xuất xác định bí mật nhà nước khi tạo ra thông tin thuộc danh mục bí mật nhà nước?",
     "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
     "expect_sections": [
@@ -1274,8 +1002,8 @@
   {
     "id": "g083",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Teradata đã thêm những kiểu dữ liệu gì vào năm 2008?",
     "expect_doc": "Dữ liệu lớn",
     "expect_sections": [
@@ -1290,8 +1018,8 @@
   {
     "id": "g084",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Hệ thống HPCC có mã nguồn mở dựa trên giấy phép nào?",
     "expect_doc": "Dữ liệu lớn",
     "expect_sections": [
@@ -1306,8 +1034,8 @@
   {
     "id": "g085",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Máy tính nào là đầu tiên đánh bại Garry Kasparov trong cờ vua?",
     "expect_doc": "Học máy",
     "expect_sections": [
@@ -1322,8 +1050,8 @@
   {
     "id": "g086",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Mô hình nào giành chiến thắng tại ILSVRC năm 2012?",
     "expect_doc": "Học máy",
     "expect_sections": [
@@ -1338,8 +1066,8 @@
   {
     "id": "g087",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "AlphaGo đã đánh bại ai trong trận đấu cờ vây năm 2016?",
     "expect_doc": "Học máy",
     "expect_sections": [
@@ -1354,8 +1082,8 @@
   {
     "id": "g088",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Hàm mất mát phổ biến nhất cho bài toán hồi quy là gì?",
     "expect_doc": "Mạng nơ-ron nhân tạo",
     "expect_sections": [
@@ -1368,26 +1096,10 @@
     "answerable": true
   },
   {
-    "id": "g089",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tại sao phương pháp suy diễn từng bước ít được con người sử dụng?",
-    "expect_doc": "Trí tuệ nhân tạo",
-    "expect_sections": [
-      "Trí tuệ nhân tạo"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "Ngay cả con người cũng hiếm khi sử dụng phương pháp suy diễn từng bước",
-    "answerable": true
-  },
-  {
     "id": "g090",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "reason",
     "question": "Tại sao tri thức trong đời sống hằng ngày khó biểu diễn trong AI?",
     "expect_doc": "Trí tuệ nhân tạo",
     "expect_sections": [
@@ -1402,8 +1114,8 @@
   {
     "id": "g091",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
     "question": "Phần mềm sửa lỗi chính tả thường được tích hợp ở đâu?",
     "expect_doc": "Xử lý ngôn ngữ tự nhiên",
     "expect_sections": [
@@ -1416,26 +1128,10 @@
     "answerable": true
   },
   {
-    "id": "g092",
-    "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Các lĩnh vực liên quan đến chuyên ngành Tin học là gì?",
-    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
-    "expect_sections": [
-      "Xử lý ngôn ngữ tự nhiên"
-    ],
-    "expect_pages": [
-      8
-    ],
-    "answer_contains": "Kinh tế Luật pháp Tài chính Kế toán Kinh doanh Tổ chức Xã hội Quản lý",
-    "answerable": true
-  },
-  {
     "id": "g093",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "fact",
     "question": "Tên gọi gốc của vùng đất Sài Gòn theo tiếng Khmer là gì?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -1450,8 +1146,8 @@
   {
     "id": "g094",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
     "question": "Có bao nhiêu hecta đất phèn ở Thành phố Hồ Chí Minh?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -1466,8 +1162,8 @@
   {
     "id": "g095",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-dia-ly",
+    "difficulty": "fact",
     "question": "Sông nào là đường thủy chính cho tàu ra vào bến cảng Sài Gòn?",
     "expect_doc": "Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -1482,8 +1178,8 @@
   {
     "id": "g096",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "number",
     "question": "Trường Đại học Khoa học Sức khỏe là trường thành viên thứ mấy của Đại học Quốc gia TP.HCM?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -1498,8 +1194,8 @@
   {
     "id": "g097",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
     "question": "Trường Đại học Tây Nam Bộ sẽ được thành lập từ cơ sở nào?",
     "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
     "expect_sections": [
@@ -1512,26 +1208,10 @@
     "answerable": true
   },
   {
-    "id": "g098",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Khi nào Chính phủ ban hành quyết định đưa hai Đại học Quốc gia vào danh sách đơn vị sự nghiệp công lập thuộc Bộ Giáo dục và Đào tạo?",
-    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
-    "expect_sections": [
-      "Đại học Quốc gia Thành phố Hồ Chí Minh"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "Đến ngày 12 tháng 8 năm 2025",
-    "answerable": true
-  },
-  {
     "id": "g099",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-moi-truong",
+    "difficulty": "reason",
     "question": "Tại sao sự gia tăng nhiệt độ hiện đại lại khác biệt so với các sự kiện địa vật lý trước?",
     "expect_doc": "Biến đổi khí hậu",
     "expect_sections": [
@@ -1546,8 +1226,8 @@
   {
     "id": "g100",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-thong",
+    "difficulty": "fact",
     "question": "Sân bay nào được xây dựng vào năm 1930 tại Việt Nam?",
     "expect_doc": "Giao thông Việt Nam",
     "expect_sections": [
@@ -1562,8 +1242,8 @@
   {
     "id": "g101",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-giao-thong",
+    "difficulty": "number",
     "question": "Các quốc lộ ở Việt Nam có tổng chiều dài khoảng bao nhiêu?",
     "expect_doc": "Giao thông Việt Nam",
     "expect_sections": [
@@ -1578,8 +1258,8 @@
   {
     "id": "g102",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nang-luong",
+    "difficulty": "number",
     "question": "Lượng năng lượng mặt trời hằng năm được hấp thụ bởi Trái Đất là bao nhiêu?",
     "expect_doc": "Năng lượng mặt trời",
     "expect_sections": [
@@ -1594,8 +1274,8 @@
   {
     "id": "g103",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nang-luong",
+    "difficulty": "fact",
     "question": "Làm thế nào để giảm nhiệt độ đô thị theo phương pháp đơn giản?",
     "expect_doc": "Năng lượng mặt trời",
     "expect_sections": [
@@ -1610,8 +1290,8 @@
   {
     "id": "g104",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nang-luong",
+    "difficulty": "fact",
     "question": "Nông dân Pháp và Anh dùng bức tường trái cây để làm gì trong thời kỳ Little Ice Age?",
     "expect_doc": "Năng lượng mặt trời",
     "expect_sections": [
@@ -1626,8 +1306,8 @@
   {
     "id": "g105",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-nong-nghiep",
+    "difficulty": "number",
     "question": "Tỷ lệ thu nhập nông dân phải cống hiến để đổi lấy lương thực năm 1986 là bao nhiêu?",
     "expect_doc": "Nông nghiệp Việt Nam",
     "expect_sections": [
@@ -1640,42 +1320,10 @@
     "answerable": true
   },
   {
-    "id": "g106",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tại sao sản lượng gia súc được báo cáo sẽ tiếp tục phát triển mặc dù giá cả không ổn định?",
-    "expect_doc": "Nông nghiệp Việt Nam",
-    "expect_sections": [
-      "Nông nghiệp Việt Nam"
-    ],
-    "expect_pages": [
-      2
-    ],
-    "answer_contains": "bỏ mặc sự không ổn định giá cả và sự thiếu lương thực cho gia súc",
-    "answerable": true
-  },
-  {
-    "id": "g107",
-    "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
-    "question": "Tháng 12 năm nào là tháng phát hiện ca đầu tiên của SARS-CoV-2?",
-    "expect_doc": "COVID-19",
-    "expect_sections": [
-      "COVID-19"
-    ],
-    "expect_pages": [
-      1
-    ],
-    "answer_contains": "Tháng 12 2019",
-    "answerable": true
-  },
-  {
     "id": "g108",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Bệnh này được phát hiện đầu tiên ở đâu?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1690,8 +1338,8 @@
   {
     "id": "g109",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Virus corona có nguồn gốc từ loài động vật nào?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1706,8 +1354,8 @@
   {
     "id": "g110",
     "split": "dev",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Bệnh COVID-19 có lây qua đường nào?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1722,8 +1370,8 @@
   {
     "id": "g111",
     "split": "test",
-    "domain": "auto",
-    "difficulty": "auto",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
     "question": "Mất khứu giác có phổ biến như thế nào ở người mắc bệnh nhẹ?",
     "expect_doc": "COVID-19",
     "expect_sections": [
@@ -1733,6 +1381,70 @@
       3
     ],
     "answer_contains": "mất khứu giác có thể là triệu chứng phổ biến",
+    "answerable": true
+  },
+  {
+    "id": "g112",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Làm thế nào để ghi dấu chỉ độ mật cho văn bản điện tử bí mật nhà nước?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "phải tạo dấu chỉ độ mật màu đỏ, dấu thời hạn bảo vệ bí mật nhà nước màu đỏ",
+    "answerable": true
+  },
+  {
+    "id": "g113",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các đơn vị nhận văn bản bí mật nhà nước phải làm gì khi nhận được văn bản đính chính?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "có trách nhiệm thông báo bằng văn bản đến cơ quan, tổ chức, cá nhân có liên quan",
+    "answerable": true
+  },
+  {
+    "id": "g115",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Cơ quan, đơn vị, địa phương cần trang bị gì theo quy định?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 6. Biểu mẫu và sử dụng trong công tác bảo vệ bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "trang bị, quản lý, sử dụng đầy đủ mẫu dấu, mẫu sổ, biểu mẫu",
+    "answerable": true
+  },
+  {
+    "id": "g114",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các phương tiện sao, chụp tài liệu bí mật nhà nước được kết nối với mạng nào?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 8. Sao, chụp tài liệu, vật chứa bí mật nhà nước"
+    ],
+    "expect_pages": [
+      7
+    ],
+    "answer_contains": "trừ mạng LAN độc lập",
     "answerable": true
   }
 ]

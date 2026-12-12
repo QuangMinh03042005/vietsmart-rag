@@ -102,6 +102,7 @@ uv run python scripts/fetch_corpus.py --limit 100
 uv run rag-core --ingest data/raw/corpus
 uv run python scripts/make_gold.py --num 100
 uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
+uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
 uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
 uv run python scripts/plot_eval.py          # biểu đồ → docs/rag-core/figures/
 
@@ -137,7 +138,7 @@ Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 | `--ask` với Ollama qwen3:4b      | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17                      |
 | SQLite sau ingest 7 PDF          | 7 tài liệu, 98 chunk, 1.07 MB                                            |
 | Corpus evalu                     | 21 tài liệu, 1.039 chunk (14 Wikipedia + 7 PDF)                          |
-| Eval gold_v2 (111 câu)           | Recall@1 0.92, Recall@5 0.99, MRR 0.945, citation_hit 0.98, abstain 0.00 |
+| Eval gold_v2 (93 câu)            | Recall@1 0.92, Recall@5 0.98, MRR 0.942, citation_hit 0.98, abstain 0.00 |
 
 ## 7. Chưa có (v3)
 

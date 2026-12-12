@@ -63,34 +63,51 @@ uv run python scripts/fetch_corpus.py --limit 100
 uv run rag-core --ingest data/raw/corpus
 # sinh câu hỏi bằng LLM local (cần Ollama), có validate answer nằm trong chunk
 uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v2.json
+# sinh bổ sung cho tài liệu/trang chưa test
+uv run python scripts/make_gold.py --resume --doc "Quy chế" --page-min 4 --out src/rag-core/eval/gold_v2.json
 uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
+# bỏ câu đã duyệt tay, lý do ghi trong gold_drop.json
+uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json   --drop-file src/rag-core/eval/gold_drop.json --force
+uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
 ```
 
 - Câu sinh ra ở trạng thái tự động; phải review tay trước khi coi là gold chuẩn.
 - `answer_contains` được kiểm tra tự động (phải xuất hiện nguyên văn trong chunk).
 - 10 câu ngoài phạm vi được thêm cố định.
-- `filter_gold.py` loại câu meta ("bài viết này", "liên kết ngoài"...) và câu chứa đáp án trong
-  chính câu hỏi. Lần chạy 11/12: sinh 84 câu → giữ **80** (70 trả lời được + 10 ngoài phạm vi).
+- `filter_gold.py` loại câu meta ("bài viết này", "liên kết ngoài"...), câu chứa đáp án trong chính
+  câu hỏi, và câu đã duyệt bỏ tay qua `--drop-file`.
+- `--doc` + `--page-min` sinh câu cho tài liệu/trang chưa được test.
+- `annotate_gold.py` gán `domain` (theo tài liệu nguồn) và `difficulty` (reason/date/number/fact).
 
-## 5. Kết quả gold_v2 (111 câu: 101 trả lời được + 10 ngoài phạm vi)
+## 5. Kết quả gold_v2 (93 câu: 83 trả lời được + 10 ngoài phạm vi)
 
-Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**; gold tự sinh bằng
-`scripts/make_gold.py` + lọc `filter_gold.py`, **chưa review tay từng câu**.
+Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**.
+
+### 5.1 Dọn gold
+
+- Bỏ **22 câu**: 16 câu sai/tautology/đáp án rác và 6 câu trùng lặp (3 cặp dev↔test, 2 cặp dev/dev,
+  1 cặp test/test). Lý do từng câu: `src/rag-core/eval/gold_drop.json`.
+- Ví dụ: "Perceptron giải quyết bài toán nào?" (đáp án XOR — thực tế **không** giải được); "Nghị
+  định nào quy định chi tiết việc kiểm tra, rà soát?" (NĐ 187/2025 sửa đổi NĐ 78/2025).
+- Trước khi dọn, `domain`/`difficulty` toàn bộ là `auto`; nay gán theo tài liệu và mẫu câu.
+- Bổ sung 4 câu cho trang 4–27 của Quy chế 27 trang (trước chỉ có câu ở trang 1–3).
 
 | split     | Recall@1 | Recall@5 | Recall@10 | MRR   | citation_hit | abstain |
 | --------- | -------- | -------- | --------- | ----- | ------------ | ------- |
-| all (111) | 0.921    | 0.990    | 0.990     | 0.945 | 0.980        | 0.000   |
-| dev (80)  | 0.925    | 0.985    | 0.985     | 0.951 | 0.970        | 0.000   |
-| test (31) | 0.912    | 1.000    | 1.000     | 0.932 | 1.000        | 0.000   |
+| all (93)  | 0.916    | 0.976    | 0.988     | 0.942 | 0.976        | 0.000   |
+| dev (59)  | 0.904    | 0.981    | 0.981     | 0.938 | 0.962        | 0.000   |
+| test (34) | 0.935    | 0.968    | 1.000     | 0.951 | 1.000        | 0.000   |
 
 - `citation_hit`: tỉ lệ câu có `answer_contains` nằm trong chunk top-k — cao vì câu sinh từ chính
   chunk; không thay thế đánh giá answer của LLM.
-- **abstain = 0**: 10 câu ngoài phạm vi vẫn có top dense ≥ 0.5 trên corpus 1.039 chunk → ngưỡng 0.35
-  và 0.5 đều không bắt. Cần ngưỡng riêng hoặc classifier cho bước answer.
+- **abstain = 0** trên 10 câu ngoài phạm vi: top dense vẫn ≥ 0.5. Test chỉ có 3 câu âm nên chưa chốt
+  được ngưỡng; cần ngưỡng riêng hoặc classifier cho bước answer.
 - Corpus đa miền (công nghệ, pháp luật, y tế, giáo dục…) nên khó hơn bộ 98 chunk trước đó.
+- Dọn gold gần như không đổi metric (Recall@1 0.921 → 0.916): câu bị bỏ sai về nội dung, không phải
+  nhóm kéo metric.
 - Test là holdout: không dùng để chỉnh trọng số.
 
-### 5.1 Biểu đồ
+### 5.2 Biểu đồ
 
 ![Metrics theo split](figures/eval_metrics.png)
 
@@ -110,7 +127,7 @@ Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**; gold t
 
 Vẽ lại: `uv run python scripts/plot_eval.py`.
 
-### 5.2 Bộ 21 câu smoke (lịch sử, 98 chunk)
+### 5.3 Bộ 21 câu smoke (lịch sử, 98 chunk)
 
 Bộ cũ vẫn giữ để so sánh cách chọn trọng số; **không** dùng để kết luận chất lượng hiện tại.
 
@@ -127,13 +144,13 @@ hybrid 1.0 / 0.5    1.00      1.00      1.000  0.00
 
 ## 6. Giới hạn (đọc trước khi trích số)
 
-- Bộ câu hỏi **tự soạn** khi đọc chunk, không phải benchmark công khai.
-- Chỉ có 7 văn bản / 98 chunk → retrieval dễ hơn thực tế rất nhiều.
-- Nhóm "dễ" dùng lại từ ngữ của tiêu đề Điều nên gần như khớp từ khoá trực tiếp.
-- 3 câu ngoài phạm vi không đủ để chốt ngưỡng `weak_match`.
-- Không dùng bộ này để **tune hàng loạt** tham số (overfit 21 câu).
+- Gold **tự sinh** từ chunk; 22 câu đã duyệt bỏ nhưng phần còn lại chưa đọc từng câu.
+- 10 câu ngoài phạm vi (3 ở test) không đủ để chốt ngưỡng `weak_match`.
+- Câu hỏi tập trung ở trang 1–3; trang 4+ của Wikipedia chưa có câu.
+- Chỉ 10/83 câu có `section_path` thật; phần lớn chỉ kiểm tra đúng tài liệu/trang.
+- Không dùng bộ này để **tune hàng loạt** tham số.
 
-## 6. Kiểm chứng
+## 7. Kiểm chứng
 
 ```powershell
 uv run pytest src/rag-core/tests/test_eval.py -q

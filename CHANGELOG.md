@@ -10,6 +10,15 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 - Reader **PPTX, HTML, Markdown, CSV, TXT, EML** (cùng hợp đồng `PageText`), mở rộng upload API và
   `collect_documents`.
+- `scripts/fetch_corpus.py` (Wikipedia + URL manifest) và `scripts/make_gold.py` (sinh câu hỏi bằng
+  LLM + validate `answer_contains`).
+- Eval thêm `answer_contains`, `split`, `domain`, `difficulty`, metric `citation_hit`; CLI có
+  `--split`/`--domain`.
+- `scripts/plot_eval.py` vẽ 4 biểu đồ vào `docs/rag-core/figures/`.
+- `scripts/annotate_gold.py` gán `domain`/`difficulty`; `filter_gold.py --drop-file` bỏ câu đã duyệt
+  tay theo `eval/gold_drop.json`.
+- Corpus eval công khai 21 tài liệu / 1.039 chunk; gold 93 câu (83 trả lời được + 10 ngoài phạm vi,
+  đã bỏ 22 câu sai/trùng).
 
 ## [0.2.0] - 2026-12-11
 
