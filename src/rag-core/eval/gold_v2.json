@@ -857,7 +857,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u076",
@@ -869,7 +870,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u077",
@@ -881,7 +883,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u078",
@@ -893,7 +896,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u079",
@@ -905,7 +909,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u080",
@@ -917,7 +922,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u081",
@@ -929,7 +935,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u082",
@@ -941,7 +948,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u083",
@@ -953,7 +961,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "u084",
@@ -965,7 +974,8 @@
     "expect_sections": [],
     "expect_pages": [],
     "answer_contains": null,
-    "answerable": false
+    "answerable": false,
+    "category": "thoi-su"
   },
   {
     "id": "g081",
@@ -1446,5 +1456,304 @@
     ],
     "answer_contains": "trừ mạng LAN độc lập",
     "answerable": true
+  },
+  {
+    "id": "u085",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "GDP của Việt Nam năm 2025 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u086",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Dân số Việt Nam theo Tổng điều tra 2024 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u087",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Lương tối thiểu vùng I năm 2026 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u088",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Thủ tướng Chính phủ Việt Nam hiện nay là ai?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u089",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Sân bay quốc tế Long Thành khởi công năm nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u090",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Đường cao tốc Bắc – Nam dài bao nhiêu km?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u091",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nhà máy điện hạt nhân Ninh Thuận có công suất bao nhiêu MW?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u092",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Học phí trung học phổ thông công lập năm học 2026–2027 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u093",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Đại học Quốc gia TP.HCM có bao nhiêu sinh viên?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u094",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Xếp hạng đại học THE của Đại học Quốc gia TP.HCM là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u095",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nhiệt độ trung bình tháng 7 tại TP.HCM là bao nhiêu độ?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u096",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Mực nước biển dự báo dâng bao nhiêu mét vào năm 2100?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u097",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Hiệp định Paris 2015 đặt mục tiêu hạn chế nóng lên bao nhiêu độ?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u098",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Công suất điện gió ngoài khơi Việt Nam năm 2025 là bao nhiêu MW?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u099",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Số ca tử vong do COVID-19 tại Việt Nam tính đến năm 2026 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u100",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Đất đai 2024 có hiệu lực từ ngày nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u101",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nghị định 100/2019/NĐ-CP quy định mức phạt nồng độ cồn là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u102",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Quyết định 9999/2020/QĐ-UBND quy định về mức phạt hành chính nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u103",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Điều 99 của Quy chế bảo vệ bí mật nhà nước quy định gì?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u104",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Nghị định 12/2030/NĐ-CP về trí tuệ nhân tạo có hiệu lực khi nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u105",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Luật An ninh mạng 2026 quy định thời hạn lưu trữ dữ liệu là bao lâu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u106",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Thông tư 45/2025/TT-BGDĐT quy định về học phí đại học thế nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u107",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Quyết định 6656/QĐ-UBND ngày 08.10.2026 bãi bỏ những văn bản nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
   }
 ]

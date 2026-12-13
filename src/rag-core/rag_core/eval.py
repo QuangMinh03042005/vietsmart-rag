@@ -26,6 +26,7 @@ class Question:
     split: str = "dev"
     domain: str = ""
     difficulty: str = ""
+    category: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,12 @@ class QuestionResult:
     top_dense: float
     weak_match: bool
     answer_hit: bool | None = None
+    top2_dense: float = 0.0
+
+    @property
+    def margin(self) -> float:
+        """Chênh lệch dense giữa hit 1 và hit 2."""
+        return self.top_dense - self.top2_dense
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,11 +83,30 @@ class EvalReport:
         return sum(1.0 for item in items if item.answer_hit) / len(items)
 
     def abstain_rate(self) -> float:
-        """Tỉ lệ câu ngoài phạm vi bị đánh dấu weak_match."""
+        """Tỉ lệ câu ngoài phạm vi bị đánh dấu weak_match (abstain recall)."""
         items = [result for result in self.results if not result.question.answerable]
         if not items:
             return 0.0
         return sum(1.0 for item in items if item.weak_match) / len(items)
+
+    def false_abstain_rate(self) -> float:
+        """Tỉ lệ câu trả lời được bị đánh dấu weak_match (abstain nhầm)."""
+        items = self._answerable()
+        if not items:
+            return 0.0
+        return sum(1.0 for item in items if item.weak_match) / len(items)
+
+    def abstain_by_category(self) -> dict[str, tuple[int, int]]:
+        """(số câu bị chặn, tổng số) theo nhóm câu âm."""
+        counts: dict[str, list[int]] = {}
+        for result in self.results:
+            if result.question.answerable:
+                continue
+            key = result.question.category or "khac"
+            bucket = counts.setdefault(key, [0, 0])
+            bucket[0] += int(result.weak_match)
+            bucket[1] += 1
+        return {key: (value[0], value[1]) for key, value in sorted(counts.items())}
 
     def misses(self) -> list[QuestionResult]:
         """Câu trả lời được nhưng không có chunk đúng trong top_k."""
@@ -131,6 +157,7 @@ def load_questions(path: Path) -> list[Question]:
                 split=str(data.get("split", "dev")),
                 domain=str(data.get("domain", "")),
                 difficulty=str(data.get("difficulty", "")),
+                category=str(data.get("category", "")),
             )
         except KeyError as exc:
             raise ValueError(f"{path.name}: câu {index} thiếu trường {exc}") from exc
@@ -177,6 +204,7 @@ def evaluate(
         if question.answerable:
             rank = next((hit.rank for hit in hits if is_relevant(hit, question)), None)
         top = hits[0] if hits else None
+        top2_dense = hits[1].score_dense if len(hits) > 1 else 0.0
         answer_hit: bool | None = None
         needle = (question.answer_contains or "").strip().lower()
         if question.answerable and needle:
@@ -190,6 +218,7 @@ def evaluate(
                 top_dense=top.score_dense if top else 0.0,
                 weak_match=top.weak_match if top else True,
                 answer_hit=answer_hit,
+                top2_dense=top2_dense,
             )
         )
     return EvalReport(tuple(results), top_k, dense_weight, bm25_weight)
@@ -228,6 +257,7 @@ def save_report(report: EvalReport, path: Path) -> None:
             "recall_at_5": report.recall_at(5),
             "mrr": report.mrr(),
             "abstain_rate": report.abstain_rate(),
+            "false_abstain_rate": report.false_abstain_rate(),
             "citation_hit": report.citation_precision(),
         },
         "results": [
@@ -239,6 +269,8 @@ def save_report(report: EvalReport, path: Path) -> None:
                 "top_doc": item.top_doc,
                 "top_section": item.top_section,
                 "top_dense": round(item.top_dense, 4),
+                "margin": round(item.margin, 4),
+                "category": item.question.category,
                 "weak_match": item.weak_match,
                 "answer_hit": item.answer_hit,
             }

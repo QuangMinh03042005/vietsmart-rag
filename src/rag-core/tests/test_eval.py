@@ -196,3 +196,30 @@ def test_citation_precision_counts_answer_hits() -> None:
     )
 
     assert report.citation_precision() == 0.5
+
+
+def test_margin_uses_second_hit_dense() -> None:
+    question = Question(id="q1", question="?", expect_doc="A")
+    result = QuestionResult(question, 1, "A", "", 0.8, False, top2_dense=0.6)
+
+    assert result.margin == pytest.approx(0.2)
+
+
+def test_false_abstain_rate_counts_blocked_answerable() -> None:
+    answered = Question(id="q1", question="?", expect_doc="A")
+    blocked = Question(id="q2", question="?", expect_doc="A")
+    missing = Question(id="q3", question="?", expect_doc="A", answerable=False)
+    report = EvalReport(
+        results=(
+            QuestionResult(answered, 1, "A", "", 0.8, False),
+            QuestionResult(blocked, 1, "A", "", 0.4, True),
+            QuestionResult(missing, None, "", "", 0.3, True),
+        ),
+        top_k=5,
+        dense_weight=1.0,
+        bm25_weight=0.5,
+    )
+
+    assert report.false_abstain_rate() == pytest.approx(0.5)
+    assert report.abstain_rate() == pytest.approx(1.0)
+    assert report.abstain_by_category() == {"khac": (1, 1)}

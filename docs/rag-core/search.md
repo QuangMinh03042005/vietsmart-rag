@@ -53,8 +53,12 @@ score(d) = Σ w_i / (k + rank_i(d)),  k = 60, w_dense = 1.0, w_bm25 = 0.5
 
 ## 6. weak_match
 
-`dense < 0.35` → `weak_match=True`. Chưa chặn gì ở tầng search; bước answer dùng cờ này để trả lời
+`dense < 0.5` → `weak_match=True`. Chưa chặn gì ở tầng search; bước answer dùng cờ này để trả lời
 "không tìm thấy thông tin trong tài liệu" thay vì bịa.
+
+Ngưỡng 0.5 trùng mặc định `answer_min_dense` và được chọn từ gold 116 câu (xem
+`docs/rag-core/eval.md` mục 5.4): chặn ~30% câu ngoài phạm vi, không chặn nhầm câu trả lời được.
+Ngưỡng 0.55 chặn 61% nhưng làm 7% câu dương bị chặn nhầm, nên không dùng.
 
 ## 7. Cách chạy
 

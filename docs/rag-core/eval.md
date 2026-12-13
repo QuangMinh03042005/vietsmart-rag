@@ -33,11 +33,13 @@ File `src/rag-core/eval/questions.json`, mỗi câu:
 
 ## 3. Metric
 
-| Metric   | Công thức                                            | Ý nghĩa                 |
-| -------- | ---------------------------------------------------- | ----------------------- |
-| Recall@k | số câu có hit đúng trong top k / số câu trả lời được | tìm ra được chưa        |
-| MRR      | trung bình `1/rank` của hit đúng đầu tiên            | đúng ở hạng mấy         |
-| abstain  | tỉ lệ câu ngoài phạm vi có `weak_match`              | có biết mình không biết |
+| Metric        | Công thức                                            | Ý nghĩa                 |
+| ------------- | ---------------------------------------------------- | ----------------------- |
+| Recall@k      | số câu có hit đúng trong top k / số câu trả lời được | tìm ra được chưa        |
+| MRR           | trung bình `1/rank` của hit đúng đầu tiên            | đúng ở hạng mấy         |
+| abstain       | tỉ lệ câu ngoài phạm vi có `weak_match`              | có biết mình không biết |
+| false abstain | tỉ lệ câu trả lời được bị `weak_match`               | chặn nhầm câu dương     |
+| citation_hit  | tỉ lệ câu có `answer_contains` trong top-k           | trích dẫn đúng nội dung |
 
 Top-k mặc định khi eval là 10.
 
@@ -106,6 +108,27 @@ Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**.
 - Dọn gold gần như không đổi metric (Recall@1 0.921 → 0.916): câu bị bỏ sai về nội dung, không phải
   nhóm kéo metric.
 - Test là holdout: không dùng để chỉnh trọng số.
+
+### 5.4 Ngưỡng abstain
+
+Gold có **33 câu ngoài phạm vi** chia 3 nhóm: thời sự (10), cùng chủ đề nhưng không có trong tài
+liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 116 câu:
+
+| top_dense | abstain recall | false abstain | precision | F1    |
+| --------- | -------------- | ------------- | --------- | ----- |
+| 0.50      | 0.303          | 0.012         | 0.909     | 0.455 |
+| 0.55      | 0.606          | 0.072         | 0.769     | 0.678 |
+| 0.60      | 0.697          | 0.169         | 0.622     | 0.657 |
+| 0.65      | 0.848          | 0.398         | 0.459     | 0.596 |
+
+![Quét ngưỡng abstain](figures/abstain_curve.png)
+
+- Không ngưỡng nào đạt "recall cao, chặn nhầm thấp": câu âm cùng chủ đề có dense 0.65–0.77 và
+  coverage từ khoá ~1.0, trùng với câu dương.
+- Chọn **0.5** (`WEAK_MATCH_DENSE`): chặn ~30% câu âm, **0%** câu dương. Phần còn lại do lớp LLM tự
+  từ chối (`KHÔNG_TÌM_THẤY`) xử lý.
+- Margin top1−top2 không tách tốt hơn (F1 tốt nhất 0.696 nhưng false abstain 0.145).
+- Quét lại: `uv run python scripts/tune_abstain.py`.
 
 ### 5.2 Biểu đồ
 

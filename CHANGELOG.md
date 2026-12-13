@@ -17,8 +17,11 @@ mục: Added, Changed, Fixed, Removed, Security.
 - `scripts/plot_eval.py` vẽ 4 biểu đồ vào `docs/rag-core/figures/`.
 - `scripts/annotate_gold.py` gán `domain`/`difficulty`; `filter_gold.py --drop-file` bỏ câu đã duyệt
   tay theo `eval/gold_drop.json`.
-- Corpus eval công khai 21 tài liệu / 1.039 chunk; gold 93 câu (83 trả lời được + 10 ngoài phạm vi,
+- Corpus eval công khai 21 tài liệu / 1.039 chunk; gold 116 câu (83 trả lời được + 33 ngoài phạm vi,
   đã bỏ 22 câu sai/trùng).
+- Bộ câu âm 3 nhóm (thời sự, cùng chủ đề, tiền đề sai) + `scripts/tune_abstain.py` quét ngưỡng;
+  metric `false_abstain`, `abstain_by_category`. `WEAK_MATCH_DENSE` 0.35 → 0.5 (chặn ~30% câu âm, 0%
+  câu dương).
 
 ## [0.2.0] - 2026-12-11
 

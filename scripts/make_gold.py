@@ -31,18 +31,12 @@ Yêu cầu:
 ĐOẠN VĂN:
 {text}"""
 
-UNANSWERABLE = [
-    "Giá vàng SJC hôm nay là bao nhiêu?",
-    "Điểm chuẩn đại học năm 2026 là bao nhiêu?",
-    "Thủ tục cấp hộ chiếu phổ thông cần giấy tờ gì?",
-    "Mức xử phạt vi phạm nồng độ cồn khi lái xe là bao nhiêu?",
-    "Lãi suất tiết kiệm 12 tháng của ngân hàng nào cao nhất?",
-    "Tuyển Việt Nam đứng thứ mấy trên bảng xếp hạng FIFA?",
-    "Giá điện sinh hoạt bậc thang mới nhất là bao nhiêu?",
-    "Học phí trường đại học quốc tế năm nay là bao nhiêu?",
-    "Quy trình đăng ký kết hôn có yếu tố nước ngoài thế nào?",
-    "Dự báo thời tiết Hà Nội ngày mai ra sao?",
-]
+NEGATIVES_FILE = ROOT / "src" / "rag-core" / "eval" / "negatives.json"
+
+
+def _load_negatives() -> list[dict[str, str]]:
+    """Câu ngoài phạm vi do người soạn, kèm nhóm lỗi."""
+    return json.loads(NEGATIVES_FILE.read_text(encoding="utf-8"))
 
 
 def _normalize(text: str) -> str:
@@ -177,19 +171,18 @@ def main() -> None:
         )
         print(f"[{len(rows)}] {item['question']}  ->  {item['answer']}", flush=True)
 
-    for question in UNANSWERABLE:
-        if question in seen:
-            continue
-        if len(rows) >= args.num + len(UNANSWERABLE):
-            break
-        seen.add(question)
+    # câu âm chia đều dev/test để đo abstain trên cả hai
+    negatives = [item for item in _load_negatives() if item["question"] not in seen]
+    for index, item in enumerate(negatives):
+        seen.add(item["question"])
         rows.append(
             {
                 "id": _next_id(rows, "u", reserved),
-                "split": "test" if len(rows) % 10 < 3 else "dev",
+                "split": "test" if index % 2 else "dev",
                 "domain": "ngoai-pham-vi",
                 "difficulty": "unanswerable",
-                "question": question,
+                "category": item.get("category", ""),
+                "question": item["question"],
                 "expect_doc": "",
                 "expect_sections": [],
                 "expect_pages": [],

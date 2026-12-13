@@ -32,13 +32,13 @@ Ngữ cảnh bị cắt theo `RAGCORE_MAX_CONTEXT_CHARS` (mặc định 6000) đ
 
 ## 3. Hai lớp từ chối
 
-| Lớp       | Điều kiện                                        | `reason`       | Gọi LLM?                       |
-| --------- | ------------------------------------------------ | -------------- | ------------------------------ |
-| Trước LLM | không có hit                                     | `no_hits`      | không                          |
-| Trước LLM | top dense < `answer_min_dense` hoặc `weak_match` | `weak_match`   | không                          |
-| Sau LLM   | text rỗng hoặc bắt đầu bằng `KHÔNG_TÌM_THẤY`     | `llm_empty`    | có                             |
-| Sau LLM   | không có `[n]` nào                               | `no_citation`  | có (vẫn trả text, cờ cảnh báo) |
-| Sau LLM   | `[n]` ngoài khoảng 1..k                          | `bad_citation` | có                             |
+| Lớp       | Điều kiện                                                      | `reason`       | Gọi LLM?                       |
+| --------- | -------------------------------------------------------------- | -------------- | ------------------------------ |
+| Trước LLM | không có hit                                                   | `no_hits`      | không                          |
+| Trước LLM | top dense < `answer_min_dense` hoặc `weak_match` (dense < 0.5) | `weak_match`   | không                          |
+| Sau LLM   | text rỗng hoặc bắt đầu bằng `KHÔNG_TÌM_THẤY`                   | `llm_empty`    | có                             |
+| Sau LLM   | không có `[n]` nào                                             | `no_citation`  | có (vẫn trả text, cờ cảnh báo) |
+| Sau LLM   | `[n]` ngoài khoảng 1..k                                        | `bad_citation` | có                             |
 
 Số trong ngoặc lớn hơn 50 (vd. năm `[2016]`) **không** bị coi là citation, tránh cảnh báo giả. | Gọi
 lỗi | timeout / 4xx / 5xx | `llm_error` | có |
