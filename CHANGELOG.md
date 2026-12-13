@@ -22,6 +22,8 @@ mục: Added, Changed, Fixed, Removed, Security.
 - Bộ câu âm 3 nhóm (thời sự, cùng chủ đề, tiền đề sai) + `scripts/tune_abstain.py` quét ngưỡng;
   metric `false_abstain`, `abstain_by_category`. `WEAK_MATCH_DENSE` 0.35 → 0.5 (chặn ~30% câu âm, 0%
   câu dương).
+- `scripts/eval_answer.py` đo abstain end-to-end: **0.848** trên 33 câu âm, false refusal 3.6% trên
+  83 câu dương (dense 0.5 + LLM tự trả `KHÔNG_TÌM_THẤY`); có resume, ghi từng câu.
 
 ## [0.2.0] - 2026-12-11
 
