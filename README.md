@@ -138,6 +138,7 @@ uv run python scripts/make_gold.py --num 100        # cần Ollama
 uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
 uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
 uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
+uv run python scripts/eval_answer.py                # abstain end-to-end, cần Ollama
 ```
 
 Gold tự sinh đã dọn 22 câu sai/trùng (biên bản ở `src/rag-core/eval/gold_drop.json`); phần còn lại

@@ -22,6 +22,15 @@ DEFAULT_GOLD = ROOT / "src" / "rag-core" / "eval" / "gold_v2.json"
 DEFAULT_OUT = ROOT / "data" / "rag-core" / "answer_eval.json"
 
 
+def _write(path: Path, rows: list[dict[str, object]]) -> None:
+    """Ghi tạm sau mỗi câu để gián đoạn không mất kết quả."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"rows": rows}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Đo abstain end-to-end.")
@@ -38,7 +47,15 @@ def main() -> None:
         questions = questions[: args.limit]
 
     rows: list[dict[str, object]] = []
+    if args.out.exists():
+        # chạy lại sau khi gián đoạn: giữ kết quả đã có, chỉ chạy câu còn thiếu
+        previous = json.loads(args.out.read_text(encoding="utf-8"))
+        rows = list(previous.get("rows", []))
+        print(f"Tiếp tục: đã có {len(rows)} câu", flush=True)
+    done = {str(row["id"]) for row in rows}
     for number, question in enumerate(questions, start=1):
+        if question.id in done:
+            continue
         result = answer(question.question, chunks, vectors, top_k=args.top_k, index=index)
         rows.append(
             {
@@ -54,6 +71,7 @@ def main() -> None:
         )
         mark = "TỪ CHỐI" if result.refused else "trả lời"
         print(f"[{number}/{len(questions)}] {question.id} {mark} ({result.reason})", flush=True)
+        _write(args.out, rows)
 
     positives = [row for row in rows if row["answerable"]]
     negatives = [row for row in rows if not row["answerable"]]

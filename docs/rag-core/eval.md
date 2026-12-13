@@ -130,6 +130,27 @@ liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 116 câu:
 - Margin top1−top2 không tách tốt hơn (F1 tốt nhất 0.696 nhưng false abstain 0.145).
 - Quét lại: `uv run python scripts/tune_abstain.py`.
 
+### 5.5 Abstain end-to-end (33 âm + 83 dương)
+
+Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng dense + LLM tự từ chối.
+
+| nhóm câu âm | bị chặn | tổng   | tỉ lệ     |
+| ----------- | ------- | ------ | --------- |
+| thời sự     | 10      | 10     | 1.00      |
+| cùng chủ đề | 12      | 17     | 0.71      |
+| tiền đề sai | 6       | 6      | 1.00      |
+| **tổng**    | **28**  | **33** | **0.848** |
+
+- **False refusal 3/83 = 3.6%**; citation_rate 1.00 trên 80 câu được trả lời.
+- Lý do chặn: `llm_empty` 20 (LLM trả `KHÔNG_TÌM_THẤY`), `weak_match` 11 (dense < 0.5).
+- 5 câu lọt đều thuộc "cùng chủ đề": sinh viên ĐHQG, xếp hạng THE, nhiệt độ tháng 7, nước biển dự
+  báo 2100, Hiệp định Paris 2015 — bài có chủ đề gần nhưng thiếu đúng con số được hỏi.
+- 3 câu dương bị chặn nhầm: `g034`, `g113` (LLM từ chối), `g064` (dense 0.45 < 0.5).
+- Kết luận: ngưỡng dense một mình chỉ đạt 0.30; lớp LLM nâng lên **0.85** với 3.6% chặn nhầm. Muốn
+  cao hơn phải kiểm chứng entailment theo từng vế câu hỏi, không phải chỉnh ngưỡng.
+- Chạy: `uv run python scripts/eval_answer.py` (resume, ghi từng câu); chi tiết
+  `data/rag-core/answer_eval.json`.
+
 ### 5.2 Biểu đồ
 
 ![Metrics theo split](figures/eval_metrics.png)
