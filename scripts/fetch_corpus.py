@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -71,10 +72,20 @@ WIKI_TITLES: list[tuple[str, str]] = [
 ]
 
 
-def _get(url: str) -> bytes:
+def _get(url: str, attempts: int = 4) -> bytes:
+    """Tải URL, lùi thời gian khi bị 429/5xx (Wikipedia giới hạn tần suất)."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 and exc.code < 500:
+                raise
+            if attempt == attempts:
+                raise
+            time.sleep(2 * attempt)
+    raise RuntimeError(f"không tải được {url}")
 
 
 def _save(data: bytes, domain: str, slug: str, suffix: str) -> dict[str, str]:
@@ -90,11 +101,13 @@ def _save(data: bytes, domain: str, slug: str, suffix: str) -> dict[str, str]:
     }
 
 
-def _wiki(limit: int, entries: list[dict[str, str]]) -> None:
+def _wiki(limit: int, entries: list[dict[str, str]], skip: set[str] | None = None) -> None:
     saved = 0
     for title, topic in WIKI_TITLES:
         if saved >= limit:
             break
+        if skip and title in skip:
+            continue
         url = WIKI_API.format(title=urllib.parse.quote(title.replace(" ", "_")))
         try:
             data = _get(url)
@@ -106,7 +119,7 @@ def _wiki(limit: int, entries: list[dict[str, str]]) -> None:
         entries.append({**item, "url": url, "title": title, "license": "CC BY-SA 4.0"})
         saved += 1
         print(f"wiki: {title} ({len(data)} bytes)", flush=True)
-        time.sleep(0.3)
+        time.sleep(1.2)
 
 
 def _urls(path: Path, entries: list[dict[str, str]]) -> None:
@@ -138,7 +151,7 @@ def main() -> None:
     entries = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else []
     known = {entry["url"] for entry in entries}
     new_entries: list[dict[str, str]] = []
-    _wiki(args.limit, new_entries)
+    _wiki(args.limit, new_entries, skip={str(entry.get("title", "")) for entry in entries})
     if args.urls:
         _urls(args.urls, new_entries)
 
