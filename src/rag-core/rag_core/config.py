@@ -26,6 +26,7 @@ class Settings:
     llm_timeout: float
     llm_temperature: float
     llm_max_retries: int
+    llm_max_tokens: int | None
     answer_min_dense: float
     answer_min_rerank: float | None
     max_context_chars: int
@@ -100,6 +101,16 @@ def _env_float(name: str, default: float) -> float:
         raise ValueError(f"{name} phải là số thực, nhận được: {raw!r}") from exc
 
 
+def _env_int_optional(name: str) -> int | None:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return None
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} phải là số nguyên, nhận được: {raw!r}") from exc
+
+
 def _env_float_optional(name: str) -> float | None:
     raw = os.getenv(name)
     if raw is None or not raw.strip():
@@ -128,6 +139,7 @@ def get_settings() -> Settings:
         llm_timeout=_env_float("RAGCORE_LLM_TIMEOUT", 120.0),
         llm_temperature=_env_float("RAGCORE_LLM_TEMPERATURE", 0.1),
         llm_max_retries=_env_int("RAGCORE_LLM_MAX_RETRIES", 2),
+        llm_max_tokens=_env_int_optional("RAGCORE_LLM_MAX_TOKENS"),
         answer_min_dense=_env_float("RAGCORE_ANSWER_MIN_DENSE", 0.5),
         answer_min_rerank=_env_float_optional("RAGCORE_ANSWER_MIN_RERANK"),
         max_context_chars=_env_int("RAGCORE_MAX_CONTEXT_CHARS", 6000),

@@ -4,6 +4,18 @@ Mọi thay đổi đáng chú ý của repo ghi ở đây. Định dạng theo
 [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh version theo SemVer. Mỗi bản ghi chia
 mục: Added, Changed, Fixed, Removed, Security.
 
+## [Unreleased]
+
+### Added
+
+- `RAGCORE_LLM_MAX_TOKENS` (rỗng = không giới hạn) chặn câu trả lời sinh quá dài.
+- `eval_answer.py`: `--workers N`, `--judge-limit N`, tách logic sang `rag_core/answer_eval.py`.
+
+### Changed
+
+- `llm.py` không retry timeout (tránh 3× timeout = 360s); vẫn retry 408/429/5xx và lỗi mạng.
+- Benchmark 4 câu smoke (không judge) trên CPU 16 nhân: workers 1/2/4 = 183s / 46s / 50s.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

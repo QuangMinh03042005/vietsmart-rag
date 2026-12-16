@@ -27,7 +27,7 @@ Bảng code → docs ở [AGENTS.md](../../AGENTS.md) mục Tài liệu (cùng q
 - `RAGCORE_LLM_BASE_URL=http://localhost:11434/v1` (Ollama/OpenAI-compatible), `RAGCORE_LLM_API_KEY`
   rỗng = không gửi header, `RAGCORE_LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`,
   `RAGCORE_LLM_TIMEOUT=120` giây (câu pháp lý dài có thể đặt 300), `RAGCORE_LLM_MAX_RETRIES=2`,
-  `RAGCORE_LLM_TEMPERATURE=0.1`.
+  `RAGCORE_LLM_MAX_TOKENS` (rỗng = không giới hạn), `RAGCORE_LLM_TEMPERATURE=0.1`.
 - `RAGCORE_ANSWER_MIN_DENSE=0.5` (ngưỡng từ chối trước LLM), `RAGCORE_MAX_CONTEXT_CHARS=6000`,
   `RAGCORE_ANSWER_MIN_RERANK` (rỗng = tắt ngưỡng theo điểm rerank).
 - Reranker tuỳ chọn: `RAGCORE_RERANK_MODEL` rỗng = tắt, `RAGCORE_RERANK_TOP_N=20`; xem

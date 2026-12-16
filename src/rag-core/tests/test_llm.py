@@ -132,3 +132,46 @@ def test_stream_retries_before_first_delta(monkeypatch: pytest.MonkeyPatch) -> N
     with _client(handler) as client:
         assert list(llm.stream_chat([], client=client)) == ["ok"]
     assert attempts == 2
+
+
+def test_chat_does_not_retry_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("rag_core.llm.time.sleep", lambda seconds: None)
+    monkeypatch.setattr(
+        "rag_core.llm.get_settings",
+        lambda: replace(get_settings(), llm_max_retries=2, llm_max_tokens=None),
+    )
+
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        raise httpx.ReadTimeout("quá hạn", request=request)
+
+    with _client(handler) as client, pytest.raises(llm.LlmError, match="timeout"):
+        llm.chat([], client=client)
+    assert attempts == 1
+
+
+def test_payload_includes_max_tokens_only_when_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bodies: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    with _client(handler) as client:
+        monkeypatch.setattr(
+            "rag_core.llm.get_settings",
+            lambda: replace(get_settings(), llm_max_retries=0, llm_max_tokens=512),
+        )
+        llm.chat([], client=client)
+        monkeypatch.setattr(
+            "rag_core.llm.get_settings",
+            lambda: replace(get_settings(), llm_max_retries=0, llm_max_tokens=None),
+        )
+        llm.chat([], client=client)
+    assert bodies[0]["max_tokens"] == 512
+    assert "max_tokens" not in bodies[1]

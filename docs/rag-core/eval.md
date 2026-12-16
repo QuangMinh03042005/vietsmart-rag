@@ -42,7 +42,7 @@ uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v3.jso
 # bổ sung câu khó: --resume --legal --page-min 4 --per-doc 2 --num 195
 uv run python scripts/filter_gold.py src/rag-core/eval/gold_v3.json --drop-file src/rag-core/eval/gold_drop.json --force
 uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v3.json --force
-uv run python scripts/eval_answer.py --gold src/rag-core/eval/gold_v3.json --judge   # cần Ollama
+uv run python scripts/eval_answer.py --gold src/rag-core/eval/gold_v3.json --workers 2 --judge --judge-limit 40
 ```
 
 - `make_gold.py`: LLM sinh `{question, answer}`, validate answer nguyên văn trong chunk; ghi tăng
@@ -50,9 +50,10 @@ uv run python scripts/eval_answer.py --gold src/rag-core/eval/gold_v3.json --jud
   đã có câu; `--doc`, `--page-min`, `--legal`; id mới né `gold_drop.json`.
 - `filter_gold.py`: bỏ câu meta/chứa đáp án/quá ngắn-dài; `annotate_gold.py`: gán `domain`,
   `difficulty`. Câu sinh ra **phải duyệt tay**.
-- `eval_answer.py`: chạy `rag.answer` theo split, lưu `data/rag-core/answer_eval.json`, resume theo
-  id, có `--judge` để chấm đáp án; `tune_abstain.py --split dev` quét ngưỡng dense/rerank;
-  `plot_eval.py` vẽ biểu đồ.
+- `eval_answer.py` (logic ở `rag_core/answer_eval.py`): chạy `rag.answer` theo split, lưu
+  `data/rag-core/answer_eval.json`, resume theo id; `--workers N` chạy song song (mặc định 1),
+  `--judge` + `--judge-limit N` chấm mẫu deterministic; dùng chung `httpx.Client`; timeout LLM không
+  retry. `tune_abstain.py --split dev` quét ngưỡng dense/rerank; `plot_eval.py` vẽ biểu đồ.
 
 ## 4. Kết quả hiện tại (gold_v3: 193 câu, 99 tài liệu / 5.847 chunk)
 
@@ -79,12 +80,12 @@ chi tiết [search.md](search.md) mục 5.
 
 ### 4.2 Answer eval & biểu đồ
 
-`scripts/eval_answer.py` đã smoke 4 câu (2 dương + 2 âm, judge local): abstain_recall 1.0,
-false_refusal 0.0, citation_rate 1.0, cited_doc_hit 1.0, answer_contains_rate 1.0,
-judge_correct_rate 1.0 (2 câu judged), latency p50 66.4s / p95 76.0s. Chưa chạy full gold_v3 vì
-qwen3:4b CPU ~45–75s/câu (~2 giờ); khi chạy đủ ghi `data/rag-core/answer_eval.json` và vẽ
-`answer_metrics.png` bằng `plot_eval.py`. `docs/rag-core/figures/`: `eval_metrics.png`,
-`eval_rank.png`, `eval_per_doc.png`, `abstain_curve.png`, `ocr_metrics.png` (CER/WER synthetic); vẽ
+Smoke 4 câu (2 dương + 2 âm, judge mẫu 2 câu): abstain_recall 1.0, false_refusal 0.0, cited_doc_hit
+1.0, answer_contains_rate 1.0, judge_correct_rate 1.0. Benchmark 4 câu không judge: workers 1/2/4 =
+**183s / 46s / 50s** trên CPU 16 nhân (khuyến nghị `--workers 2`); judge 2 câu trên kết quả cũ 22s;
+`RAGCORE_LLM_MAX_TOKENS=512` chạy 1 câu OK (27,5s, `answer_contains` 1.0). Chưa chạy full gold_v3
+(~2 giờ qwen3:4b CPU); chạy đủ ghi `answer_eval.json` và vẽ `answer_metrics.png`. Figures:
+`eval_metrics.png`, `eval_rank.png`, `eval_per_doc.png`, `abstain_curve.png`, `ocr_metrics.png`; vẽ
 lại: `uv run python scripts/plot_eval.py`.
 
 ## 5. Giới hạn & kiểm chứng

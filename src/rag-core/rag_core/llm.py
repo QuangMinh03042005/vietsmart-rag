@@ -35,12 +35,15 @@ def _headers() -> dict[str, str]:
 
 def _payload(messages: list[dict[str, str]], *, stream: bool) -> dict[str, object]:
     settings = get_settings()
-    return {
+    payload: dict[str, object] = {
         "model": settings.llm_model,
         "messages": messages,
         "temperature": settings.llm_temperature,
         "stream": stream,
     }
+    if settings.llm_max_tokens is not None:
+        payload["max_tokens"] = settings.llm_max_tokens
+    return payload
 
 
 def _client(client: httpx.Client | None) -> tuple[httpx.Client, bool]:
@@ -85,6 +88,8 @@ def chat(messages: list[dict[str, str]], *, client: httpx.Client | None = None) 
                 response = http.post(
                     _endpoint(), headers=_headers(), json=_payload(messages, stream=False)
                 )
+            except httpx.TimeoutException as exc:
+                raise LlmError(f"LLM timeout tại {_endpoint()}: {exc}") from exc
             except httpx.HTTPError as exc:
                 error = LlmError(f"Không gọi được LLM tại {_endpoint()}: {exc}")
                 if attempt < retries:
@@ -138,6 +143,8 @@ def stream_chat(
                             emitted = True
                             yield delta
                     return
+            except httpx.TimeoutException as exc:
+                raise LlmError(f"LLM timeout tại {_endpoint()}: {exc}") from exc
             except httpx.HTTPError as exc:
                 error = LlmError(f"Không gọi được LLM tại {_endpoint()}: {exc}")
                 if not emitted and attempt < retries:

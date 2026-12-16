@@ -38,8 +38,9 @@ Docs ở `docs/rag-core/`, mỗi module một file; code giữ docstring ngắn 
   `html/md/csv_reader/txt/eml/docx/xlsx/pptx` → `formats.md`; `ocr/` → `ocr.md`.
 - `embedder/index/embedcache/reranker` → `embedder.md`, `search.md`; `store/schema/models/ingest` →
   `store.md` (+ upload `api.md`).
-- `rag/llm` → `answer.md`; `main/schemas/service/api/` → `api.md`; `logging/eval/scripts/eval` →
-  `logging.md`, `eval.md`; `config/text/commands/cli` → `index.md`.
+- `rag/llm` → `answer.md`; `main/schemas/service/api/` → `api.md`;
+  `logging/eval/answer_eval/scripts/eval` → `logging.md`, `eval.md`; `config/text/commands/cli` →
+  `index.md`.
 
 Quy tắc docs: **1 sự thật nằm ở 1 file** (chỗ khác link), không chép chữ ký hàm; không để số đo lịch
 sử (lịch sử ở `CHANGELOG.md`/git); mỗi file ≤ 100 dòng; bảng/bullet thay văn xuôi; ≤ 1 ví dụ mỗi

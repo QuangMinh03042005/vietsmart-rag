@@ -28,7 +28,8 @@ User: `NGỮ CẢNH` gồm `[n] (<tài liệu> | <Chương/Điều> | tr.<a>-<b>
   không có `[n]` → `no_citation` (vẫn trả text); `[n]` ngoài 1..k → `bad_citation`.
 - Số trong ngoặc > 50 (vd. năm `[2016]`) không tính citation. `refused=True` → `citations` rỗng.
 - `llm.chat` retry tối đa `RAGCORE_LLM_MAX_RETRIES` (mặc định 2) cho 408/429/5xx/lỗi mạng, backoff
-  mũ; lỗi 4xx khác raise ngay. `RAGCORE_LLM_TIMEOUT` mặc định 120s (câu pháp lý dài có thể đặt 300).
+  mũ; timeout và lỗi 4xx khác raise ngay. `RAGCORE_LLM_TIMEOUT` mặc định 120s (câu pháp lý dài đặt
+  300); `RAGCORE_LLM_MAX_TOKENS` rỗng = không giới hạn, đặt số để chặn sinh dài.
 
 ## 4. Streaming
 
