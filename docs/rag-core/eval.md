@@ -81,14 +81,14 @@ uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
 - `--doc` + `--page-min` sinh câu cho tài liệu/trang chưa được test.
 - `annotate_gold.py` gán `domain` (theo tài liệu nguồn) và `difficulty` (reason/date/number/fact).
 
-## 5. Kết quả gold_v2 (116 câu: 83 trả lời được + 33 ngoài phạm vi)
+## 5. Kết quả gold_v2 (155 câu: 122 trả lời được + 33 ngoài phạm vi)
 
 Corpus hiện tại: 99 tài liệu (42 Wikipedia + 57 PDF pháp lý), **5.847 chunk**.
 
 ### 5.1 Dọn gold
 
-- Bỏ **22 câu**: 16 câu sai/tautology/đáp án rác và 6 câu trùng lặp (3 cặp dev↔test, 2 cặp dev/dev,
-  1 cặp test/test). Lý do từng câu: `src/rag-core/eval/gold_drop.json`.
+- Bỏ **34 câu**: 22 câu đợt dọn đầu (sai/tautology/trùng lặp) + 12 câu đợt sinh thứ hai (meta web,
+  đáp án dính bảng, trùng câu âm, "hiện nay"...). Lý do từng câu: `eval/gold_drop.json`.
 - Ví dụ: "Perceptron giải quyết bài toán nào?" (đáp án XOR — thực tế **không** giải được); "Nghị
   định nào quy định chi tiết việc kiểm tra, rà soát?" (NĐ 187/2025 sửa đổi NĐ 78/2025).
 - Trước khi dọn, `domain`/`difficulty` toàn bộ là `auto`; nay gán theo tài liệu và mẫu câu.
@@ -128,6 +128,17 @@ Corpus hiện tại: 99 tài liệu (42 Wikipedia + 57 PDF pháp lý), **5.847 c
 - Theo split mới — dev: R@1 0.885, R@5 0.981, R@10 0.981, MRR 0.921; test: R@1 0.935, R@5 0.968,
   R@10 0.968, MRR 0.946.
 - Retrieval gần như giữ nguyên dù kho lớn 5,6 lần; abstain dense sụp (xem 5.5 và 5.6).
+- Bổ sung gold đợt 2 (17/12): +39 câu dương (pháp lý 15 → 36, phủ 20 → 37 tài liệu). Trên 155 câu:
+
+| split        | Recall@1 | Recall@5 | Recall@10 | MRR   | citation_hit | abstain (dense) |
+| ------------ | -------- | -------- | --------- | ----- | ------------ | --------------- |
+| all (122+33) | 0.877    | 0.959    | 0.967     | 0.912 | 0.951        | 0.091           |
+| dev (80+19)  | 0.850    | 0.950    | 0.963     | 0.893 | 0.938        | 0.105           |
+| test (42+14) | 0.929    | 0.976    | 0.976     | 0.948 | 0.976        | 0.071           |
+
+- R@1 0.904 → 0.877 khi gold khó hơn (câu mới chủ yếu từ luật dài chưa từng test); test giữ 0.929.
+- Phân bố domain: pháp lý 36, công nghệ 41, y tế 10, giáo dục 10, địa lý 7…; difficulty: fact 90,
+  number 15, reason 11, date 6.
 
 ### 5.3 Biểu đồ
 
@@ -167,14 +178,14 @@ hybrid 1.0 / 0.5    1.00      1.00      1.000  0.00
 ### 5.5 Ngưỡng abstain
 
 Gold có **33 câu ngoài phạm vi** chia 3 nhóm: thời sự (10), cùng chủ đề nhưng không có trong tài
-liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 116 câu:
+liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 155 câu:
 
 | top_dense | abstain recall | false abstain | precision | F1    |
 | --------- | -------------- | ------------- | --------- | ----- |
-| 0.50      | 0.091          | 0.012         | 0.750     | 0.162 |
-| 0.55      | 0.303          | 0.072         | 0.625     | 0.408 |
-| 0.60      | 0.545          | 0.205         | 0.514     | 0.529 |
-| 0.65      | 0.727          | 0.410         | 0.414     | 0.528 |
+| 0.50      | 0.091          | 0.008         | 0.750     | 0.162 |
+| 0.55      | 0.333          | 0.074         | 0.550     | 0.415 |
+| 0.60      | 0.545          | 0.213         | 0.409     | 0.468 |
+| 0.65      | 0.727          | 0.434         | 0.312     | 0.436 |
 
 ![Quét ngưỡng abstain](figures/abstain_curve.png)
 
@@ -182,12 +193,12 @@ liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 116 câu:
   coverage từ khoá ~1.0, trùng với câu dương.
 - Chọn **0.5** (`WEAK_MATCH_DENSE`): chặn ~30% câu âm, **0%** câu dương. Phần còn lại do lớp LLM tự
   từ chối (`KHÔNG_TÌM_THẤY`) xử lý.
-- Margin top1−top2 không tách tốt hơn (F1 tốt nhất 0.696 nhưng false abstain 0.145).
+- Margin top1−top2 không tách tốt hơn: F1 tốt nhất 0.471 ở ngưỡng 0.64, margin 0.
 - Quét lại: `uv run python scripts/tune_abstain.py`.
 
-### 5.6 Abstain end-to-end (33 âm + 83 dương)
+### 5.6 Abstain end-to-end (33 âm + 122 dương)
 
-Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng dense + LLM tự từ chối.
+Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng dense + LLM tự từ chối (gold 155 câu).
 
 | nhóm câu âm | bị chặn | tổng   | tỉ lệ     |
 | ----------- | ------- | ------ | --------- |
@@ -196,24 +207,25 @@ Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng de
 | tiền đề sai | 6       | 6      | 1.00      |
 | **tổng**    | **25**  | **33** | **0.758** |
 
-- **False refusal 2/83 = 2.4%** (`g064` weak_match, `g113` llm_empty); citation_rate 1.00.
-- Lý do chặn: `llm_empty` 23, `weak_match` 4.
+- **False refusal 4/122 = 3.3%**: `g064` weak_match; `g113`, `g119`, `g164` LLM từ chối;
+  citation_rate 1.00.
+- Lý do chặn: `llm_empty` 25, `weak_match` 4.
 - 8 câu lọt: 7 câu "cùng chủ đề" (GDP, Thủ tướng, sinh viên ĐHQG, nhiệt độ tháng 7, nước biển 2100,
   Paris 2015, Luật Đất đai) và `u083` (đăng ký kết hôn có yếu tố nước ngoài).
-- `u083` ban đầu timeout 60s (`llm_error`); chạy lại với `RAGCORE_LLM_TIMEOUT=300` thì LLM trả lời →
-  tính là không chặn.
-- Trước/sau: 21 tài liệu 0.848 (chặn nhầm 3.6%) → 99 tài liệu **0.758** (chặn nhầm 2.4%). Kho lớn
-  hơn làm câu âm khó tách hơn; ngưỡng dense chỉ còn 0.09, lớp LLM gánh phần lớn.
+- 10 câu pháp lý mới timeout 60s (`llm_error`) với context dài; chạy lại với
+  `RAGCORE_LLM_TIMEOUT=300` thì LLM trả lời hết → không tính là chặn.
+- Trước/sau: 21 tài liệu 0.848 (chặn nhầm 3.6%) → 99 tài liệu **0.758** (chặn nhầm 3.3% khi gold 155
+  câu). Kho lớn hơn làm câu âm khó tách hơn; ngưỡng dense chỉ còn 0.09, lớp LLM gánh phần lớn.
 - Muốn cao hơn phải kiểm chứng entailment theo từng vế câu hỏi, không phải chỉnh ngưỡng.
 - Chạy: `uv run python scripts/eval_answer.py` (resume, ghi từng câu); chi tiết
   `data/rag-core/answer_eval.json`.
 
 ## 6. Giới hạn (đọc trước khi trích số)
 
-- Gold **tự sinh** từ chunk; 22 câu đã duyệt bỏ nhưng phần còn lại chưa đọc từng câu.
-- 10 câu ngoài phạm vi (3 ở test) không đủ để chốt ngưỡng `weak_match`.
-- Câu hỏi tập trung ở trang 1–3; trang 4+ của Wikipedia chưa có câu.
-- Chỉ 10/83 câu có `section_path` thật; phần lớn chỉ kiểm tra đúng tài liệu/trang.
+- Gold **tự sinh** từ chunk; 34 câu đã duyệt bỏ nhưng phần còn lại chưa đọc từng câu.
+- 33 câu ngoài phạm vi (14 ở test) chưa phủ hết mọi kiểu câu ngoài phạm vi.
+- Câu hỏi vẫn tập trung ở trang 1–3 (88/122 câu); trang sâu của các luật dài ít câu.
+- Chỉ 26/122 câu có `section_path` thật; phần lớn chỉ kiểm tra đúng tài liệu/trang.
 - Không dùng bộ này để **tune hàng loạt** tham số.
 
 ## 7. Kiểm chứng

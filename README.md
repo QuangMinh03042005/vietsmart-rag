@@ -109,18 +109,21 @@ câu hỏi ─ embedder ─ index.py (BM25 + cosine + RRF) ─┴─ rag.py ─ 
 Docs từng module: `docs/rag-core/` (index, pdf, markdown, chunker, embedder, search, store, eval,
 answer, api).
 
-## Số liệu thực đo (7 PDF QĐ-UBND TP.HCM, 98 chunk, CPU)
+## Số liệu thực đo (99 tài liệu / 5.847 chunk, CPU)
 
-| Chỉ số                                          | Giá trị                                                                      |
-| ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| Ingest lần đầu / lần sau                        | 14.7s / 0.0s (bỏ qua theo sha256)                                            |
-| DB sau ingest                                   | 1.07 MB                                                                      |
-| Search từ DB                                    | 6.1s lần đầu (phần lớn là nạp bge-m3), ~0.03–0.05s/truy vấn khi model đã nạp |
-| Eval 21 câu (18 trả lời được + 3 ngoài phạm vi) | Recall@1 1.00, MRR 1.000, abstain 0.00                                       |
-| Ask với qwen3:4b                                | 26.8s/lượt (CLI, gồm nạp model), trả lời đúng Điều 16/17                     |
-| Test                                            | 115 passed, ruff sạch                                                        |
+| Chỉ số                                                  | Giá trị                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Corpus eval                                             | 99 tài liệu (42 Wikipedia + 57 PDF pháp lý), 5.847 chunk, DB 44 MB             |
+| Ingest bổ sung 91 file                                  | 92,5 phút (thêm 78 tài liệu, 3 PDF scan bị loại)                               |
+| Ingest lại 50 PDF (đổi tiêu đề)                         | 58,5 phút                                                                      |
+| Search từ DB                                            | ~6s lần đầu (phần lớn là nạp bge-m3), ~0.03–0.05s/truy vấn khi model đã nạp    |
+| Eval gold 155 câu (122 trả lời được + 33 ngoài phạm vi) | Recall@1 0.877, Recall@5 0.959, Recall@10 0.967, MRR 0.912, citation_hit 0.951 |
+| Abstain                                                 | dense 0.5: 0.091; end-to-end (dense + LLM): 0.758; false refusal 3.3%          |
+| Ask với qwen3:4b                                        | ~10–20s/lượt; 10/122 câu pháp lý dài cần timeout 300s                          |
+| Test                                                    | 117 passed, ruff sạch                                                          |
+| OCR synthetic (Surya)                                   | CER 0.29%, ~111s/trang trên CPU                                                |
 
-Các số này đo trên **bộ câu hỏi tự soạn, corpus nhỏ** — không phải benchmark.
+Các số này đo trên **gold tự sinh + lọc tay một phần, corpus công khai** — không phải benchmark.
 
 ## Log
 

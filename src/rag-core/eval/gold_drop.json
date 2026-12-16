@@ -20,5 +20,17 @@
   "g092": "đáp án là danh sách lĩnh vực rời, lệch câu hỏi",
   "g098": "lệch mốc thời gian (\"Đến ngày\" thay vì ngày ban hành)",
   "g106": "đáp án là mệnh đề cụt, không phải lý do",
-  "g107": "trùng g070; cấu trúc câu hỏi lỗi (\"Tháng 12 năm nào là tháng...\")"
+  "g107": "trùng g070; cấu trúc câu hỏi lỗi (\"Tháng 12 năm nào là tháng...\")",
+  "g126": "câu hỏi về trang lưu trữ web (meta), đáp án là tên trang tiếng Anh",
+  "g128": "đáp án dính mã bảng (DICD-10...)",
+  "g129": "câu hỏi thời sự 'hiện nay', trùng nội dung câu âm u088",
+  "g131": "đáp án là món ăn (phở, bánh mì), không phải đồ uống",
+  "g135": "đáp án là mệnh đề cụt, dịch máy",
+  "g136": "đáp án vòng vo, không trả lời mô hình nào",
+  "g138": "câu hỏi về ngày lưu trữ trang web (meta)",
+  "g140": "đáp án là đoạn rời, không nêu lĩnh vực",
+  "g141": "đáp án dính danh sách bảng (Hoa KỳPhápBnF...)",
+  "g143": "hỏi loại hợp đồng nhưng đáp án là mô tả, không nêu tên",
+  "g151": "câu hỏi quá chung ('Quốc hội đã ban hành luật gì?')",
+  "g157": "đáp án lệch câu hỏi (Điều 8 là thẩm quyền đăng ký, không phải quyền của cá nhân)"
 }

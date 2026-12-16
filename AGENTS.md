@@ -124,7 +124,8 @@ src/rag-core/
                     test_dump.py  test_index.py  test_embedcache.py  test_eval.py
                     test_store.py  test_commands.py  test_rag.py  test_llm.py
                     test_api.py  conftest.py
-  eval/            questions.json
+  eval/            questions.json  gold_v2.json  negatives.json  gold_drop.json
+                    sources.json
 ```
 
 Docs: `docs/rag-core/` (13 file: index, pdf, markdown, chunker, embedder, search, store, eval,

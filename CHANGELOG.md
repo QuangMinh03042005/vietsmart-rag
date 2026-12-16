@@ -4,31 +4,38 @@ Mọi thay đổi đáng chú ý của repo ghi ở đây. Định dạng theo
 [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh version theo SemVer. Mỗi bản ghi chia
 mục: Added, Changed, Fixed, Removed, Security.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-17
 
 ### Added
 
 - Reader **PPTX, HTML, Markdown, CSV, TXT, EML** (cùng hợp đồng `PageText`), mở rộng upload API và
-  `collect_documents`.
-- `scripts/fetch_corpus.py` (Wikipedia + URL manifest) và `scripts/make_gold.py` (sinh câu hỏi bằng
-  LLM + validate `answer_contains`).
-- Eval thêm `answer_contains`, `split`, `domain`, `difficulty`, metric `citation_hit`; CLI có
-  `--split`/`--domain`.
-- `scripts/plot_eval.py` vẽ 4 biểu đồ vào `docs/rag-core/figures/`.
-- `scripts/annotate_gold.py` gán `domain`/`difficulty`; `filter_gold.py --drop-file` bỏ câu đã duyệt
-  tay theo `eval/gold_drop.json`.
-- Corpus eval công khai 21 tài liệu / 1.039 chunk; gold 116 câu (83 trả lời được + 33 ngoài phạm vi,
-  đã bỏ 22 câu sai/trùng).
-- Bộ câu âm 3 nhóm (thời sự, cùng chủ đề, tiền đề sai) + `scripts/tune_abstain.py` quét ngưỡng;
-  metric `false_abstain`, `abstain_by_category`. `WEAK_MATCH_DENSE` 0.35 → 0.5 (chặn ~30% câu âm, 0%
-  câu dương).
-- `scripts/eval_answer.py` đo abstain end-to-end: **0.848** trên 33 câu âm, false refusal 3.6% trên
-  83 câu dương (dense 0.5 + LLM tự trả `KHÔNG_TÌM_THẤY`); có resume, ghi từng câu.
-- `scripts/fetch_corpus.py` retry/backoff khi Wikipedia trả 429; `eval/sources.json` 53 nguồn PDF
-  Công báo Chính phủ.
-- Mở rộng corpus 21 → **99 tài liệu** (42 Wikipedia + 57 PDF), 1.039 → **5.847 chunk**. Cùng 116 câu
-  gold: Recall@1 0.904, Recall@5 0.976, Recall@10 0.976, MRR 0.931, citation_hit 0.964; abstain
-  end-to-end 0.758 (false refusal 2.4%), dense 0.5 chỉ còn 0.091.
+  `collect_documents` (quét đệ quy).
+- `scripts/fetch_corpus.py` tải Wikipedia + PDF theo `sources.json` (retry/backoff khi gặp 429);
+  `scripts/retitle_pdfs.py` đổi tên PDF theo tiêu đề; `eval/sources.json` 53 nguồn PDF Công báo.
+- `scripts/make_gold.py` sinh câu hỏi bằng LLM (validate `answer_contains`, lấy mẫu trải đều, bỏ
+  preamble "Căn cứ", `--doc`/`--page-min`/`--legal`, resume), `filter_gold.py` (`--drop-file`),
+  `annotate_gold.py` (domain/difficulty).
+- Eval thêm `answer_contains`, `split`, `domain`, `difficulty`, `category`, metric `citation_hit`,
+  `false_abstain`, `abstain_by_category`, `margin`; CLI có `--split`/`--domain`.
+- `scripts/tune_abstain.py` (quét ngưỡng + biểu đồ), `scripts/eval_answer.py` (abstain end-to-end,
+  resume), `scripts/plot_eval.py` (4 biểu đồ vào `docs/rag-core/figures/`).
+- Corpus eval công khai **99 tài liệu / 5.847 chunk** (42 Wikipedia + 57 PDF pháp lý); gold **155
+  câu** (122 trả lời được — pháp lý 36 — và 33 câu âm 3 nhóm); `eval/gold_drop.json` ghi 34 câu đã
+  duyệt bỏ.
+- Baseline: Recall@1 0.877, Recall@5 0.959, Recall@10 0.967, MRR 0.912, citation_hit 0.951; abstain
+  dense 0.5: 0.091; end-to-end (dense + LLM tự trả `KHÔNG_TÌM_THẤY`): 0.758, false refusal 3.3%.
+
+### Changed
+
+- `WEAK_MATCH_DENSE` 0.35 → **0.5** (trùng mặc định `answer_min_dense`).
+- PDF tải từ `sources.json` dùng tiêu đề văn bản làm tên file → `document.title` đúng tiếng Việt.
+- `make_gold` lấy mẫu trải đều trên tài liệu, ưu tiên tài liệu ít câu, bỏ trang đã có câu hỏi.
+- `annotate_gold` nhận diện văn bản pháp lý theo tiêu đề mới (Luật, Nghị định, Thông tư…).
+
+### Fixed
+
+- `make_gold` sinh trùng id khi `--resume` và tái dùng id đã bỏ; giờ né id trong `gold_drop.json`.
+- Chặn chunk bảng vượt `MAX_TABLE_CHARS` (trước tạo chunk 21k ký tự từ bảng Wikipedia).
 
 ## [0.2.0] - 2026-12-11
 

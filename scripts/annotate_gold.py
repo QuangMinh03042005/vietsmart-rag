@@ -12,7 +12,25 @@ import re
 import sys
 from pathlib import Path
 
-LEGAL = re.compile(r"^\d{4}-[A-ZĐ]+-UBND")
+_LEGAL_PREFIX = (
+    "Luật ",
+    "Bộ luật ",
+    "Nghị định ",
+    "Nghị quyết ",
+    "Thông tư ",
+    "Quyết định ",
+    "Văn bản hợp nhất ",
+    "Pháp lệnh ",
+    "Chỉ thị ",
+)
+
+
+def _is_legal(title: str) -> bool:
+    """Văn bản pháp lý: tiêu đề có số hiệu + loại văn bản, hoặc QĐ-UBND cũ."""
+    if re.match(r"^\d{4}-[A-ZĐ]+-UBND", title):
+        return True
+    return title.startswith(_LEGAL_PREFIX) and " số " in title
+
 
 DOMAIN_RULES: list[tuple[str, str]] = [
     ("COVID", "wiki-y-te"),
@@ -28,7 +46,7 @@ DOMAIN_RULES: list[tuple[str, str]] = [
 
 def _domain(title: str) -> str:
     """Domain suy từ tên tài liệu; mặc định là công nghệ."""
-    if LEGAL.match(title):
+    if _is_legal(title):
         return "pdf-phap-ly"
     for keyword, domain in DOMAIN_RULES:
         if keyword.lower() in title.lower():

@@ -97,12 +97,30 @@ def _evenly(items: list[Chunk], count: int) -> list[Chunk]:
     return [items[round(index * (len(items) - 1) / (count - 1))] for index in range(count)]
 
 
+_LEGAL_PREFIX = (
+    "Luật ",
+    "Bộ luật ",
+    "Nghị định ",
+    "Nghị quyết ",
+    "Thông tư ",
+    "Quyết định ",
+    "Văn bản hợp nhất ",
+    "Pháp lệnh ",
+    "Chỉ thị ",
+)
+
+
+def _is_legal(title: str) -> bool:
+    return title.startswith(_LEGAL_PREFIX) and " số " in title
+
+
 def _sample_chunks(
     store: Store,
     per_doc: int,
     doc_query: str = "",
     page_min: int = 0,
     existing: list[dict[str, object]] | None = None,
+    legal_only: bool = False,
 ) -> list[tuple[str, Chunk]]:
     chunks, _ = store.load_corpus()
     doc_counts: dict[str, int] = {}
@@ -117,6 +135,8 @@ def _sample_chunks(
     by_doc: dict[str, list[Chunk]] = {}
     for chunk in chunks:
         if doc_query and doc_query.lower() not in chunk.document.lower():
+            continue
+        if legal_only and not _is_legal(chunk.document):
             continue
         # bỏ trang đầu để sinh câu cho phần chưa được test
         if page_min and chunk.page_from < page_min:
@@ -145,6 +165,7 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true", help="giữ câu đã có trong file")
     parser.add_argument("--doc", default="", help="chỉ sinh từ tài liệu có tên chứa chuỗi này")
     parser.add_argument("--page-min", type=int, default=0, help="chỉ lấy chunk từ trang >= N")
+    parser.add_argument("--legal", action="store_true", help="chỉ sinh từ văn bản pháp lý PDF")
     args = parser.parse_args()
 
     existing: list[dict[str, object]] = []
@@ -157,7 +178,12 @@ def main() -> None:
     store = Store(settings.db_path)
     try:
         samples = _sample_chunks(
-            store, args.per_doc, args.doc, args.page_min, existing if args.resume else []
+            store,
+            args.per_doc,
+            args.doc,
+            args.page_min,
+            existing if args.resume else [],
+            args.legal,
         )
     finally:
         store.close()

@@ -25,12 +25,6 @@ def _bad(item: dict[str, object], drop_ids: dict[str, str]) -> bool:
         return True
     if answer and _norm(answer) in _norm(question):
         return True
-    answer_words = [word for word in re.findall(r"\w+", _norm(answer)) if len(word) > 1]
-    if len(answer_words) >= 3:
-        question_words = set(re.findall(r"\w+", _norm(question)))
-        overlap = sum(1 for word in answer_words if word in question_words)
-        if overlap / len(answer_words) >= 0.7:
-            return True
     return bool(len(question) < 12 or len(question) > 250)
 
 

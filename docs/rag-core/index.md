@@ -46,7 +46,7 @@ PDF
 | `rag_core/store.py`                                                         | SQLite: documents/chunks/vectors, thread-local  | [store.md](store.md)       |
 | `rag_core/rag.py`                                                           | retrieve → prompt → answer + citation           | [answer.md](answer.md)     |
 | `rag_core/llm.py`                                                           | client OpenAI-compatible, SSE tự parse          | [answer.md](answer.md)     |
-| `rag_core/eval.py`                                                          | Recall@k, MRR, abstain trên bộ câu hỏi viết tay | [eval.md](eval.md)         |
+| `rag_core/eval.py`                                                          | Recall@k, MRR, abstain, citation_hit trên gold  | [eval.md](eval.md)         |
 | `rag_core/ingest.py`                                                        | một lần ingest dùng chung CLI + API             | [store.md](store.md)       |
 | `rag_core/schemas.py`                                                       | pydantic model cho HTTP                         | [api.md](api.md)           |
 | `rag_core/service.py`                                                       | `Corpus` + snapshot nguyên tử cho API           | [api.md](api.md)           |
@@ -103,6 +103,8 @@ uv run rag-core --ingest data/raw/corpus
 uv run python scripts/make_gold.py --num 100
 uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --force
 uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
+uv run python scripts/tune_abstain.py       # quét ngưỡng weak_match + biểu đồ
+uv run python scripts/eval_answer.py        # abstain end-to-end (cần Ollama)
 uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10
 uv run python scripts/plot_eval.py          # biểu đồ → docs/rag-core/figures/
 
@@ -127,21 +129,21 @@ uv run ruff check src/rag-core
 
 Bộ dữ liệu: 7 PDF QĐ-UBND TP.HCM trong `data/raw/pdf`, tháng 12/2026.
 
-| Chỉ số                             | Giá trị                                                    |
-| ---------------------------------- | ---------------------------------------------------------- |
-| Tổng chunk                         | 98                                                         |
-| Quy chế 27 trang                   | 71 chunk, 26/26 Điều được nhận đúng                        |
-| Thời gian parse + chunk 7 file     | 11.7s                                                      |
-| Ký tự marker rác còn trong chunk   | 0                                                          |
-| Test                               | 115 passed, ruff sạch, basedpyright 0 lỗi                  |
-| Ingest 7 PDF lần đầu / lần sau     | 14.7s / 0.0s (bỏ qua theo sha256)                          |
-| `--ask` với Ollama qwen3:4b        | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17        |
-| SQLite sau ingest 7 PDF            | 7 tài liệu, 98 chunk, 1.07 MB                              |
-| Corpus evalu                       | 99 tài liệu, 5.847 chunk (42 Wikipedia + 57 PDF)           |
-| Eval gold_v2 (116 câu: 83 + 33 âm) | Recall@1 0.90, Recall@5 0.98, MRR 0.931, citation_hit 0.96 |
-| Abstain                            | dense 0.09, end-to-end 0.76, false refusal 2.4%            |
+| Chỉ số                              | Giá trị                                                    |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Tổng chunk                          | 98                                                         |
+| Quy chế 27 trang                    | 71 chunk, 26/26 Điều được nhận đúng                        |
+| Thời gian parse + chunk 7 file      | 11.7s                                                      |
+| Ký tự marker rác còn trong chunk    | 0                                                          |
+| Test                                | 117 passed, ruff sạch, basedpyright 0 lỗi                  |
+| Ingest 7 PDF lần đầu / lần sau      | 14.7s / 0.0s (bỏ qua theo sha256)                          |
+| `--ask` với Ollama qwen3:4b         | 26.8s/lượt (gồm nạp model), trả lời đúng Điều 16/17        |
+| SQLite sau ingest 7 PDF             | 7 tài liệu, 98 chunk, 1.07 MB                              |
+| Corpus evalu                        | 99 tài liệu, 5.847 chunk (42 Wikipedia + 57 PDF)           |
+| Eval gold_v2 (155 câu: 122 + 33 âm) | Recall@1 0.88, Recall@5 0.96, MRR 0.912, citation_hit 0.95 |
+| Abstain                             | dense 0.09, end-to-end 0.76, false refusal 3.3%            |
 
 ## 7. Chưa có (v3)
 
-Reranker, ANN, `doc_versions`, collections/multi-user, PPTX/CSV/HTML, Docker/CI, 2 cột/bảng trong
-scan, chữ viết tay.
+Reranker, ANN, `doc_versions`, collections/multi-user, Docker/CI, 2 cột/bảng trong scan, chữ viết
+tay, OCR cho PDF có trang scan.
