@@ -4,38 +4,51 @@ Mọi thay đổi đáng chú ý của repo ghi ở đây. Định dạng theo
 [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh version theo SemVer. Mỗi bản ghi chia
 mục: Added, Changed, Fixed, Removed, Security.
 
-## [0.3.0] - 2026-12-17
+## [0.4.0] - 2026-12-16
 
 ### Added
 
-- Reader **PPTX, HTML, Markdown, CSV, TXT, EML** (cùng hợp đồng `PageText`), mở rộng upload API và
-  `collect_documents` (quét đệ quy).
-- `scripts/fetch_corpus.py` tải Wikipedia + PDF theo `sources.json` (retry/backoff khi gặp 429);
-  `scripts/retitle_pdfs.py` đổi tên PDF theo tiêu đề; `eval/sources.json` 53 nguồn PDF Công báo.
-- `scripts/make_gold.py` sinh câu hỏi bằng LLM (validate `answer_contains`, lấy mẫu trải đều, bỏ
-  preamble "Căn cứ", `--doc`/`--page-min`/`--legal`, resume), `filter_gold.py` (`--drop-file`),
-  `annotate_gold.py` (domain/difficulty).
-- Eval thêm `answer_contains`, `split`, `domain`, `difficulty`, `category`, metric `citation_hit`,
-  `false_abstain`, `abstain_by_category`, `margin`; CLI có `--split`/`--domain`.
-- `scripts/tune_abstain.py` (quét ngưỡng + biểu đồ), `scripts/eval_answer.py` (abstain end-to-end,
-  resume), `scripts/plot_eval.py` (4 biểu đồ vào `docs/rag-core/figures/`).
-- Corpus eval công khai **99 tài liệu / 5.847 chunk** (42 Wikipedia + 57 PDF pháp lý); gold **155
-  câu** (122 trả lời được — pháp lý 36 — và 33 câu âm 3 nhóm); `eval/gold_drop.json` ghi 34 câu đã
-  duyệt bỏ.
-- Baseline: Recall@1 0.877, Recall@5 0.959, Recall@10 0.967, MRR 0.912, citation_hit 0.951; abstain
-  dense 0.5: 0.091; end-to-end (dense + LLM tự trả `KHÔNG_TÌM_THẤY`): 0.758, false refusal 3.3%.
+- `scripts/eval_answer.py`: eval end-to-end câu trả lời — lưu answer/citation/latency, resume theo
+  id, `--split`, `--judge` bằng LLM local; thêm metric `cited_doc_hit`, `answer_contains_rate`,
+  `judge_correct_rate`, `llm_error_rate`, latency p50/p95.
+- `eval/gold_v3.json`: **193 câu** (145 dương + 48 âm; dev 123/test 70), thêm 23 câu dương khó
+  (trang ≥ 4, 19 viết tay + 4 tự sinh) và 15 câu âm "cùng chủ đề" mới; `gold_v2.json` giữ lại.
+- `rag_core/reranker.py`: CrossEncoder tuỳ chọn (`RAGCORE_RERANK_MODEL`, `RAGCORE_RERANK_TOP_N`,
+  `RAGCORE_ANSWER_MIN_RERANK`); `SearchHit.score_rerank` trong API/CLI; mặc định tắt (spike dev:
+  small R@1 0.860 vs baseline 0.850, ~2,8s/20 cặp; bge-v2-m3 ~31s/20 cặp).
+- `llm.py`: retry/backoff cho 408/429/5xx/lỗi mạng theo `RAGCORE_LLM_MAX_RETRIES` (mặc định 2);
+  stream chỉ retry trước khi phát delta; `answer_stream` phát event `error` khi LLM lỗi.
+- `rag.cited_indices()`; `plot_eval.py` vẽ thêm `answer_metrics.png` khi có answer eval mới.
 
 ### Changed
 
-- `WEAK_MATCH_DENSE` 0.35 → **0.5** (trùng mặc định `answer_min_dense`).
-- PDF tải từ `sources.json` dùng tiêu đề văn bản làm tên file → `document.title` đúng tiếng Việt.
-- `make_gold` lấy mẫu trải đều trên tài liệu, ưu tiên tài liệu ít câu, bỏ trang đã có câu hỏi.
-- `annotate_gold` nhận diện văn bản pháp lý theo tiêu đề mới (Luật, Nghị định, Thông tư…).
+- `RAGCORE_LLM_TIMEOUT` mặc định 60 → **120s** (câu pháp lý dài vẫn đặt 300s); thêm cấu hình
+  `RAGCORE_LLM_MAX_RETRIES`, `RAGCORE_RERANK_*`, `RAGCORE_ANSWER_MIN_RERANK`.
+- `eval.py` thêm `recall_at_10` vào report, `top_rerank`; khi reranker bật, dense của tập ứng viên
+  lớn nhất được dùng cho cờ `weak_match`.
+- `tune_abstain.py` có `--split` và quét thêm ngưỡng rerank; mặc định gold chuyển sang
+  `gold_v3.json` ở các script eval.
+- `make_gold.py` ghi kết quả tăng dần theo từng câu (resume an toàn); sửa `_evenly` khi
+  `--per-doc 1`.
 
 ### Fixed
 
-- `make_gold` sinh trùng id khi `--resume` và tái dùng id đã bỏ; giờ né id trong `gold_drop.json`.
-- Chặn chunk bảng vượt `MAX_TABLE_CHARS` (trước tạo chunk 21k ký tự từ bảng Wikipedia).
+- `make_gold.py` không còn chia 0 với `--per-doc 1`; `gold_drop.json` thêm lý do bỏ câu `g174`.
+- Kết quả retrieval cập nhật trên gold_v3: all R@1 0.848 / R@5 0.959 / MRR 0.894 / citation_hit
+  0.959; hard subset R@1 0.696 / R@10 1.000; dense abstain 0.125.
+
+## [0.3.0] - 2026-12-17
+
+Tóm tắt (bản đầy đủ: `git show v0.3.0:CHANGELOG.md`): corpus 99 tài liệu, gold 155 câu, eval
+retrieval + abstain, reader mở rộng, biểu đồ.
+
+- Reader **PPTX, HTML, Markdown, CSV, TXT, EML**; corpus 99 tài liệu / 5.847 chunk (42 Wikipedia +
+  57 PDF); gold 155 câu + negatives + `gold_drop.json`.
+- Script sinh/eval: `fetch_corpus.py`, `make_gold.py`, `filter_gold.py`, `annotate_gold.py`,
+  `tune_abstain.py`, `eval_answer.py`, `plot_eval.py`.
+- Eval thêm `answer_contains`, `split`, `domain`, `difficulty`, `citation_hit`, `false_abstain`;
+  `WEAK_MATCH_DENSE` 0.35 → 0.5.
+- Biểu đồ trong `docs/rag-core/figures/`; sửa trùng id khi resume gold và chặn bảng > 6000 ký tự.
 
 ## [0.2.0] - 2026-12-11
 
@@ -73,11 +86,3 @@ answer có trích dẫn; CLI + FastAPI.
 ### Changed
 
 - BM25 weight 0.7 → 0.5 sau eval; `Chunk` thêm `document`/`document_id`.
-
-## Quy trình cập nhật
-
-1. Thay đổi hành vi → thêm bullet vào mục `[Unreleased]`.
-2. Khi phát hành: đổi `[Unreleased]` thành `[x.y.z] - YYYY-MM-DD`, tăng `version` trong
-   `src/rag-core/pyproject.toml`, `uv lock`, commit, rồi tạo tag `vX.Y.Z`.
-3. Chỉ ghi việc đã xong; kế hoạch tương lai để trong README. Bản cũ hơn 1 bản được nén còn 3–4
-   bullet (bản đầy đủ xem qua `git show vX.Y.Z:CHANGELOG.md`).

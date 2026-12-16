@@ -1,4 +1,4 @@
-# index.py + embedcache.py — tìm kiếm hybrid
+# index.py + embedcache.py + reranker.py — tìm kiếm hybrid
 
 File đặt tên `search.md` để không trùng `index.md`.
 
@@ -6,6 +6,7 @@ File đặt tên `search.md` để không trùng `index.md`.
 
 `index.py`: `ChunkIndex` dựng chỉ mục **trong RAM** từ `list[Chunk]` + ma trận vector; `search()`
 trả `SearchHit` đã xếp hạng kèm điểm từng nhánh. `embedcache.py`: cache vector trên đĩa.
+`reranker.py`: CrossEncoder tuỳ chọn, chấm lại `top_n` ứng viên RRF và trả `score_rerank`.
 
 ## 2. BM25 (tự viết)
 
@@ -32,13 +33,25 @@ chunk ~900 ký tự nên chưa cần chỉnh.
   `data/rag-core/embeddings.npz` (`keys` + `vectors`), lần sau chỉ embed phần thiếu. Đổi model/độ
   chiều → bỏ cache, embed lại; sửa chunker → key đổi, chunk đó tự embed lại (entry cũ nằm lại tới
   khi xoá tay).
-- `dense < 0.5` → `weak_match=True` (trùng `answer_min_dense`); search không chặn, bước answer dùng
-  cờ này để từ chối thay vì gọi LLM. Ngưỡng chọn từ gold 155 câu ([eval.md](eval.md) mục 4.1): 0.5
-  chặn ~9% câu âm, 0.8% câu dương; 0.55 chặn 33% nhưng 7,4% câu dương bị chặn nhầm; margin top1−top2
-  không tách tốt hơn.
+- `dense < 0.5` → `weak_match=True` (trùng `answer_min_dense`); khi reranker bật, cờ này xét dense
+  lớn nhất trong tập ứng viên trước rerank. Search không chặn, bước answer dùng cờ này để từ chối
+  thay vì gọi LLM. Ngưỡng chọn từ gold ([eval.md](eval.md) mục 4.1): 0.5 chặn ~9% câu âm, 0.8% câu
+  dương; 0.55 chặn 33% nhưng 7,4% câu dương bị chặn nhầm; margin top1−top2 không tách tốt hơn.
 
-## 5. Hạn chế & kiểm chứng
+## 5. Reranker tuỳ chọn
 
-Một tầng retrieval, chưa reranker/ANN; index nằm RAM, dựng lại mỗi lần reload.
+- `RAGCORE_RERANK_MODEL` rỗng = tắt (mặc định); đặt tên model CrossEncoder để bật; lấy
+  `max(top_k, RAGCORE_RERANK_TOP_N)` ứng viên RRF rồi rerank theo `build_embed_text`. `SearchHit`
+  thêm `score_rerank` (None khi tắt); API/CLI vẫn tương thích. `RAGCORE_ANSWER_MIN_RERANK` (rỗng =
+  tắt) thêm ngưỡng từ chối theo `score_rerank` trong `rag.answer`.
+- Spike trên dev (gold_v2 99 câu, baseline R@1 0.850 / R@5 0.950 / MRR 0.893):
+  `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` cho R@1 0.860 / R@5 0.950 / MRR 0.893, ~2,8s/20 cặp
+  CPU; `BAAI/bge-reranker-v2-m3` ~31s/20 cặp CPU nên không khả thi, chưa eval đầy đủ.
+- Gate bật mặc định (cần +≥0.02 R@1 hoặc MRR và p50 retrieval ≤2s) **không đạt** → reranker giữ
+  opt-in; tune ngưỡng bằng `scripts/tune_abstain.py --split dev`.
+
+## 6. Hạn chế & kiểm chứng
+
+Chưa có reranker mặc định/ANN; index nằm RAM, dựng lại mỗi lần reload.
 `uv run rag-core --search "..." --top-k 5` (cần `--ingest`; lệnh khác [index.md](index.md) mục 4);
-`uv run pytest src/rag-core/tests/test_index.py src/rag-core/tests/test_embedcache.py -q`.
+`uv run pytest src/rag-core/tests -q -k "index or embedcache or reranker"`.

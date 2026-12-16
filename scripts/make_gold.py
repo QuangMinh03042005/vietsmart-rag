@@ -18,7 +18,7 @@ from rag_core.eval import looks_like_meta_question
 from rag_core.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUT = ROOT / "src" / "rag-core" / "eval" / "gold_v2.json"
+DEFAULT_OUT = ROOT / "src" / "rag-core" / "eval" / "gold_v3.json"
 MIN_CHARS = 250
 MAX_CHARS = 1400
 
@@ -94,6 +94,8 @@ def _evenly(items: list[Chunk], count: int) -> list[Chunk]:
         return []
     if count >= len(items):
         return items
+    if count == 1:
+        return [items[len(items) // 2]]
     return [items[round(index * (len(items) - 1) / (count - 1))] for index in range(count)]
 
 
@@ -228,6 +230,8 @@ def main() -> None:
             }
         )
         print(f"[{len(rows)}] {item['question']}  ->  {item['answer']}", flush=True)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # câu âm chia đều dev/test để đo abstain trên cả hai
     negatives = [item for item in _load_negatives() if item["question"] not in seen]

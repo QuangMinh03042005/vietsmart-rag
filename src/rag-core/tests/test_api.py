@@ -116,6 +116,7 @@ def test_search_returns_hits(client: TestClient) -> None:
     assert hits
     assert hits[0]["document"] == "a"
     assert hits[0]["section_path"].startswith("Điều 1")
+    assert "score_rerank" in hits[0]
 
 
 def test_chat_returns_answer_and_citation(

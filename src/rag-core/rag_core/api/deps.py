@@ -44,6 +44,7 @@ def hit_out(hit: SearchHit) -> dict[str, Any]:
         "score_fused": round(hit.score_fused, 6),
         "score_dense": round(hit.score_dense, 4),
         "score_bm25": round(hit.score_bm25, 4),
+        "score_rerank": (round(hit.score_rerank, 4) if hit.score_rerank is not None else None),
         "weak_match": hit.weak_match,
         "document": chunk.document,
         "document_id": chunk.document_id,

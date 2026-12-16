@@ -9,9 +9,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
+from rag_core.reranker import search_with_rerank
 
 if TYPE_CHECKING:
     from rag_core.embedder import EmbedderLike
+    from rag_core.reranker import RerankerLike
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +41,7 @@ class QuestionResult:
     weak_match: bool
     answer_hit: bool | None = None
     top2_dense: float = 0.0
+    top_rerank: float | None = None
 
     @property
     def margin(self) -> float:
@@ -188,22 +191,27 @@ def evaluate(
     top_k: int = 10,
     dense_weight: float = DENSE_WEIGHT,
     bm25_weight: float = BM25_WEIGHT,
+    reranker: "RerankerLike | None" = None,
 ) -> EvalReport:
     """Chạy toàn bộ câu hỏi và trả báo cáo."""
     results: list[QuestionResult] = []
     for question in questions:
         vector = embedder.embed([question.question])[0]
-        hits = index.search(
+        hits = search_with_rerank(
+            index,
             question.question,
             vector,
             top_k=top_k,
             dense_weight=dense_weight,
             bm25_weight=bm25_weight,
+            reranker=reranker,
         )
         rank = None
         if question.answerable:
             rank = next((hit.rank for hit in hits if is_relevant(hit, question)), None)
         top = hits[0] if hits else None
+        evidence_dense = max((hit.score_dense for hit in hits), default=0.0)
+        top_dense = evidence_dense if reranker is not None else (top.score_dense if top else 0.0)
         top2_dense = hits[1].score_dense if len(hits) > 1 else 0.0
         answer_hit: bool | None = None
         needle = (question.answer_contains or "").strip().lower()
@@ -215,10 +223,11 @@ def evaluate(
                 rank=rank,
                 top_doc=top.chunk.document if top else "",
                 top_section=top.chunk.section_path if top else "",
-                top_dense=top.score_dense if top else 0.0,
+                top_dense=top_dense,
                 weak_match=top.weak_match if top else True,
                 answer_hit=answer_hit,
                 top2_dense=top2_dense,
+                top_rerank=top.score_rerank if top else None,
             )
         )
     return EvalReport(tuple(results), top_k, dense_weight, bm25_weight)
@@ -236,7 +245,8 @@ def format_report(report: EvalReport) -> str:
         [
             "",
             f"Recall@1={report.recall_at(1):.2f}  Recall@5={report.recall_at(5):.2f}  "
-            f"MRR={report.mrr():.3f}  abstain={report.abstain_rate():.2f}  "
+            f"Recall@10={report.recall_at(10):.2f}  MRR={report.mrr():.3f}  "
+            f"abstain={report.abstain_rate():.2f}  "
             f"citation_hit={report.citation_precision():.2f}",
         ]
     )
@@ -255,6 +265,7 @@ def save_report(report: EvalReport, path: Path) -> None:
         "metrics": {
             "recall_at_1": report.recall_at(1),
             "recall_at_5": report.recall_at(5),
+            "recall_at_10": report.recall_at(10),
             "mrr": report.mrr(),
             "abstain_rate": report.abstain_rate(),
             "false_abstain_rate": report.false_abstain_rate(),
@@ -270,6 +281,7 @@ def save_report(report: EvalReport, path: Path) -> None:
                 "top_section": item.top_section,
                 "top_dense": round(item.top_dense, 4),
                 "margin": round(item.margin, 4),
+                "top_rerank": (round(item.top_rerank, 4) if item.top_rerank is not None else None),
                 "category": item.question.category,
                 "weak_match": item.weak_match,
                 "answer_hit": item.answer_hit,

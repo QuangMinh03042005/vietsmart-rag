@@ -1,6 +1,7 @@
 """Test prompt, từ chối và citation của tầng answer (không gọi LLM thật)."""
 
 import logging
+from collections.abc import Iterator, Sequence
 
 import numpy as np
 import pytest
@@ -213,3 +214,68 @@ def test_answer_logs_refusal(caplog: pytest.LogCaptureFixture) -> None:
         rag.answer("câu hỏi", chunks, vectors, embedder=_FixedEmbedder())
 
     assert "refused=True reason=weak_match" in caplog.text
+
+
+class _FixedReranker:
+    def __init__(self, scores: list[float]) -> None:
+        self.scores = scores
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        return self.scores[: len(texts)]
+
+
+def test_answer_with_reranker_uses_max_dense_for_weak_gate() -> None:
+    chunks, vectors = _chunks()
+    result = rag.answer(
+        "thời hạn bảo vệ",
+        chunks,
+        vectors,
+        embedder=_FixedEmbedder(),
+        reranker=_FixedReranker([0.0, 1.0]),
+        chat_fn=lambda messages: "Theo Điều 17 [1].",
+    )
+    assert result.refused is False
+    assert result.hits[0].chunk.ordinal == 1
+    assert result.hits[0].score_rerank == 1.0
+    assert result.hits[0].weak_match is False
+
+
+def test_answer_refuses_when_below_min_rerank() -> None:
+    chunks, vectors = _chunks()
+    calls: list[list[dict[str, str]]] = []
+    result = rag.answer(
+        "thời hạn bảo vệ",
+        chunks,
+        vectors,
+        embedder=_FixedEmbedder(),
+        reranker=_FixedReranker([0.1, 0.2]),
+        min_rerank=0.5,
+        chat_fn=lambda messages: calls.append(messages) or "x [1]",
+    )
+    assert result.refused is True
+    assert result.reason == "weak_match"
+    assert calls == []
+
+
+def test_answer_stream_emits_error_event_on_llm_failure() -> None:
+    chunks, vectors = _chunks()
+
+    def failing(messages: list[dict[str, str]]) -> Iterator[str]:
+        raise llm.LlmError("không kết nối được")
+
+    events = list(
+        rag.answer_stream(
+            "thời hạn bảo vệ",
+            chunks,
+            vectors,
+            embedder=_FixedEmbedder(),
+            stream_fn=failing,
+        )
+    )
+    assert [event["type"] for event in events] == ["citations", "error", "done"]
+    assert events[1]["message"] == rag.LLM_ERROR_TEXT
+    assert events[-1] == {"type": "done", "refused": True, "reason": "llm_error"}
+
+
+def test_cited_indices_ignores_year_like_brackets() -> None:
+    assert rag.cited_indices("Theo [1] năm [2016] và [3].") == [1, 3]

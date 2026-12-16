@@ -1,85 +1,97 @@
-# eval.py — đánh giá chất lượng retrieval
+# eval.py — đánh giá chất lượng retrieval và câu trả lời
 
 ## 1. Bộ câu hỏi & metric
 
-- `eval/gold_v2.json`: bộ chính — **155 câu** (122 trả lời được + 33 câu âm), corpus 99 tài liệu.
-- `eval/questions.json`: 21 câu smoke cũ. `eval/negatives.json`: nguồn 33 câu âm (thời sự 10, cùng
-  chủ đề 17, tiền đề sai 6). `eval/gold_drop.json`: 34 câu đã duyệt bỏ + lý do.
+- `eval/gold_v3.json` (mặc định): **193 câu** — 145 trả lời được + 48 câu âm; chia sẵn dev 123
+  (97+26) / test 70 (48+22), corpus 99 tài liệu. `eval/gold_v2.json` (155 câu) giữ lại để so sánh
+  baseline v0.3.
+- Hard subset thêm vào v0.4: 23 câu dương trang ≥ 4 (19 viết tay + 4 tự sinh, nhiều câu có
+  `section_path` thật) và 15 câu âm "cùng chủ đề" mới.
+- `eval/questions.json`: 21 câu smoke cũ. `eval/negatives.json`: 48 câu âm (thời sự 10, cùng chủ đề
+  32, tiền đề sai 6). `eval/gold_drop.json`: 35 câu đã duyệt bỏ + lý do.
 - Mỗi câu: `id`, `question`, `expect_doc`, `expect_sections` hoặc `expect_pages` (khớp
   `section_path`/khoảng trang; trống thì chỉ cần đúng doc), `answer_contains` (cụm phải nằm trong
   chunk top-k; câu âm = `null`), `answerable`, `split` (`dev/test`), `domain` (theo tài liệu),
   `difficulty` (reason/date/number/fact), `category` (câu âm).
 
-Metric: **Recall@k** = câu dương có hit đúng trong top-k / tổng câu dương; **MRR** = trung bình
+Retrieval: **Recall@k** = câu dương có hit đúng trong top-k / tổng câu dương; **MRR** = trung bình
 `1/rank` hit đúng đầu tiên; **citation_hit** = câu có `answer_contains` trong top-k / câu có đáp án;
 **abstain** = câu âm bị `weak_match` / tổng câu âm; **false abstain** = câu dương bị `weak_match` /
-tổng câu dương; **abstain end-to-end** = câu âm bị `rag.answer` từ chối / tổng câu âm. Top-k eval =
-10; test là **holdout** — không chỉnh trọng số/ngưỡng trên test.
+tổng câu dương. Answer-level (`scripts/eval_answer.py`): **abstain_recall**, **false_refusal**,
+**citation_rate** (có citation), **cited_doc_hit** (có ít nhất một `[n]` trỏ chunk relevant),
+**answer_contains_rate** (cụm đáp án xuất hiện trong câu trả lời), **judge_correct_rate** (LLM judge
+local theo rubric correct/partial/incorrect), **llm_error_rate**, latency p50/p95. Top-k eval = 10;
+test là **holdout** — không chỉnh trọng số/ngưỡng trên test.
 
-## 2. Cách chạy
+## 2. Cách chạy retrieval
 
 ```powershell
-uv run rag-core --eval src/rag-core/eval/gold_v2.json --top-k 10 --show 0
-uv run rag-core --eval src/rag-core/eval/gold_v2.json --split test --top-k 10 --show 0
-uv run rag-core --eval src/rag-core/eval/gold_v2.json --split dev --domain pdf-phap-ly --show 0
+uv run rag-core --eval src/rag-core/eval/gold_v3.json --top-k 10 --show 0
+uv run rag-core --eval src/rag-core/eval/gold_v3.json --split test --top-k 10 --show 0
+uv run rag-core --eval src/rag-core/eval/gold_v3.json --split dev --domain pdf-phap-ly --show 0
 ```
 
 Cần `--ingest` trước; báo cáo JSON ở `data/rag-core/eval_report.json`.
 
-## 3. Tạo gold tự động
+## 3. Tạo gold tự động & answer eval
 
 ```powershell
 uv run python scripts/fetch_corpus.py --limit 46   # Wikipedia + PDF trong eval/sources.json
 uv run rag-core --ingest data/raw/corpus
-uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v2.json
-# bổ sung pháp lý: --resume --legal --num 156 (xem --help)
-uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json --drop-file src/rag-core/eval/gold_drop.json --force
-uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
+uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v3.json
+# bổ sung câu khó: --resume --legal --page-min 4 --per-doc 2 --num 195
+uv run python scripts/filter_gold.py src/rag-core/eval/gold_v3.json --drop-file src/rag-core/eval/gold_drop.json --force
+uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v3.json --force
+uv run python scripts/eval_answer.py --gold src/rag-core/eval/gold_v3.json --judge   # cần Ollama
 ```
 
-- `make_gold.py`: LLM sinh `{question, answer}`, validate answer nguyên văn trong chunk; lấy mẫu
-  trải đều, bỏ preamble ("Căn cứ" ≥ 3 lần) và trang đã có câu, ưu tiên tài liệu ít câu; `--doc`,
-  `--page-min`, `--legal`, `--resume`; id mới né id trong `gold_drop.json`.
-- `filter_gold.py`: bỏ câu meta/chứa đáp án/quá ngắn-dài; `--drop-file` bỏ câu đã duyệt tay.
-  `annotate_gold.py`: gán `domain`, `difficulty`. Câu sinh ra **phải duyệt tay**.
+- `make_gold.py`: LLM sinh `{question, answer}`, validate answer nguyên văn trong chunk; ghi tăng
+  dần từng câu, `--resume` chạy tiếp được; lấy mẫu trải đều, bỏ preamble ("Căn cứ" ≥ 3 lần) và trang
+  đã có câu; `--doc`, `--page-min`, `--legal`; id mới né `gold_drop.json`.
+- `filter_gold.py`: bỏ câu meta/chứa đáp án/quá ngắn-dài; `annotate_gold.py`: gán `domain`,
+  `difficulty`. Câu sinh ra **phải duyệt tay**.
+- `eval_answer.py`: chạy `rag.answer` theo split, lưu `data/rag-core/answer_eval.json`, resume theo
+  id, có `--judge` để chấm đáp án; `tune_abstain.py --split dev` quét ngưỡng dense/rerank;
+  `plot_eval.py` vẽ biểu đồ.
 
-## 4. Kết quả hiện tại (gold 155 câu, 99 tài liệu / 5.847 chunk)
+## 4. Kết quả hiện tại (gold_v3: 193 câu, 99 tài liệu / 5.847 chunk)
 
 | split        | R@1   | R@5   | R@10  | MRR   | citation_hit | abstain |
 | ------------ | ----- | ----- | ----- | ----- | ------------ | ------- |
-| all (122+33) | 0.877 | 0.959 | 0.967 | 0.912 | 0.951        | 0.091   |
-| dev (80+19)  | 0.850 | 0.950 | 0.963 | 0.893 | 0.938        | 0.105   |
-| test (42+14) | 0.929 | 0.976 | 0.976 | 0.948 | 0.976        | 0.071   |
+| all (145+48) | 0.848 | 0.959 | 0.972 | 0.894 | 0.959        | 0.125   |
+| dev (97+26)  | 0.804 | 0.948 | 0.969 | 0.865 | 0.948        | 0.115   |
+| test (48+22) | 0.938 | 0.979 | 0.979 | 0.955 | 0.979        | 0.136   |
 
-- Phân bố: pháp lý 36, công nghệ 41, y tế 10, giáo dục 10, địa lý 7…; fact 90, number 15, reason 11,
-  date 6; phủ 37 tài liệu. Lịch sử số liệu: `CHANGELOG.md`/git.
+- Hard subset (23 dương + 15 âm mới): R@1 0.696, R@5 0.957, R@10 1.000, MRR 0.800, citation_hit
+  1.000, abstain dense 0.200.
+- Phân bố gold_v3: pháp lý 59, công nghệ 41, y tế 10, giáo dục 10, địa lý 7…; fact 112, number 16,
+  reason 11, date 6; phủ 41 tài liệu. Lịch sử số liệu: `CHANGELOG.md`/git.
 - `citation_hit` cao vì câu sinh từ chính chunk — không thay thế đánh giá câu trả lời của LLM.
 
-### 4.1 Abstain
+### 4.1 Abstain & reranker
 
-Dense-only: 0.50 → chặn 0.091 câu âm / 0.008 câu dương; 0.55 → 0.333 / 0.074; 0.60 → 0.545 / 0.213.
-Chọn **0.5** (`WEAK_MATCH_DENSE` = mặc định `answer_min_dense`); margin top1−top2 không tách tốt
-hơn. End-to-end (`rag.answer`, top_k=5: ngưỡng dense + LLM tự trả `KHÔNG_TÌM_THẤY`): thời sự 9/10,
-cùng chủ đề 10/17, tiền đề sai 6/6 → **25/33 = 0.758**.
+Dense-only trên gold_v3 dev (`tune_abstain.py --split dev`): ngưỡng 0.54 tối ưu theo ràng buộc false
+abstain ≤ 5% (abstain 0.385 / false 0.031) nhưng chưa đo lại end-to-end toàn bộ nên giữ mặc định
+**0.5**; end-to-end v0.3 trên gold_v2: 0.758, false refusal 3,3% (xem `CHANGELOG.md`). Reranker
+spike trên gold_v2 dev: baseline R@1 0.850 / MRR 0.893; mmarco-mMiniLMv2 R@1 0.860, MRR 0.893
+(~2,8s/20 cặp CPU); bge-reranker-v2-m3 ~31s/20 cặp nên dừng. Gate không đạt → reranker mặc định tắt;
+chi tiết [search.md](search.md) mục 5.
 
-- **False refusal 4/122 = 3.3%** (`g064` weak_match; `g113`, `g119`, `g164` LLM từ chối);
-  citation_rate 1.00; lý do chặn: `llm_empty` 25, `weak_match` 4.
-- 10 câu pháp lý dài timeout 60s → chạy lại với `RAGCORE_LLM_TIMEOUT=300` thì trả lời hết.
-- 8 câu lọt đều "cùng chủ đề" (GDP, Thủ tướng, sinh viên ĐHQG, nhiệt độ, nước biển 2100, Paris 2015,
-  Luật Đất đai) + `u083`; muốn cao hơn phải kiểm tra entailment theo vế câu hỏi.
-- Chạy lại: `tune_abstain.py` → `data/rag-core/abstain_tuning.json`; `eval_answer.py` (resume) →
-  `data/rag-core/answer_eval.json`.
+### 4.2 Answer eval & biểu đồ
 
-### 4.2 Biểu đồ
-
-`docs/rag-core/figures/`: `eval_metrics.png` (metric theo split), `eval_rank.png` (hạng chunk đúng),
-`eval_per_doc.png` (Recall@1 theo tài liệu), `abstain_curve.png` (quét ngưỡng), `ocr_metrics.png`
-(CER/WER synthetic). Vẽ lại: `uv run python scripts/plot_eval.py`.
+`scripts/eval_answer.py` đã smoke 4 câu (2 dương + 2 âm, judge local): abstain_recall 1.0,
+false_refusal 0.0, citation_rate 1.0, cited_doc_hit 1.0, answer_contains_rate 1.0,
+judge_correct_rate 1.0 (2 câu judged), latency p50 66.4s / p95 76.0s. Chưa chạy full gold_v3 vì
+qwen3:4b CPU ~45–75s/câu (~2 giờ); khi chạy đủ ghi `data/rag-core/answer_eval.json` và vẽ
+`answer_metrics.png` bằng `plot_eval.py`. `docs/rag-core/figures/`: `eval_metrics.png`,
+`eval_rank.png`, `eval_per_doc.png`, `abstain_curve.png`, `ocr_metrics.png` (CER/WER synthetic); vẽ
+lại: `uv run python scripts/plot_eval.py`.
 
 ## 5. Giới hạn & kiểm chứng
 
-- Gold **tự sinh** từ chunk; 34 câu đã bỏ có chủ đích nhưng phần còn lại chưa đọc từng câu.
-- 33 câu âm (14 ở test) chưa phủ hết kiểu câu ngoài phạm vi.
-- Câu hỏi vẫn tập trung ở trang 1–3 (88/122 câu); chỉ 26/122 câu có `section_path` thật.
-- Không dùng bộ này để **tune hàng loạt** tham số;
-  `uv run pytest src/rag-core/tests/test_eval.py -q`
+- Gold **tự sinh** từ chunk + một phần viết tay; 35 câu đã bỏ có chủ đích, phần còn lại chưa đọc
+  từng câu. 48 câu âm chưa phủ hết kiểu câu ngoài phạm vi; 88/145 câu dương vẫn ở trang 1–3, 49/145
+  có `section_path` thật.
+- Chưa có báo cáo answer-level đầy đủ trên gold_v3 do chi phí chạy LLM local CPU; không dùng bộ này
+  để tune hàng loạt tham số.
+- Test: `uv run pytest src/rag-core/tests/test_eval.py -q`

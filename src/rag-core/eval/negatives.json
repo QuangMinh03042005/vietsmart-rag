@@ -130,5 +130,65 @@
   {
     "question": "Quyết định 6656/QĐ-UBND ngày 08.10.2026 bãi bỏ những văn bản nào?",
     "category": "tien-de-sai"
+  },
+  {
+    "question": "Theo Luật Hôn nhân và gia đình 2014, độ tuổi kết hôn tối thiểu của nam giới là bao nhiêu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Bộ luật Lao động 2019 quy định thời gian thử việc tối đa đối với người có trình độ đại học là bao lâu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Bảo hiểm xã hội 2024 quy định tuổi nghỉ hưu của lao động nam trong điều kiện bình thường là bao nhiêu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Đường sắt 2017 quy định tốc độ thiết kế tối đa của đường sắt quốc gia là bao nhiêu km/h?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Du lịch 2017 quy định thời hạn của giấy phép kinh doanh dịch vụ lữ hành nội địa là bao nhiêu năm?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Chứng khoán 2019 quy định vốn điều lệ tối thiểu của công ty chứng khoán là bao nhiêu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Thủy lợi 2017 quy định thời hạn của giấy phép khai thác nước mặt là bao nhiêu năm?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Điện lực 2004 quy định thời hạn giấy phép hoạt động điện lực là bao nhiêu năm?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Hàng không dân dụng Việt Nam 2006 quy định độ tuổi tối đa của phi công lái tàu bay chở khách là bao nhiêu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Giáo dục nghề nghiệp 2014 quy định thời gian đào tạo trình độ cao đẳng là bao nhiêu năm?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân quy định thời hạn xử lý yêu cầu xóa dữ liệu là bao lâu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Thông tư 22/2021/TT-BGDĐT quy định học sinh trung học cơ sở được đánh giá kết quả học tập theo mấy mức?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Quản lý thuế 2019 quy định thời hạn nộp thuế thu nhập cá nhân đối với thu nhập từ trúng thưởng là bao lâu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Cạnh tranh 2018 quy định ngưỡng thông báo tập trung kinh tế là bao nhiêu?",
+    "category": "cung-chu-de"
+  },
+  {
+    "question": "Luật Giáo dục đại học 2012 quy định thời hạn bổ nhiệm hiệu trưởng trường đại học công lập là bao nhiêu năm?",
+    "category": "cung-chu-de"
   }
 ]

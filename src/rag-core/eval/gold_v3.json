@@ -1,0 +1,2946 @@
+[
+  {
+    "id": "g003",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "date",
+    "question": "Khi nào Quyết định số 07/2026/QĐ-UBND có hiệu lực thi hành?",
+    "expect_doc": "4257-QĐ-UBND - liên quan QĐ 07.2026",
+    "expect_sections": [
+      "Điều 1. Đính chính Quyết định số 07/2026/QĐ-UBND ngày 10 tháng 02 năm 2026 của Ủy ban nhân dân Thành phố về phân cấp cho Ban Quản lý các Khu chế xuất và công nghiệp Thành phố Hồ Chí Minh cấp Giấy chứng nhận xuất xứ hàng hóa cho hàng hóa của các doanh nghiệp trong khu chế xuất, khu công nghiệp trên địa bàn Thành phố Hồ Chí Minh, cụ thể:"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "kể từ ngày 10 tháng 02 năm 2026 đến ngày 28 tháng 02 năm 2027",
+    "answerable": true
+  },
+  {
+    "id": "g004",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Nghị định nào sửa đổi, bổ sung Nghị định 78/2025/NĐ-CP?",
+    "expect_doc": "4844-QĐ-UBND ngày 04.08.2026",
+    "expect_sections": [
+      "4844-QĐ-UBND ngày 04.08.2026"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Nghị định số 187/2025/NĐ-CP",
+    "answerable": true
+  },
+  {
+    "id": "g006",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Sở Công Thương đề xuất bãi bỏ quyết định nào?",
+    "expect_doc": "4981-QĐ-UBND ngày 10.08.2026",
+    "expect_sections": [
+      "4981-QĐ-UBND ngày 10.08.2026"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Quyết định số 972/1999/QĐ-UB-KT ngày 12 tháng 02 năm 1999",
+    "answerable": true
+  },
+  {
+    "id": "g007",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Quy chế này điều chỉnh phạm vi nào?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương I - QUY ĐỊNH CHUNG > Điều 1. Phạm vi điều chỉnh"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "phạm vi quản lý của Ủy ban nhân dân Thành phố Hồ Chí Minh",
+    "answerable": true
+  },
+  {
+    "id": "g008",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ai là đối tượng được quy chế áp dụng?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương I - QUY ĐỊNH CHUNG > Điều 2. Đối tượng điều chỉnh"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Các sở, ban, ngành thuộc Ủy ban nhân dân Thành phố Hồ Chí Minh.",
+    "answerable": true
+  },
+  {
+    "id": "g009",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Hành vi nào bị cấm khi mang tài liệu bí mật ra khỏi nơi lưu giữ?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương I - QUY ĐỊNH CHUNG > Điều 4. Các hành vi bị nghiêm cấm trong bảo vệ bí mật nhà nước"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Mang tài liệu, vật chứa bí mật nhà nước ra khỏi nơi lưu giữ trái pháp luật.",
+    "answerable": true
+  },
+  {
+    "id": "g011",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Nghị định nào quy định chi tiết một số điều của Luật Giá?",
+    "expect_doc": "6918-QĐ-UBND ngày 19.10.2026",
+    "expect_sections": [
+      "6918-QĐ-UBND ngày 19.10.2026"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Nghị định số 85/2024/NĐ-CP ngày 10 tháng 7 năm 2024",
+    "answerable": true
+  },
+  {
+    "id": "g012",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Quyết định nào được bãi bỏ theo Quyết định số 6508?",
+    "expect_doc": "6508-QĐ-UBND ngày 01.10.2026",
+    "expect_sections": [
+      "6508-QĐ-UBND ngày 01.10.2026"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Quyết định số 16/2016/QĐ-UBND ngày 13 tháng 5 năm 2016",
+    "answerable": true
+  },
+  {
+    "id": "g013",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Nghị định nào quy định kiểm tra, rà soát, hệ thống hóa và xử lý văn bản quy phạm pháp luật?",
+    "expect_doc": "6508-QĐ-UBND ngày 01.10.2026",
+    "expect_sections": [
+      "6508-QĐ-UBND ngày 01.10.2026"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Nghị định số 79/2025/NĐ-CP ngày 01 tháng 4 năm 2025",
+    "answerable": true
+  },
+  {
+    "id": "g016",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "number",
+    "question": "Dữ liệu lớn cần bao nhiêu máy chủ để xử lý?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "hàng chục, hàng trăm, hoặc thậm chí hàng nghìn máy chủ",
+    "answerable": true
+  },
+  {
+    "id": "g017",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Dữ liệu lớn có thể được thu thập từ những dạng nào?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "từ văn bản, hình ảnh, âm thanh, video",
+    "answerable": true
+  },
+  {
+    "id": "g018",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Công ty nào là phát hành báo cáo lớn nhất về cơ sở dữ liệu?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "WinterCorp",
+    "answerable": true
+  },
+  {
+    "id": "g019",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "AI tạo sinh được ứng dụng trong lĩnh vực nào?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Nghệ thuật Âm thanh Âm nhạc",
+    "answerable": true
+  },
+  {
+    "id": "g020",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Mô hình perceptron có thể làm gì trong học máy?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "phân loại các mẫu đầu vào thông qua một quy tắc cập nhật trọng số đơn giản",
+    "answerable": true
+  },
+  {
+    "id": "g021",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Hệ thống chuyên gia và mùa đông AI có điểm gì nổi bật?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "chỉ thành công trong các lĩnh vực hẹp và không thể thích nghi với dữ liệu mới",
+    "answerable": true
+  },
+  {
+    "id": "g022",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Mạng thần kinh nhân tạo học được gì từ cấu trúc não người?",
+    "expect_doc": "Mạng nơ-ron nhân tạo",
+    "expect_sections": [
+      "Mạng nơ-ron nhân tạo"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "học cách biểu diễn thông tin phức tạp từ dữ liệu",
+    "answerable": true
+  },
+  {
+    "id": "g023",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Mạng thần kinh sâu được gọi là gì khi có hai lớp ẩn trở lên?",
+    "expect_doc": "Mạng nơ-ron nhân tạo",
+    "expect_sections": [
+      "Mạng nơ-ron nhân tạo"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "mạng thần kinh sâu (deep neural network)",
+    "answerable": true
+  },
+  {
+    "id": "g025",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Mạng tích chập đầu tiên được triển khai thực tế ở quy mô lớn là gì?",
+    "expect_doc": "Mạng nơ-ron nhân tạo",
+    "expect_sections": [
+      "Mạng nơ-ron nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Kiến trúc LeNet-5",
+    "answerable": true
+  },
+  {
+    "id": "g026",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Mạng hồi quy (RNN) có vấn đề gì khi xử lý chuỗi dữ liệu dài?",
+    "expect_doc": "Mạng nơ-ron nhân tạo",
+    "expect_sections": [
+      "Mạng nơ-ron nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "RNN chuẩn gặp vấn đề gradient biến mất khi chuỗi đầu vào dài",
+    "answerable": true
+  },
+  {
+    "id": "g028",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Thị giác máy tính cung cấp thông tin gì cho robot khi dò đường?",
+    "expect_doc": "Thị giác máy tính",
+    "expect_sections": [
+      "Thị giác máy tính"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "thông tin mức độ cao về môi trường và robot",
+    "answerable": true
+  },
+  {
+    "id": "g032",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Trí tuệ nhân tạo có thể thực hiện những nhiệm vụ nào?",
+    "expect_doc": "Trí tuệ nhân tạo",
+    "expect_sections": [
+      "Trí tuệ nhân tạo"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "học tập, suy luận, giải quyết vấn đề, nhận thức và đưa ra quyết định",
+    "answerable": true
+  },
+  {
+    "id": "g033",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Các công ty nào đang phát triển trí tuệ nhân tạo tổng quát?",
+    "expect_doc": "Trí tuệ nhân tạo",
+    "expect_sections": [
+      "Trí tuệ nhân tạo"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Một số công ty như OpenAI, Google DeepMind và Meta",
+    "answerable": true
+  },
+  {
+    "id": "g034",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Những phương pháp xử lý thông tin nào được phát triển trong giai đoạn 1980-1990?",
+    "expect_doc": "Trí tuệ nhân tạo",
+    "expect_sections": [
+      "Trí tuệ nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "các phương pháp xử lý thông tin không chắc chắn hoặc không đầy đủ",
+    "answerable": true
+  },
+  {
+    "id": "g036",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Máy tìm kiếm nào hiện nay hiểu được ngôn ngữ tự nhiên của con người?",
+    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
+    "expect_sections": [
+      "Xử lý ngôn ngữ tự nhiên"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "trang www.ask.com",
+    "answerable": true
+  },
+  {
+    "id": "g039",
+    "split": "dev",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
+    "question": "TP. HCM có dân số bao nhiêu năm 2024?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "hơn 14 triệu người",
+    "answerable": true
+  },
+  {
+    "id": "g041",
+    "split": "test",
+    "domain": "wiki-dia-ly",
+    "difficulty": "date",
+    "question": "Tên gọi 'Sài Gòn' xuất hiện lần đầu trong sử liệu người Việt vào năm nào?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "năm 1674",
+    "answerable": true
+  },
+  {
+    "id": "g042",
+    "split": "test",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
+    "question": "Thành phố Hồ Chí Minh cách Hà Nội bao nhiêu km theo đường bộ?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "1.730 km",
+    "answerable": true
+  },
+  {
+    "id": "g043",
+    "split": "test",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
+    "question": "Độ cao trung bình của các khu vực trung tâm TP.HCM là bao nhiêu?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "khoảng 5 tới 10 mét",
+    "answerable": true
+  },
+  {
+    "id": "g044",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
+    "question": "Ngôn ngữ chính của giáo dục tại Việt Nam là gì?",
+    "expect_doc": "Giáo dục Việt Nam",
+    "expect_sections": [
+      "Giáo dục Việt Nam"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Tiếng Việt",
+    "answerable": true
+  },
+  {
+    "id": "g045",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
+    "question": "Hiến pháp 1980 quy định gì về giáo dục?",
+    "expect_doc": "Giáo dục Việt Nam",
+    "expect_sections": [
+      "Giáo dục Việt Nam"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Sự nghiệp giáo dục do Nhà nước thống nhất quản lí.",
+    "answerable": true
+  },
+  {
+    "id": "g046",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
+    "question": "Hiến pháp 2013 đặt phát triển giáo dục ở vị trí nào?",
+    "expect_doc": "Giáo dục Việt Nam",
+    "expect_sections": [
+      "Giáo dục Việt Nam"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Phát triển giáo dục là quốc sách hàng đầu",
+    "answerable": true
+  },
+  {
+    "id": "g047",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "number",
+    "question": "Đại học Quốc gia Thành phố Hồ Chí Minh được xếp hạng thế giới bao nhiêu trên QS Rankings 2027?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Xếp hạng 182 Châu Á, hạng 801–850 các Đại học",
+    "answerable": true
+  },
+  {
+    "id": "g048",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
+    "question": "Giám đốc Đại học Quốc gia TP.HCM thuộc nhóm lãnh đạo nào?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "thuộc nhóm lãnh đạo bậc I (nhóm III)",
+    "answerable": true
+  },
+  {
+    "id": "g049",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "date",
+    "question": "Trường Đại học Tổng hợp Thành phố Hồ Chí Minh được thành lập năm nào?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Ngày 27 tháng 10 năm 1976",
+    "answerable": true
+  },
+  {
+    "id": "g050",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
+    "question": "Trường Đại học Khoa học được tách ra từ trường nào năm 1996?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Trường Đại học Tổng hợp Thành phố Hồ Chí Minh",
+    "answerable": true
+  },
+  {
+    "id": "g051",
+    "split": "test",
+    "domain": "wiki-giao-duc",
+    "difficulty": "date",
+    "question": "Trường Đại học Quốc tế (VNUHCM-IU) được thành lập năm nào?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Ngày 05 tháng 12 năm 2003",
+    "answerable": true
+  },
+  {
+    "id": "g052",
+    "split": "test",
+    "domain": "wiki-moi-truong",
+    "difficulty": "reason",
+    "question": "Nguyên nhân chính gây biến đổi khí hậu hiện nay là gì?",
+    "expect_doc": "Biến đổi khí hậu",
+    "expect_sections": [
+      "Biến đổi khí hậu"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "sự phát thải khí nhà kính, chủ yếu là CO₂ và methan",
+    "answerable": true
+  },
+  {
+    "id": "g053",
+    "split": "test",
+    "domain": "wiki-moi-truong",
+    "difficulty": "reason",
+    "question": "Tại sao các loài sinh vật ở vùng Bắc Cực bị nguy cơ tuyệt chủng?",
+    "expect_doc": "Biến đổi khí hậu",
+    "expect_sections": [
+      "Biến đổi khí hậu"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "do môi trường sống của chúng bị thay đổi và dần mất đi",
+    "answerable": true
+  },
+  {
+    "id": "g056",
+    "split": "dev",
+    "domain": "wiki-moi-truong",
+    "difficulty": "number",
+    "question": "Nhiệt độ bề mặt đang tăng bao nhiêu mỗi thập kỷ?",
+    "expect_doc": "Biến đổi khí hậu",
+    "expect_sections": [
+      "Biến đổi khí hậu"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "khoảng 0,2 °C (0,36 °F) mỗi thập kỷ",
+    "answerable": true
+  },
+  {
+    "id": "g057",
+    "split": "dev",
+    "domain": "wiki-giao-thong",
+    "difficulty": "reason",
+    "question": "Tại sao phần lớn các tuyến đường thủy nội địa ở Việt Nam có hướng Đông - Tây?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "hầu hết các con sông chính đều đổ từ hướng tây ra biển",
+    "answerable": true
+  },
+  {
+    "id": "g058",
+    "split": "dev",
+    "domain": "wiki-giao-thong",
+    "difficulty": "fact",
+    "question": "Tuyến đường sắt nào được xây dựng xong vào năm 1931?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Đường sắt Tháp Chàm – Đà Lạt",
+    "answerable": true
+  },
+  {
+    "id": "g059",
+    "split": "dev",
+    "domain": "wiki-giao-thong",
+    "difficulty": "fact",
+    "question": "Cầu Long Biên được xây dựng để phục vụ gì?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "phục vụ cho tuyến đường sắt nối Hà Nội với Hải Phòng",
+    "answerable": true
+  },
+  {
+    "id": "g060",
+    "split": "dev",
+    "domain": "wiki-giao-thong",
+    "difficulty": "number",
+    "question": "Năm 1905, Đông Dương có bao nhiêu chiếc ô tô?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "khoảng 6 chiếc ô tô",
+    "answerable": true
+  },
+  {
+    "id": "g062",
+    "split": "test",
+    "domain": "wiki-nang-luong",
+    "difficulty": "fact",
+    "question": "Năng lượng mặt trời ở bề mặt Trái Đất chủ yếu lan truyền qua khoảng nào?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "nhìn thấy được và cận hồng ngoại phạm vi",
+    "answerable": true
+  },
+  {
+    "id": "g064",
+    "split": "dev",
+    "domain": "wiki-nang-luong",
+    "difficulty": "reason",
+    "question": "Tại sao Hy Lạp và Trung Quốc lại chọn hướng phía nam cho tòa nhà?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "để cung cấp ánh sáng và sự ấm áp",
+    "answerable": true
+  },
+  {
+    "id": "g065",
+    "split": "dev",
+    "domain": "wiki-nong-nghiep",
+    "difficulty": "number",
+    "question": "Nông nghiệp Việt Nam đóng góp bao nhiêu phần trăm vào GDP?",
+    "expect_doc": "Nông nghiệp Việt Nam",
+    "expect_sections": [
+      "Nông nghiệp Việt Nam"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "chiếm 13,85% tổng sản phẩm trong nước",
+    "answerable": true
+  },
+  {
+    "id": "g067",
+    "split": "dev",
+    "domain": "wiki-nong-nghiep",
+    "difficulty": "reason",
+    "question": "Tại sao chính sách nông nghiệp từ 1976 đến 1980 lại thất bại?",
+    "expect_doc": "Nông nghiệp Việt Nam",
+    "expect_sections": [
+      "Nông nghiệp Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Các quan chức cao không có khả năng và còn thiếu nguồn cung cấp cho nông nghiệp",
+    "answerable": true
+  },
+  {
+    "id": "g069",
+    "split": "dev",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Các biến chứng của bệnh hô hấp cấp COVID-19 là gì?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Viêm phổi, ARDS, suy thận",
+    "answerable": true
+  },
+  {
+    "id": "g070",
+    "split": "dev",
+    "domain": "wiki-y-te",
+    "difficulty": "date",
+    "question": "Tháng nào là tháng phát hiện ca đầu tiên của SARS-CoV-2?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Tháng 12 2019",
+    "answerable": true
+  },
+  {
+    "id": "g071",
+    "split": "test",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Virus SARS-CoV-2 được phát hiện ở đâu?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "khu chợ lớn chuyên bán hải sản và động vật ở Vũ Hán",
+    "answerable": true
+  },
+  {
+    "id": "g072",
+    "split": "test",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Triệu chứng của virus ảnh hưởng đến đường hô hấp dưới là gì?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "sốt, ho, khó thở, đau cơ và mệt mỏi",
+    "answerable": true
+  },
+  {
+    "id": "g073",
+    "split": "test",
+    "domain": "wiki-y-te",
+    "difficulty": "reason",
+    "question": "Bệnh viêm phổi không rõ nguyên nhân được phát hiện ở đâu?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "thành phố Vũ Hán, thủ phủ của tỉnh Hồ Bắc, Trung Quốc",
+    "answerable": true
+  },
+  {
+    "id": "g074",
+    "split": "dev",
+    "domain": "wiki-y-te",
+    "difficulty": "date",
+    "question": "Việt Nam công bố dịch COVID-19 vào ngày nào?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "vào ngày 01/04/2020",
+    "answerable": true
+  },
+  {
+    "id": "g081",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Việc dùng trí tuệ nhân tạo để xâm phạm bí mật nhà nước có được phép không?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương I - QUY ĐỊNH CHUNG > Điều 4. Các hành vi bị nghiêm cấm trong bảo vệ bí mật nhà nước"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Sử dụng trí tuệ nhân tạo hoặc công nghệ mới để xâm phạm bí mật nhà nước",
+    "answerable": true
+  },
+  {
+    "id": "g082",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ai phải đề xuất xác định bí mật nhà nước khi tạo ra thông tin thuộc danh mục bí mật nhà nước?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "Người soạn thảo, tạo ra thông tin thuộc danh mục bí mật nhà nước",
+    "answerable": true
+  },
+  {
+    "id": "g083",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Teradata đã thêm những kiểu dữ liệu gì vào năm 2008?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Teradata đã thêm các kiểu dữ liệu phi cấu trúc bao gồm XML, JSON và Avro.",
+    "answerable": true
+  },
+  {
+    "id": "g084",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Hệ thống HPCC có mã nguồn mở dựa trên giấy phép nào?",
+    "expect_doc": "Dữ liệu lớn",
+    "expect_sections": [
+      "Dữ liệu lớn"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "dựa trên giấy phép Apache v2.0",
+    "answerable": true
+  },
+  {
+    "id": "g085",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Máy tính nào là đầu tiên đánh bại Garry Kasparov trong cờ vua?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "máy tính Deep Blue của IBM",
+    "answerable": true
+  },
+  {
+    "id": "g086",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Mô hình nào giành chiến thắng tại ILSVRC năm 2012?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "Mô hình AlexNet",
+    "answerable": true
+  },
+  {
+    "id": "g087",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "AlphaGo đã đánh bại ai trong trận đấu cờ vây năm 2016?",
+    "expect_doc": "Học máy",
+    "expect_sections": [
+      "Học máy"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "đánh bại kỳ thủ cờ vây chuyên nghiệp Lee Sedol",
+    "answerable": true
+  },
+  {
+    "id": "g088",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Hàm mất mát phổ biến nhất cho bài toán hồi quy là gì?",
+    "expect_doc": "Mạng nơ-ron nhân tạo",
+    "expect_sections": [
+      "Mạng nơ-ron nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "sai số toàn phương trung bình",
+    "answerable": true
+  },
+  {
+    "id": "g090",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "reason",
+    "question": "Tại sao tri thức trong đời sống hằng ngày khó biểu diễn trong AI?",
+    "expect_doc": "Trí tuệ nhân tạo",
+    "expect_sections": [
+      "Trí tuệ nhân tạo"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "phần lớn loại tri thức này còn tồn tại dưới dạng phi biểu tượng",
+    "answerable": true
+  },
+  {
+    "id": "g091",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Phần mềm sửa lỗi chính tả thường được tích hợp ở đâu?",
+    "expect_doc": "Xử lý ngôn ngữ tự nhiên",
+    "expect_sections": [
+      "Xử lý ngôn ngữ tự nhiên"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "các ứng dụng văn phòng như Microsoft Word hay Google Docs",
+    "answerable": true
+  },
+  {
+    "id": "g093",
+    "split": "test",
+    "domain": "wiki-dia-ly",
+    "difficulty": "fact",
+    "question": "Tên gọi gốc của vùng đất Sài Gòn theo tiếng Khmer là gì?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "ព្រៃនគរ",
+    "answerable": true
+  },
+  {
+    "id": "g094",
+    "split": "dev",
+    "domain": "wiki-dia-ly",
+    "difficulty": "number",
+    "question": "Có bao nhiêu hecta đất phèn ở Thành phố Hồ Chí Minh?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "40.800 ha",
+    "answerable": true
+  },
+  {
+    "id": "g095",
+    "split": "dev",
+    "domain": "wiki-dia-ly",
+    "difficulty": "fact",
+    "question": "Sông nào là đường thủy chính cho tàu ra vào bến cảng Sài Gòn?",
+    "expect_doc": "Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "ngả Gành Rái",
+    "answerable": true
+  },
+  {
+    "id": "g096",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "number",
+    "question": "Trường Đại học Khoa học Sức khỏe là trường thành viên thứ mấy của Đại học Quốc gia TP.HCM?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "trường đại học thành viên thứ 8",
+    "answerable": true
+  },
+  {
+    "id": "g097",
+    "split": "dev",
+    "domain": "wiki-giao-duc",
+    "difficulty": "fact",
+    "question": "Trường Đại học Tây Nam Bộ sẽ được thành lập từ cơ sở nào?",
+    "expect_doc": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+    "expect_sections": [
+      "Đại học Quốc gia Thành phố Hồ Chí Minh"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Phân hiệu Đại học Quốc gia tại tỉnh Bến Tre",
+    "answerable": true
+  },
+  {
+    "id": "g099",
+    "split": "dev",
+    "domain": "wiki-moi-truong",
+    "difficulty": "reason",
+    "question": "Tại sao sự gia tăng nhiệt độ hiện đại lại khác biệt so với các sự kiện địa vật lý trước?",
+    "expect_doc": "Biến đổi khí hậu",
+    "expect_sections": [
+      "Biến đổi khí hậu"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "sự gia tăng nhiệt độ và nồng độ CO2 quan sát thời hiện đại là quá nhanh",
+    "answerable": true
+  },
+  {
+    "id": "g100",
+    "split": "dev",
+    "domain": "wiki-giao-thong",
+    "difficulty": "fact",
+    "question": "Sân bay nào được xây dựng vào năm 1930 tại Việt Nam?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "sân bay Đồng Hới và sân bay Tân Sơn Nhất",
+    "answerable": true
+  },
+  {
+    "id": "g101",
+    "split": "test",
+    "domain": "wiki-giao-thong",
+    "difficulty": "number",
+    "question": "Các quốc lộ ở Việt Nam có tổng chiều dài khoảng bao nhiêu?",
+    "expect_doc": "Giao thông Việt Nam",
+    "expect_sections": [
+      "Giao thông Việt Nam"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "khoảng 17.300 km",
+    "answerable": true
+  },
+  {
+    "id": "g102",
+    "split": "test",
+    "domain": "wiki-nang-luong",
+    "difficulty": "number",
+    "question": "Lượng năng lượng mặt trời hằng năm được hấp thụ bởi Trái Đất là bao nhiêu?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "3,850,000 EJ",
+    "answerable": true
+  },
+  {
+    "id": "g103",
+    "split": "test",
+    "domain": "wiki-nang-luong",
+    "difficulty": "fact",
+    "question": "Làm thế nào để giảm nhiệt độ đô thị theo phương pháp đơn giản?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "sơn các tòa nhà và đường trắng và trồng cây",
+    "answerable": true
+  },
+  {
+    "id": "g104",
+    "split": "dev",
+    "domain": "wiki-nang-luong",
+    "difficulty": "fact",
+    "question": "Nông dân Pháp và Anh dùng bức tường trái cây để làm gì trong thời kỳ Little Ice Age?",
+    "expect_doc": "Năng lượng mặt trời",
+    "expect_sections": [
+      "Năng lượng mặt trời"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "tối đa hóa việc thu năng lượng mặt trời",
+    "answerable": true
+  },
+  {
+    "id": "g105",
+    "split": "dev",
+    "domain": "wiki-nong-nghiep",
+    "difficulty": "number",
+    "question": "Tỷ lệ thu nhập nông dân phải cống hiến để đổi lấy lương thực năm 1986 là bao nhiêu?",
+    "expect_doc": "Nông nghiệp Việt Nam",
+    "expect_sections": [
+      "Nông nghiệp Việt Nam"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "80%",
+    "answerable": true
+  },
+  {
+    "id": "g108",
+    "split": "dev",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Bệnh này được phát hiện đầu tiên ở đâu?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "thành phố Vũ Hán, thủ phủ của tỉnh Hồ Bắc, Trung Quốc",
+    "answerable": true
+  },
+  {
+    "id": "g109",
+    "split": "dev",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Virus corona có nguồn gốc từ loài động vật nào?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "loài dơi",
+    "answerable": true
+  },
+  {
+    "id": "g110",
+    "split": "dev",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Bệnh COVID-19 có lây qua đường nào?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "bệnh cũng có thể lây qua đường tiêu hóa",
+    "answerable": true
+  },
+  {
+    "id": "g111",
+    "split": "test",
+    "domain": "wiki-y-te",
+    "difficulty": "fact",
+    "question": "Mất khứu giác có phổ biến như thế nào ở người mắc bệnh nhẹ?",
+    "expect_doc": "COVID-19",
+    "expect_sections": [
+      "COVID-19"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "mất khứu giác có thể là triệu chứng phổ biến",
+    "answerable": true
+  },
+  {
+    "id": "g112",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Làm thế nào để ghi dấu chỉ độ mật cho văn bản điện tử bí mật nhà nước?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "phải tạo dấu chỉ độ mật màu đỏ, dấu thời hạn bảo vệ bí mật nhà nước màu đỏ",
+    "answerable": true
+  },
+  {
+    "id": "g113",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các đơn vị nhận văn bản bí mật nhà nước phải làm gì khi nhận được văn bản đính chính?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "có trách nhiệm thông báo bằng văn bản đến cơ quan, tổ chức, cá nhân có liên quan",
+    "answerable": true
+  },
+  {
+    "id": "g114",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các phương tiện sao, chụp tài liệu bí mật nhà nước được kết nối với mạng nào?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 8. Sao, chụp tài liệu, vật chứa bí mật nhà nước"
+    ],
+    "expect_pages": [
+      7
+    ],
+    "answer_contains": "trừ mạng LAN độc lập",
+    "answerable": true
+  },
+  {
+    "id": "g115",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Cơ quan, đơn vị, địa phương cần trang bị gì theo quy định?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 6. Biểu mẫu và sử dụng trong công tác bảo vệ bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "trang bị, quản lý, sử dụng đầy đủ mẫu dấu, mẫu sổ, biểu mẫu",
+    "answerable": true
+  },
+  {
+    "id": "g116",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Tổ chức Anonymous đã dùng hình ảnh gì để thu hút sự chú ý?",
+    "expect_doc": "An ninh mạng",
+    "expect_sections": [
+      "An ninh mạng"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Đeo lên chiếc mặt nạ Guy Fawkes",
+    "answerable": true
+  },
+  {
+    "id": "g118",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Phần mềm nào có thể ngụy trang thành phần mềm hợp pháp và lừa người dùng cài đặt?",
+    "expect_doc": "An ninh mạng",
+    "expect_sections": [
+      "An ninh mạng"
+    ],
+    "expect_pages": [
+      5
+    ],
+    "answer_contains": "Trojan Horse sẽ được ngụy trang thành các phần mềm hợp pháp, vô hại",
+    "answerable": true
+  },
+  {
+    "id": "g119",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "reason",
+    "question": "Tại sao ngành tài chính cần thận trọng về an ninh mạng?",
+    "expect_doc": "An ninh mạng",
+    "expect_sections": [
+      "An ninh mạng"
+    ],
+    "expect_pages": [
+      7
+    ],
+    "answer_contains": "Dữ liệu tài chính là một trong những mục tiêu hấp dẫn nhất đối với hacker",
+    "answerable": true
+  },
+  {
+    "id": "g120",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Các hoạt động an toàn trong hệ thống bao gồm những gì?",
+    "expect_doc": "An ninh mạng",
+    "expect_sections": [
+      "An ninh mạng"
+    ],
+    "expect_pages": [
+      8
+    ],
+    "answer_contains": "An ninh nhân sự An ninh hệ thống Nhận thức an toàn Rủi ro hệ thống",
+    "answerable": true
+  },
+  {
+    "id": "g121",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "reason",
+    "question": "Tại sao việc dùng bitcoin thay thế thẻ tín dụng lại không thực tế?",
+    "expect_doc": "Blockchain",
+    "expect_sections": [
+      "Blockchain"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "khi tốc độ giao dịch quá chậm so với việc dùng thẻ tín dụng thông thường",
+    "answerable": true
+  },
+  {
+    "id": "g122",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Các đồng tiền nào sử dụng thuật toán Equihash?",
+    "expect_doc": "Blockchain",
+    "expect_sections": [
+      "Blockchain"
+    ],
+    "expect_pages": [
+      5
+    ],
+    "answer_contains": "Bitcoin Gold Zcash",
+    "answerable": true
+  },
+  {
+    "id": "g123",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Bảo hiểm y tế được áp dụng cho đối tượng nào?",
+    "expect_doc": "Bảo hiểm",
+    "expect_sections": [
+      "Bảo hiểm"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "đối tượng của bảo hiểm y tế là sức khỏe của người được bảo hiểm",
+    "answerable": true
+  },
+  {
+    "id": "g124",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "number",
+    "question": "Mỗi cư dân trên thế giới mỗi năm bỏ bao nhiêu USD cho việc tham gia bảo hiểm?",
+    "expect_doc": "Bảo hiểm",
+    "expect_sections": [
+      "Bảo hiểm"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "trung bình mỗi cư dân trên hành tinh chúng ta mỗi năm bỏ ra 393 USD",
+    "answerable": true
+  },
+  {
+    "id": "g127",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Chế độ ăn nào hiệu quả nhất cho người đái tháo đường loại 2?",
+    "expect_doc": "Bệnh tiểu đường",
+    "expect_sections": [
+      "Bệnh tiểu đường"
+    ],
+    "expect_pages": [
+      6
+    ],
+    "answer_contains": "Chưa có bằng chứng nào cho thấy chế độ ăn nào là hiệu quả hơn cả",
+    "answerable": true
+  },
+  {
+    "id": "g132",
+    "split": "test",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Máy chủ cơ sở dữ liệu thường có đặc điểm gì?",
+    "expect_doc": "Cơ sở dữ liệu",
+    "expect_sections": [
+      "Cơ sở dữ liệu"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "các máy tính đa bộ xử lý, với bộ nhớ hào phóng và mảng đĩa RAID",
+    "answerable": true
+  },
+  {
+    "id": "g133",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Công ty nào đang theo đuổi ý tưởng sử dụng phần cứng để quản lý cơ sở dữ liệu?",
+    "expect_doc": "Cơ sở dữ liệu",
+    "expect_sections": [
+      "Cơ sở dữ liệu"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Netezza và Oracle (Exadata)",
+    "answerable": true
+  },
+  {
+    "id": "g139",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Các mạng nơ ron sâu được áp dụng để làm gì trong nhận dạng giọng nói?",
+    "expect_doc": "Học sâu",
+    "expect_sections": [
+      "Học sâu"
+    ],
+    "expect_pages": [
+      6
+    ],
+    "answer_contains": "các CNN đã được áp dụng để mô hình hóa âm thanh cho nhận dạng giọng nói tự động",
+    "answerable": true
+  },
+  {
+    "id": "g144",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Các mẫu hợp đồng xây dựng tiêu chuẩn FIDIC thường được áp dụng cho loại dự án nào?",
+    "expect_doc": "Hợp đồng",
+    "expect_sections": [
+      "Hợp đồng"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "các dự án xây dựng quốc tế, các dự án xây dựng sử dụng vốn ODA",
+    "answerable": true
+  },
+  {
+    "id": "g145",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Máy tính nào của Blaise Pascal được xây dựng năm 1642?",
+    "expect_doc": "Khoa học máy tính",
+    "expect_sections": [
+      "Khoa học máy tính"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "Pascaline",
+    "answerable": true
+  },
+  {
+    "id": "g146",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Hệ thống kinh tế Việt Nam theo định hướng nào?",
+    "expect_doc": "Kinh tế Việt Nam",
+    "expect_sections": [
+      "Kinh tế Việt Nam"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "định hướng xã hội chủ nghĩa",
+    "answerable": true
+  },
+  {
+    "id": "g147",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "fact",
+    "question": "Nhiệm vụ trung tâm của xây dựng cơ sở vật chất chủ nghĩa xã hội ở Việt Nam là gì?",
+    "expect_doc": "Kinh tế Việt Nam",
+    "expect_sections": [
+      "Kinh tế Việt Nam"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "đẩy mạnh công nghiệp hóa, hiện đại hóa",
+    "answerable": true
+  },
+  {
+    "id": "g148",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "number",
+    "question": "GDP bình quân đầu người Việt Nam năm 2015 là bao nhiêu?",
+    "expect_doc": "Kinh tế Việt Nam",
+    "expect_sections": [
+      "Kinh tế Việt Nam"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "45,7 triệu đồng/người, tương đương 2.109 USD",
+    "answerable": true
+  },
+  {
+    "id": "g149",
+    "split": "dev",
+    "domain": "wiki-cong-nghe",
+    "difficulty": "reason",
+    "question": "Tại sao hệ thống đường sắt Việt Nam chưa được hiện đại hóa?",
+    "expect_doc": "Kinh tế Việt Nam",
+    "expect_sections": [
+      "Kinh tế Việt Nam"
+    ],
+    "expect_pages": [
+      7
+    ],
+    "answer_contains": "chậm hiện đại hóa để cắt giảm lao động, tiết kiệm chi phí",
+    "answerable": true
+  },
+  {
+    "id": "g152",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Trường hợp nào người đứng đầu cơ quan được cung cấp thông tin cá nhân mà không cần đồng ý?",
+    "expect_doc": "Luật số 01-2026-QH16 luật Tiếp cận thông tin",
+    "expect_sections": [
+      "Chương III - CÔNG KHAI THÔNG TIN, CUNG CẤP THÔNG TIN THEO YÊU CẦU > Điều 16. Thông tin công dân được tiếp cận có điều kiện"
+    ],
+    "expect_pages": [
+      7
+    ],
+    "answer_contains": "trong trường hợp cần thiết vì lợi ích công cộng, sức khỏe của cộng đồng",
+    "answerable": true
+  },
+  {
+    "id": "g153",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Công khai thông tin không chính xác bằng hình thức nào thì phải làm gì?",
+    "expect_doc": "Luật số 01-2026-QH16 luật Tiếp cận thông tin",
+    "expect_sections": [
+      "Chương III - CÔNG KHAI THÔNG TIN, CUNG CẤP THÔNG TIN THEO YÊU CẦU > Điều 22. Xử lý thông tin công khai không chính xác"
+    ],
+    "expect_pages": [
+      12
+    ],
+    "answer_contains": "phải được đính chính bằng hình thức đó",
+    "answerable": true
+  },
+  {
+    "id": "g154",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Thông tin do cơ quan nhà nước tạo ra trước ngày Luật có hiệu lực nhưng chưa được công khai thì phải làm gì trong 06 tháng?",
+    "expect_doc": "Luật số 01-2026-QH16 luật Tiếp cận thông tin",
+    "expect_sections": [
+      "Chương IV - ĐIỀU KHOẢN THI HÀNH > Điều 31. Điều khoản chuyển tiếp"
+    ],
+    "expect_pages": [
+      16
+    ],
+    "answer_contains": "phải công khai thông tin theo quy định của Luật này",
+    "answerable": true
+  },
+  {
+    "id": "g155",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Luật Thủ đô được ban hành dựa trên văn bản nào?",
+    "expect_doc": "Luật số 02-2026-QH16 luật Thủ đô",
+    "expect_sections": [
+      "Luật số 02-2026-QH16 luật Thủ đô"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Nghị quyết số 203/2025/QH15",
+    "answerable": true
+  },
+  {
+    "id": "u075",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Giá vàng SJC hôm nay là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u076",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Điểm chuẩn đại học năm 2026 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u077",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Thủ tục cấp hộ chiếu phổ thông cần giấy tờ gì?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u078",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Mức xử phạt vi phạm nồng độ cồn khi lái xe là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u079",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Lãi suất tiết kiệm 12 tháng của ngân hàng nào cao nhất?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u080",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Tuyển Việt Nam đứng thứ mấy trên bảng xếp hạng FIFA?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u081",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Giá điện sinh hoạt bậc thang mới nhất là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u082",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Học phí trường đại học quốc tế năm nay là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u083",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Quy trình đăng ký kết hôn có yếu tố nước ngoài thế nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u084",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "question": "Dự báo thời tiết Hà Nội ngày mai ra sao?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false,
+    "category": "thoi-su"
+  },
+  {
+    "id": "u085",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "GDP của Việt Nam năm 2025 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u086",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Dân số Việt Nam theo Tổng điều tra 2024 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u087",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Lương tối thiểu vùng I năm 2026 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u088",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Thủ tướng Chính phủ Việt Nam hiện nay là ai?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u089",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Sân bay quốc tế Long Thành khởi công năm nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u090",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Đường cao tốc Bắc – Nam dài bao nhiêu km?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u091",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nhà máy điện hạt nhân Ninh Thuận có công suất bao nhiêu MW?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u092",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Học phí trung học phổ thông công lập năm học 2026–2027 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u093",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Đại học Quốc gia TP.HCM có bao nhiêu sinh viên?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u094",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Xếp hạng đại học THE của Đại học Quốc gia TP.HCM là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u095",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nhiệt độ trung bình tháng 7 tại TP.HCM là bao nhiêu độ?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u096",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Mực nước biển dự báo dâng bao nhiêu mét vào năm 2100?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u097",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Hiệp định Paris 2015 đặt mục tiêu hạn chế nóng lên bao nhiêu độ?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u098",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Công suất điện gió ngoài khơi Việt Nam năm 2025 là bao nhiêu MW?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u099",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Số ca tử vong do COVID-19 tại Việt Nam tính đến năm 2026 là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u100",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Đất đai 2024 có hiệu lực từ ngày nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u101",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nghị định 100/2019/NĐ-CP quy định mức phạt nồng độ cồn là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u102",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Quyết định 9999/2020/QĐ-UBND quy định về mức phạt hành chính nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u103",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Điều 99 của Quy chế bảo vệ bí mật nhà nước quy định gì?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u104",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Nghị định 12/2030/NĐ-CP về trí tuệ nhân tạo có hiệu lực khi nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u105",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Luật An ninh mạng 2026 quy định thời hạn lưu trữ dữ liệu là bao lâu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u106",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Thông tư 45/2025/TT-BGDĐT quy định về học phí đại học thế nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u107",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "tien-de-sai",
+    "question": "Quyết định 6656/QĐ-UBND ngày 08.10.2026 bãi bỏ những văn bản nào?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "g156",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Luật Hộ tịch được ban hành trên cơ sở nào?",
+    "expect_doc": "Luật số 03-2026-QH16 luật Hộ tịch",
+    "expect_sections": [
+      "Luật số 03-2026-QH16 luật Hộ tịch"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Căn cứ Hiến pháp nước Cộng hòa xã hội chủ nghĩa Việt Nam",
+    "answerable": true
+  },
+  {
+    "id": "g158",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Trường hợp nào được phép thay đổi thông tin dân tộc trong hộ tịch?",
+    "expect_doc": "Luật số 03-2026-QH16 luật Hộ tịch",
+    "expect_sections": [
+      "Chương II ĐĂNG KÝ HỘ TỊCH > Điều 19. Thay đổi thông tin hộ tịch"
+    ],
+    "expect_pages": [
+      11
+    ],
+    "answer_contains": "Xác định lại dân tộc theo quy định của pháp luật về dân sự",
+    "answerable": true
+  },
+  {
+    "id": "g159",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ủy ban nhân dân cấp tỉnh có trách nhiệm gì về công chứng?",
+    "expect_doc": "Luật số 04-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Công chứng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Công chứng"
+    ],
+    "expect_pages": [
+      2
+    ],
+    "answer_contains": "ban hành Đề án quản lý, phát triển các tổ chức hành nghề công chứng",
+    "answerable": true
+  },
+  {
+    "id": "g160",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các loại giấy tờ được chấp nhận trong giao dịch tài sản là gì?",
+    "expect_doc": "Luật số 04-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Công chứng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Công chứng"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Bản sao giấy hoặc bản sao điện tử hoặc bản chính điện tử",
+    "answerable": true
+  },
+  {
+    "id": "g161",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Luật sửa đổi, bổ sung nào được Quốc hội ban hành?",
+    "expect_doc": "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý",
+    "expect_sections": [
+      "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý số 11/2017/QH14",
+    "answerable": true
+  },
+  {
+    "id": "g162",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ai ký kết hợp đồng với cộng tác viên để thực hiện tư vấn pháp luật?",
+    "expect_doc": "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Giám đốc Trung tâm trợ giúp pháp lý nhà nước",
+    "answerable": true
+  },
+  {
+    "id": "g163",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Cơ quan nào có trách nhiệm phối hợp trong hoạt động trợ giúp pháp lý tại Tòa án nhân dân?",
+    "expect_doc": "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý"
+    ],
+    "expect_pages": [
+      8
+    ],
+    "answer_contains": "cơ quan có thẩm quyền tiến hành tố tụng, cơ quan tiến hành tố tụng",
+    "answerable": true
+  },
+  {
+    "id": "g164",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Luật nào đã được sửa đổi, bổ sung theo Luật số 85/2025/QH15?",
+    "expect_doc": "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý",
+    "expect_sections": [
+      "Điều 2. Sửa đổi, bổ sung một số điều của các luật có liên quan"
+    ],
+    "expect_pages": [
+      10
+    ],
+    "answer_contains": "Luật Tư pháp người chưa thành niên số 59/2024/QH15",
+    "answerable": true
+  },
+  {
+    "id": "g165",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Luật sửa đổi, bổ sung nào về Thi đua, khen thưởng được Quốc hội ban hành?",
+    "expect_doc": "Luật số 06-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng",
+    "expect_sections": [
+      "Luật số 06-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Luật sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng số 06/2022/QH15",
+    "answerable": true
+  },
+  {
+    "id": "g166",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ai đề nghị khen thưởng đại biểu Quốc hội ở địa phương?",
+    "expect_doc": "Luật số 06-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng"
+    ],
+    "expect_pages": [
+      9
+    ],
+    "answer_contains": "người có thẩm quyền của địa phương",
+    "answerable": true
+  },
+  {
+    "id": "g167",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Quốc hội đã ban hành luật gì về tín ngưỡng và tôn giáo?",
+    "expect_doc": "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo",
+    "expect_sections": [
+      "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo"
+    ],
+    "expect_pages": [
+      1
+    ],
+    "answer_contains": "Luật Tín ngưỡng, Tôn giáo",
+    "answerable": true
+  },
+  {
+    "id": "g168",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ai có trách nhiệm hướng dẫn người tham gia thực hiện hoạt động tín ngưỡng, tôn giáo đúng quy định?",
+    "expect_doc": "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo",
+    "expect_sections": [
+      "Chương II - QUYỀN TỰ DO TÍN NGƯỠNG, TÔN GIÁO > Điều 13. Nghĩa vụ của tổ chức, cộng đồng dân cư, cá nhân trong thực hiện quyền tự do tín ngưỡng, tôn giáo"
+    ],
+    "expect_pages": [
+      7
+    ],
+    "answer_contains": "Chức sắc, chức việc, nhà tu hành, người đại diện, ban quản lý cơ sở tín ngưỡng",
+    "answerable": true
+  },
+  {
+    "id": "g169",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Cơ sở đào tạo tôn giáo có thuộc hệ thống giáo dục quốc dân không?",
+    "expect_doc": "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo",
+    "expect_sections": [
+      "Chương V - TỔ CHỨC TÔN GIÁO > Điều 34. Điều kiện , thẩm quyền thành lập cơ sở đào tạo tôn giáo"
+    ],
+    "expect_pages": [
+      19
+    ],
+    "answer_contains": "Cơ sở đào tạo tôn giáo không thuộc hệ thống giáo dục quốc dân.",
+    "answerable": true
+  },
+  {
+    "id": "g170",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Tổ chức tôn giáo ở Việt Nam phong phẩm cho ai?",
+    "expect_doc": "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo",
+    "expect_sections": [
+      "Chương VI > Điều 47. Phong phẩm, bổ nhiệm, bầu cử, suy cử có yếu tố nước ngoài"
+    ],
+    "expect_pages": [
+      25
+    ],
+    "answer_contains": "người nước ngoài cư trú hợp pháp tại Việt Nam",
+    "answerable": true
+  },
+  {
+    "id": "g171",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Người đại diện hoặc ban quản lý cơ sở tín ngưỡng phải thông báo gì đến cơ quan nhà nước?",
+    "expect_doc": "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo",
+    "expect_sections": [
+      "Chương IX - ĐIỀU KHOẢN THI HÀNH > Điều 61 . Điều khoản chuyển tiếp"
+    ],
+    "expect_pages": [
+      31
+    ],
+    "answer_contains": "thông báo hoạt động tín ngưỡng diễn ra hằng năm",
+    "answerable": true
+  },
+  {
+    "id": "g172",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Cơ quan nào chủ trì xây dựng đề án tổ chức bộ máy của cơ quan đại diện?",
+    "expect_doc": "Luật số 08-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hộ",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hội chủ nghĩa Việt Nam ở nước ngoài"
+    ],
+    "expect_pages": [
+      3
+    ],
+    "answer_contains": "Bộ Ngoại giao chủ trì, phối hợp với Bộ Nội vụ, các cơ quan hữu quan",
+    "answerable": true
+  },
+  {
+    "id": "g173",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Con chưa thành niên đi theo thành viên cơ quan đại diện được hỗ trợ gì?",
+    "expect_doc": "Luật số 08-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hộ",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hội chủ nghĩa Việt Nam ở nước ngoài"
+    ],
+    "expect_pages": [
+      6
+    ],
+    "answer_contains": "hỗ trợ học phí hằng tháng tối đa bằng mức sinh hoạt phí cơ sở",
+    "answerable": true
+  },
+  {
+    "id": "g175",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Hồ sơ hải quan bao gồm những gì?",
+    "expect_doc": "Luật số 11-2026-QH16 luật Sửa đổi, bổ sung một số điều của Luật Hải quan",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Hải quan"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Tờ khai hải quan hoặc chứng từ thay thế tờ khai hải quan.",
+    "answerable": true
+  },
+  {
+    "id": "g176",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các báo cáo viên pháp luật đã được công nhận trước khi Luật này có hiệu lực sẽ làm gì?",
+    "expect_doc": "Luật số 12-2026-QH16 luật Phổ biến, giáo dục pháp luật",
+    "expect_sections": [
+      "Chương V ĐIỀU KHOẢN THI HÀNH > Điều 39. Điều khoản chuyển tiếp"
+    ],
+    "expect_pages": [
+      17
+    ],
+    "answer_contains": "tiếp tục làm báo cáo viên pháp luật, tuyên truyền viên pháp luật",
+    "answerable": true
+  },
+  {
+    "id": "g177",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ai quyết định thành lập Hội đồng thẩm định tài liệu giáo dục địa phương?",
+    "expect_doc": "Luật số 123-2025-QH15 luật sửa đổi, bổ sung một số điều của Luật Giáo dục",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Giáo dục"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Chủ tịch Ủy ban nhân dân cấp tỉnh",
+    "answerable": true
+  },
+  {
+    "id": "g178",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Nhà đầu tư thành lập cơ sở giáo dục tư thục cần làm gì nếu có hai nhà đầu tư trở lên?",
+    "expect_doc": "Luật số 123-2025-QH15 luật sửa đổi, bổ sung một số điều của Luật Giáo dục",
+    "expect_sections": [
+      "Điều 2. Điều khoản thi hành"
+    ],
+    "expect_pages": [
+      17
+    ],
+    "answer_contains": "phải thành lập tổ chức kinh tế theo quy định của Chính phủ",
+    "answerable": true
+  },
+  {
+    "id": "g179",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ở mục nơi nhận của tài liệu bí mật nhà nước phải thể hiện những thông tin gì?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "phạm vi lưu hành, số lượng tài liệu, tên người soạn thảo ở mục nơi nhận của tài liệu",
+    "answerable": true
+  },
+  {
+    "id": "g180",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Khi người soạn thảo đồng thời có thẩm quyền xác định bí mật nhà nước thì căn cứ vào đâu để xác định độ mật?",
+    "expect_doc": "6656-QĐ-UBND ngày 08.10.2026 (Quy chế)",
+    "expect_sections": [
+      "Chương II - HOẠT ĐỘNG BẢO VỆ BÍ MẬT NHÀ NƯỚC > Điều 5. Xác định bí mật nhà nước, độ mật của bí mật nhà nước và ký văn bản bí mật nhà nước, văn bản điện tử bí mật nhà nước"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "căn cứ danh mục bí mật nhà nước để xác định bí mật nhà nước, độ mật của bí mật nhà nước",
+    "answerable": true
+  },
+  {
+    "id": "g181",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Cơ quan, đơn vị nào có trách nhiệm cung cấp thông tin do mình tạo ra?",
+    "expect_doc": "Luật số 01-2026-QH16 luật Tiếp cận thông tin",
+    "expect_sections": [
+      "Chương II > Điều 10. Phạm vi và trách nhiệm cung cấp thông tin"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Cơ quan, đơn vị có trách nhiệm cung cấp thông tin do mình tạo ra",
+    "answerable": true
+  },
+  {
+    "id": "g182",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Văn phòng Chính phủ có trách nhiệm cung cấp thông tin do cơ quan nào tạo ra?",
+    "expect_doc": "Luật số 01-2026-QH16 luật Tiếp cận thông tin",
+    "expect_sections": [
+      "Chương II > Điều 10. Phạm vi và trách nhiệm cung cấp thông tin"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "thông tin do Chính phủ, Thủ tướng Chính phủ tạo ra và thông tin do mình tạo ra",
+    "answerable": true
+  },
+  {
+    "id": "g183",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Thành phố quy định chính sách về thu nhập đối với những đối tượng nào?",
+    "expect_doc": "Luật số 02-2026-QH16 luật Thủ đô",
+    "expect_sections": [
+      "Chương II > Điều 7. Nhiệm vụ, quyền hạn về tổ chức bộ máy và chế độ công vụ"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "cán bộ, công chức, viên chức và người lao động hưởng lương từ ngân sách các cấp của Thành phố",
+    "answerable": true
+  },
+  {
+    "id": "g184",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Ủy ban nhân dân Thành phố có biện pháp gì để tổ chức thực hiện nền hành chính số và công vụ số?",
+    "expect_doc": "Luật số 02-2026-QH16 luật Thủ đô",
+    "expect_sections": [
+      "Chương II > Điều 7. Nhiệm vụ, quyền hạn về tổ chức bộ máy và chế độ công vụ"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "biện pháp tổ chức thực hiện nền hành chính số và công vụ số",
+    "answerable": true
+  },
+  {
+    "id": "g185",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Công dân Việt Nam, người gốc Việt Nam chưa xác định được quốc tịch đang sinh sống tại Việt Nam có quyền và nghĩa vụ gì về hộ tịch?",
+    "expect_doc": "Luật số 03-2026-QH16 luật Hộ tịch",
+    "expect_sections": [
+      "Chương I - NHỮNG QUY ĐỊNH CHUNG > Điều 5. Quyền, nghĩa vụ đăng ký hộ tịch của cá nhân"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "quyền, nghĩa vụ đăng ký hộ tịch theo quy định của Luật này",
+    "answerable": true
+  },
+  {
+    "id": "g186",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Người chưa thành niên hoặc người mất năng lực hành vi dân sự thực hiện đăng ký hộ tịch thông qua ai?",
+    "expect_doc": "Luật số 03-2026-QH16 luật Hộ tịch",
+    "expect_sections": [
+      "Chương I - NHỮNG QUY ĐỊNH CHUNG > Điều 5. Quyền, nghĩa vụ đăng ký hộ tịch của cá nhân"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "thông qua người đại diện theo pháp luật",
+    "answerable": true
+  },
+  {
+    "id": "g187",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Giấy tờ nào được dùng đối với tài sản phải đăng ký quyền sở hữu trong giao dịch liên quan?",
+    "expect_doc": "Luật số 04-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Công chứng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Công chứng"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Giấy chứng nhận quyền sở hữu, quyền sử dụng tài sản hoặc bản án, quyết định của Tòa án đã có hiệu lực pháp luật",
+    "answerable": true
+  },
+  {
+    "id": "g188",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Các giấy tờ quy định tại điểm b, c và d khoản này được nộp dưới dạng nào?",
+    "expect_doc": "Luật số 04-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Công chứng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Công chứng"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "bản sao giấy hoặc bản sao điện tử hoặc bản chính điện tử",
+    "answerable": true
+  },
+  {
+    "id": "g189",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Những người đã nghỉ hưu hoặc thôi việc theo nguyện vọng có thể trở thành cộng tác viên trợ giúp pháp lý khi đáp ứng điều kiện gì?",
+    "expect_doc": "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "có năng lực hành vi dân sự đầy đủ, phẩm chất đạo đức tốt, đủ sức khỏe và có nguyện vọng thực hiện trợ giúp pháp lý",
+    "answerable": true
+  },
+  {
+    "id": "g190",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "number",
+    "question": "Viên chức giữ hạng III làm công tác pháp luật từ bao nhiêu năm trở lên có thể làm cộng tác viên trợ giúp pháp lý?",
+    "expect_doc": "Luật số 05-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Trợ giúp pháp lý"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Viên chức giữ hạng III và tương đương làm công tác pháp luật từ 05 năm trở lên",
+    "answerable": true
+  },
+  {
+    "id": "g191",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Danh hiệu xã, phường, đặc khu tiêu biểu được xét tặng hằng năm cho đối tượng nào?",
+    "expect_doc": "Luật số 06-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "xã, phường, đặc khu có thành tích tiêu biểu trong phong trào thi đua cấp tỉnh",
+    "answerable": true
+  },
+  {
+    "id": "g192",
+    "split": "test",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Một trong các tiêu chuẩn để được xét tặng danh hiệu xã, phường, đặc khu tiêu biểu là gì?",
+    "expect_doc": "Luật số 06-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Thi đua, khen thưởng"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Môi trường an toàn, thân thiện, cảnh quan sạch đẹp",
+    "answerable": true
+  },
+  {
+    "id": "g193",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Hành vi nào bị nghiêm cấm liên quan đến việc theo hoặc không theo tín ngưỡng, tôn giáo?",
+    "expect_doc": "Luật số 07-2026-QH16 luật Tín ngưỡng, tôn giáo",
+    "expect_sections": [
+      "Chương I - NHỮNG QUY ĐỊNH CHUNG > Điều 7. Các hành vi bị nghiêm cấm"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "Ép buộc, mua chuộc hoặc cản trở người khác theo hoặc không theo tín ngưỡng, tôn giáo",
+    "answerable": true
+  },
+  {
+    "id": "g195",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Việc lập dự toán, quản lý, sử dụng, quyết toán ngân sách nhà nước của cơ quan đại diện được thực hiện bằng những loại tiền nào?",
+    "expect_doc": "Luật số 08-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hộ",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hội chủ nghĩa Việt Nam ở nước ngoài"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "đồng đô-la Mỹ và đồng tiền sở tại quy đổi ra Đồng Việt Nam",
+    "answerable": true
+  },
+  {
+    "id": "g196",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Kinh phí chi đầu tư phát triển cấp cho Bộ Ngoại giao để phân bổ cho cơ quan đại diện trừ dự án của các cơ quan nào?",
+    "expect_doc": "Luật số 08-2026-QH16 luật sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hộ",
+    "expect_sections": [
+      "Điều 1. Sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hội chủ nghĩa Việt Nam ở nước ngoài"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "trừ dự án đầu tư xây dựng của các cơ quan trong lĩnh vực quốc phòng, an ninh và thương mại",
+    "answerable": true
+  },
+  {
+    "id": "g197",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Phát hiện dầu khí được định nghĩa như thế nào?",
+    "expect_doc": "Luật số 10-2026-QH16 luật Dầu khí",
+    "expect_sections": [
+      "Chương I - NHỮNG QUY ĐỊNH CHUNG > Điều 3. Giải thích từ ngữ"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "tích tụ dầu khí được phát hiện bằng giếng khoan",
+    "answerable": true
+  },
+  {
+    "id": "g198",
+    "split": "dev",
+    "domain": "pdf-phap-ly",
+    "difficulty": "fact",
+    "question": "Phần quyền lợi tham gia của mỗi bên nhà thầu trong hợp đồng dầu khí được biểu thị bằng gì?",
+    "expect_doc": "Luật số 10-2026-QH16 luật Dầu khí",
+    "expect_sections": [
+      "Chương I - NHỮNG QUY ĐỊNH CHUNG > Điều 3. Giải thích từ ngữ"
+    ],
+    "expect_pages": [
+      4
+    ],
+    "answer_contains": "biểu thị bằng tỷ lệ phần trăm",
+    "answerable": true
+  },
+  {
+    "id": "u108",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Theo Luật Hôn nhân và gia đình 2014, độ tuổi kết hôn tối thiểu của nam giới là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u109",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Bộ luật Lao động 2019 quy định thời gian thử việc tối đa đối với người có trình độ đại học là bao lâu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u110",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Bảo hiểm xã hội 2024 quy định tuổi nghỉ hưu của lao động nam trong điều kiện bình thường là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u111",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Đường sắt 2017 quy định tốc độ thiết kế tối đa của đường sắt quốc gia là bao nhiêu km/h?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u112",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Du lịch 2017 quy định thời hạn của giấy phép kinh doanh dịch vụ lữ hành nội địa là bao nhiêu năm?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u113",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Chứng khoán 2019 quy định vốn điều lệ tối thiểu của công ty chứng khoán là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u114",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Thủy lợi 2017 quy định thời hạn của giấy phép khai thác nước mặt là bao nhiêu năm?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u115",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Điện lực 2004 quy định thời hạn giấy phép hoạt động điện lực là bao nhiêu năm?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u116",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Hàng không dân dụng Việt Nam 2006 quy định độ tuổi tối đa của phi công lái tàu bay chở khách là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u117",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Giáo dục nghề nghiệp 2014 quy định thời gian đào tạo trình độ cao đẳng là bao nhiêu năm?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u118",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân quy định thời hạn xử lý yêu cầu xóa dữ liệu là bao lâu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u119",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Thông tư 22/2021/TT-BGDĐT quy định học sinh trung học cơ sở được đánh giá kết quả học tập theo mấy mức?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u120",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Quản lý thuế 2019 quy định thời hạn nộp thuế thu nhập cá nhân đối với thu nhập từ trúng thưởng là bao lâu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u121",
+    "split": "dev",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Cạnh tranh 2018 quy định ngưỡng thông báo tập trung kinh tế là bao nhiêu?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  },
+  {
+    "id": "u122",
+    "split": "test",
+    "domain": "ngoai-pham-vi",
+    "difficulty": "unanswerable",
+    "category": "cung-chu-de",
+    "question": "Luật Giáo dục đại học 2012 quy định thời hạn bổ nhiệm hiệu trưởng trường đại học công lập là bao nhiêu năm?",
+    "expect_doc": "",
+    "expect_sections": [],
+    "expect_pages": [],
+    "answer_contains": null,
+    "answerable": false
+  }
+]

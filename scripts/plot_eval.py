@@ -22,9 +22,10 @@ from rag_core.eval import EvalReport, evaluate, load_questions
 from rag_core.index import ChunkIndex
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_GOLD = ROOT / "src" / "rag-core" / "eval" / "gold_v2.json"
+DEFAULT_GOLD = ROOT / "src" / "rag-core" / "eval" / "gold_v3.json"
 DEFAULT_OUT = ROOT / "docs" / "rag-core" / "figures"
 OCR_REPORT = ROOT / "data" / "rag-core" / "ocr_eval.json"
+ANSWER_REPORT = ROOT / "data" / "rag-core" / "answer_eval.json"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "axes.grid": True, "grid.alpha": 0.3})
 
@@ -158,6 +159,37 @@ def _ocr(ocr_report: Path, out: Path) -> None:
     plt.close(fig)
 
 
+def _answer_metrics(path: Path, out: Path) -> bool:
+    if not path.exists():
+        return False
+    data = json.loads(path.read_text(encoding="utf-8"))
+    metrics = data.get("metrics", {})
+    if not isinstance(metrics, dict) or "cited_doc_hit" not in metrics:
+        return False
+    keys = [
+        "abstain_recall",
+        "false_refusal",
+        "citation_rate",
+        "cited_doc_hit",
+        "answer_contains_rate",
+        "judge_correct_rate",
+    ]
+    names = [key for key in keys if metrics.get(key) is not None]
+    values = [float(metrics[key]) for key in names]
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    ax.bar(names, values, color="#4c72b0")
+    ax.set_ylim(0, 1.02)
+    ax.set_ylabel("Tỉ lệ")
+    ax.set_title("Answer eval end-to-end")
+    ax.tick_params(axis="x", rotation=20)
+    for index, value in enumerate(values):
+        ax.text(index, value + 0.02, f"{value:.3f}", ha="center", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return True
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Vẽ biểu đồ eval.")
@@ -176,6 +208,7 @@ def main() -> None:
     _rank_hist(report, args.out / "eval_rank.png")
     _per_doc(report, args.out / "eval_per_doc.png")
     _ocr(OCR_REPORT, args.out / "ocr_metrics.png")
+    _answer_metrics(ANSWER_REPORT, args.out / "answer_metrics.png")
 
     print("| split | " + " | ".join(_metrics(reports["all"])) + " |")
     for split, sub in reports.items():

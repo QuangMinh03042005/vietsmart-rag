@@ -73,6 +73,7 @@ class HitOut(BaseModel):
     score_dense: float
     score_bm25: float
     weak_match: bool
+    score_rerank: float | None = None
     document: str
     document_id: str
     section_path: str

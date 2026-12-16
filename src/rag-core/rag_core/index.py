@@ -18,8 +18,8 @@ BM25_B = 0.75
 RRF_K = 60
 DENSE_WEIGHT = 1.0
 BM25_WEIGHT = 0.5
-# Trùng mặc định answer_min_dense: 0.5 chặn ~30% câu ngoài phạm vi mà không chặn nhầm câu dương;
-# 0.55 chặn 61% nhưng 7% câu dương bị chặn nhầm (xem docs/rag-core/eval.md mục 5.4).
+# Trùng mặc định answer_min_dense: 0.5 giữ false abstain thấp; xem bảng quét ngưỡng trong
+# docs/rag-core/eval.md mục 4.1.
 WEAK_MATCH_DENSE = 0.5
 _CANDIDATE_FACTOR = 4
 
@@ -32,6 +32,7 @@ class SearchHit:
     score_bm25: float
     score_fused: float
     weak_match: bool
+    score_rerank: float | None = None
 
 
 class ChunkIndex:

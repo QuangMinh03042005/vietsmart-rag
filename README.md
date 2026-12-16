@@ -3,15 +3,16 @@
 Tra cứu tài liệu tiếng Việt: **hybrid search** (BM25 + dense + RRF) và **trả lời có trích dẫn** bằng
 LLM local. Core là `src/rag-core`; thuật toán cốt lõi tự viết, không framework RAG.
 
-## Trạng thái (v0.3.0)
+## Trạng thái (v0.4.0)
 
 - **Định dạng**: PDF text + OCR Surya (tuỳ chọn, extra `ocr`), DOCX, XLSX, PPTX, HTML, MD, CSV, TXT,
   EML.
-- **Tìm kiếm**: bge-m3 + BM25 tự viết + RRF, lưu SQLite; citation kèm trang/Điều.
-- **Trả lời**: LLM OpenAI-compatible (Ollama); 2 lớp từ chối (dense < 0.5 + LLM `KHÔNG_TÌM_THẤY`).
-- **API/CLI**: FastAPI `rag-core-api` (upload nền, job, SSE); CLI `rag-core`; gold 155 câu (122
-  dương
-  - 33 âm) trên 99 tài liệu / 5.847 chunk, biểu đồ trong docs.
+- **Tìm kiếm**: bge-m3 + BM25 tự viết + RRF; reranker CrossEncoder tuỳ chọn (mặc định tắt); lưu
+  SQLite; citation kèm trang/Điều.
+- **Trả lời**: LLM OpenAI-compatible (Ollama), retry/backoff + timeout cấu hình; 2 lớp từ chối
+  (dense/rerank + LLM `KHÔNG_TÌM_THẤY`).
+- **API/CLI**: FastAPI `rag-core-api` (upload nền, job, SSE); CLI `rag-core`; gold_v3 193 câu (145
+  dương + 48 âm) trên 99 tài liệu / 5.847 chunk; answer eval có judge local.
 
 ## Cài đặt
 
@@ -29,6 +30,7 @@ Copy-Item .env.example .env    # tuỳ chọn; cấu hình: docs/rag-core/index.
 uv run rag-core --ingest data/raw/pdf   # trùng sha thì bỏ qua; --force nạp lại
 uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
 uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?" --stream
+uv run rag-core --eval src/rag-core/eval/gold_v3.json --split test --top-k 10
 uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 ```
 
@@ -38,18 +40,20 @@ uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 - **OCR** ([ocr.md](docs/rag-core/ocr.md)): `uv sync --extra ocr`; tải `llama-server` bằng
   `scripts/setup_llama_cpp.py`; đặt `RAGCORE_LLAMA_SERVER` + `RAGCORE_OCR_ENGINE=surya`; chạy
   `rag-core --ocr file.pdf`.
+- **Reranker** ([search.md](docs/rag-core/search.md)): `RAGCORE_RERANK_MODEL=...` để bật; không đạt
+  gate CPU nên mặc định tắt.
 
 ## Số liệu thực đo (CPU)
 
 - Corpus: 99 tài liệu (42 Wikipedia + 57 PDF), 5.847 chunk, DB 44 MB; ingest bổ sung 91 file mất
   92,5 phút, loại 3 PDF scan.
-- Eval gold 155 câu: R@1 0.877, R@5 0.959, R@10 0.967, MRR 0.912, citation_hit 0.951; abstain dense
-  0.5 = 0.091, end-to-end 0.758, false refusal 3.3%.
-- Ask (qwen3:4b): ~10–20s/lượt, câu pháp lý dài cần timeout 300s. OCR synthetic Surya: CER 0.29%,
-  ~111s/trang.
+- Eval gold_v3 193 câu: R@1 0.848, R@5 0.959, R@10 0.972, MRR 0.894, citation_hit 0.959; hard subset
+  (23 dương + 15 âm) R@1 0.696, R@5 0.957; dense abstain 0.125.
+- Ask (qwen3:4b): ~45–75s/câu trên CPU (câu pháp lý dài cần timeout 300s); smoke answer eval 4 câu:
+  judge đúng 2/2, abstain_recall 1.0. OCR synthetic Surya: CER 0.29%, ~111s/trang.
 
 Gold tự sinh + lọc tay một phần, corpus công khai — **không phải benchmark**. Chi tiết + lệnh tạo
-gold, eval, biểu đồ: [docs/rag-core/eval.md](docs/rag-core/eval.md).
+gold, answer eval, biểu đồ: [docs/rag-core/eval.md](docs/rag-core/eval.md).
 
 ## Kiểm tra
 
@@ -62,10 +66,10 @@ uv run python scripts/check_docs.py
 
 ## Giới hạn & roadmap
 
-Chưa có reranker, ANN, version tài liệu, multi-user, Docker/CI. OCR chậm (~2 phút/trang) → chỉ chạy
-nền; 1 PDF có trang scan bị loại khỏi corpus eval. Abstain: ngưỡng dense yếu trên kho lớn (0.09),
-câu ngoài phạm vi "cùng chủ đề" lọt ~41%. Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
-[docs/rag-core/index.md](docs/rag-core/index.md) mục 1.
+Chưa có reranker mặc định, ANN, version tài liệu, multi-user, Docker/CI. OCR chậm (~2 phút/trang) →
+chỉ chạy nền; 1 PDF có trang scan bị loại khỏi corpus eval. Full answer eval gold_v3 chưa chạy lại
+trên CPU (~2 giờ); abstain end-to-end v0.3 trên gold_v2: 0.758, false refusal 3,3%. Scan bảng 2 cột,
+chữ viết tay chưa hỗ trợ. Kiến trúc: [docs/rag-core/index.md](docs/rag-core/index.md) mục 1.
 
 ## Tài liệu
 

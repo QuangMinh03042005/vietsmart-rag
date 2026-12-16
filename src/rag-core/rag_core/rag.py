@@ -13,19 +13,22 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from rag_core import llm
+from rag_core import reranker as rerank_mod
 from rag_core.chunker import Chunk
 from rag_core.config import get_settings
-from rag_core.index import ChunkIndex, SearchHit
+from rag_core.index import WEAK_MATCH_DENSE, ChunkIndex, SearchHit
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from rag_core.embedder import EmbedderLike
+    from rag_core.reranker import RerankerLike
 
 logger = logging.getLogger(__name__)
 
 REFUSAL_MARKER = "KHÔNG_TÌM_THẤY"
 NO_ANSWER_TEXT = "Không tìm thấy thông tin trong tài liệu đã nạp."
+LLM_ERROR_TEXT = "Lỗi gọi LLM, vui lòng thử lại."
 _CITATION_RE = re.compile(r"\[(\d+)\]")
 SNIPPET_CHARS = 200
 
@@ -103,13 +106,14 @@ def build_citations(hits: Sequence[SearchHit]) -> tuple[Citation, ...]:
 MAX_CITATION_INDEX = 50
 
 
-def citation_problem(text: str, hit_count: int) -> str | None:
-    """Trả mã lỗi nếu câu trả lời không dùng [n] hoặc dùng số ngoài phạm vi.
+def cited_indices(text: str) -> list[int]:
+    """Các số [n] hợp lệ (1..MAX_CITATION_INDEX) trong câu trả lời, giữ thứ tự."""
+    return [int(v) for v in _CITATION_RE.findall(text) if 1 <= int(v) <= MAX_CITATION_INDEX]
 
-    Số lớn hơn MAX_CITATION_INDEX (vd. năm [2016]) không bị coi là citation.
-    """
-    indices = [int(value) for value in _CITATION_RE.findall(text)]
-    citations = [index for index in indices if 1 <= index <= MAX_CITATION_INDEX]
+
+def citation_problem(text: str, hit_count: int) -> str | None:
+    """Trả mã lỗi nếu câu trả lời không dùng [n] hoặc dùng số ngoài phạm vi."""
+    citations = cited_indices(text)
     if not citations:
         return "no_citation"
     if any(index > hit_count for index in citations):
@@ -124,6 +128,9 @@ def retrieve(
     top_k: int,
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
+    *,
+    reranker: "RerankerLike | None" = None,
+    min_dense: float | None = None,
 ) -> list[SearchHit]:
     from rag_core.index import ChunkIndex
 
@@ -133,7 +140,16 @@ def retrieve(
         embedder = get_embedder()
     if index is None:
         index = ChunkIndex(chunks, vectors)
-    return index.search(question, embedder.embed([question])[0], top_k=top_k)
+    active = reranker if reranker is not None else rerank_mod.get_reranker()
+    weak_threshold = WEAK_MATCH_DENSE if min_dense is None else min_dense
+    return rerank_mod.search_with_rerank(
+        index,
+        question,
+        embedder.embed([question])[0],
+        top_k=top_k,
+        reranker=active,
+        weak_threshold=weak_threshold,
+    )
 
 
 def _log_answer(result: Answer, started: float) -> None:
@@ -172,18 +188,23 @@ def answer(
     *,
     top_k: int = 5,
     min_dense: float | None = None,
+    min_rerank: float | None = None,
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
+    reranker: "RerankerLike | None" = None,
     chat_fn: "Callable[[list[dict[str, str]]], str] | None" = None,
 ) -> Answer:
     """Trả lời một câu hỏi; từ chối trước khi gọi LLM nếu thiếu căn cứ."""
     settings = get_settings()
     started = time.perf_counter()
     threshold = settings.answer_min_dense if min_dense is None else min_dense
-    hits = retrieve(question, chunks, vectors, top_k, embedder, index)
+    rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
+    hits = retrieve(
+        question, chunks, vectors, top_k, embedder, index, reranker=reranker, min_dense=threshold
+    )
     if not hits:
         result = _refusal(question, "no_hits")
-    elif hits[0].score_dense < threshold or hits[0].weak_match:
+    elif rerank_mod.is_weak_hit(hits[0], threshold, rerank_threshold):
         result = _refusal(question, "weak_match", hits)
     else:
         messages = build_prompt(question, hits, settings.max_context_chars)
@@ -215,16 +236,21 @@ def answer_stream(
     *,
     top_k: int = 5,
     min_dense: float | None = None,
+    min_rerank: float | None = None,
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
+    reranker: "RerankerLike | None" = None,
     stream_fn: "Callable[[list[dict[str, str]]], Iterator[str]] | None" = None,
 ) -> Iterator[dict[str, Any]]:
-    """Như answer() nhưng yield event: citations → delta* → done."""
+    """Như answer() nhưng yield event: citations → delta* → done (có thể có error)."""
     settings = get_settings()
     threshold = settings.answer_min_dense if min_dense is None else min_dense
-    hits = retrieve(question, chunks, vectors, top_k, embedder, index)
+    rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
+    hits = retrieve(
+        question, chunks, vectors, top_k, embedder, index, reranker=reranker, min_dense=threshold
+    )
     started = time.perf_counter()
-    if not hits or hits[0].score_dense < threshold or hits[0].weak_match:
+    if not hits or rerank_mod.is_weak_hit(hits[0], threshold, rerank_threshold):
         logger.info(
             "answer_stream refused=true reason=%s %.1fs",
             "no_hits" if not hits else "weak_match",
@@ -253,7 +279,7 @@ def answer_stream(
             yield {"type": "delta", "text": head}
     except llm.LlmError as exc:
         logger.warning("LLM stream lỗi: %s", exc)
-        yield {"type": "delta", "text": NO_ANSWER_TEXT}
+        yield {"type": "error", "message": LLM_ERROR_TEXT}
         yield {"type": "done", "refused": True, "reason": "llm_error"}
         return
 

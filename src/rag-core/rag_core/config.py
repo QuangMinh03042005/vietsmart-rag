@@ -25,7 +25,9 @@ class Settings:
     llm_model: str
     llm_timeout: float
     llm_temperature: float
+    llm_max_retries: int
     answer_min_dense: float
+    answer_min_rerank: float | None
     max_context_chars: int
     api_key: str
     max_upload_mb: int
@@ -44,6 +46,8 @@ class Settings:
     embed_model: str
     embed_device: str
     embed_batch_size: int
+    rerank_model: str
+    rerank_top_n: int
     max_chunk_chars: int
     chunk_overlap_chars: int
     min_chunk_chars: int
@@ -96,6 +100,16 @@ def _env_float(name: str, default: float) -> float:
         raise ValueError(f"{name} phải là số thực, nhận được: {raw!r}") from exc
 
 
+def _env_float_optional(name: str) -> float | None:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return None
+    try:
+        return float(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} phải là số thực, nhận được: {raw!r}") from exc
+
+
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Đọc cấu hình một lần cho toàn process."""
@@ -111,9 +125,11 @@ def get_settings() -> Settings:
         llm_base_url=_env_str("RAGCORE_LLM_BASE_URL", "http://localhost:11434/v1"),
         llm_api_key=_env_str("RAGCORE_LLM_API_KEY", ""),
         llm_model=_env_str("RAGCORE_LLM_MODEL", "qwen3:4b-instruct-2507-q4_K_M"),
-        llm_timeout=_env_float("RAGCORE_LLM_TIMEOUT", 60.0),
+        llm_timeout=_env_float("RAGCORE_LLM_TIMEOUT", 120.0),
         llm_temperature=_env_float("RAGCORE_LLM_TEMPERATURE", 0.1),
+        llm_max_retries=_env_int("RAGCORE_LLM_MAX_RETRIES", 2),
         answer_min_dense=_env_float("RAGCORE_ANSWER_MIN_DENSE", 0.5),
+        answer_min_rerank=_env_float_optional("RAGCORE_ANSWER_MIN_RERANK"),
         max_context_chars=_env_int("RAGCORE_MAX_CONTEXT_CHARS", 6000),
         api_key=_env_str("RAGCORE_API_KEY", ""),
         max_upload_mb=_env_int("RAGCORE_MAX_UPLOAD_MB", 50),
@@ -132,6 +148,8 @@ def get_settings() -> Settings:
         embed_model=_env_str("RAGCORE_EMBED_MODEL", "BAAI/bge-m3"),
         embed_device=_env_str("RAGCORE_EMBED_DEVICE", "cpu"),
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),
+        rerank_model=_env_str("RAGCORE_RERANK_MODEL", ""),
+        rerank_top_n=_env_int("RAGCORE_RERANK_TOP_N", 20),
         max_chunk_chars=_env_int("RAGCORE_MAX_CHUNK_CHARS", 1200),
         chunk_overlap_chars=_env_int("RAGCORE_CHUNK_OVERLAP", 150),
         min_chunk_chars=_env_int("RAGCORE_MIN_CHUNK_CHARS", 30),

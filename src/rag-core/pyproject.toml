@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rag-core"
-version = "0.3.0"
+version = "0.4.0"
 description = "RAG core cho tra cứu tài liệu PDF text tiếng Việt"
 requires-python = ">=3.12"
 dependencies = [

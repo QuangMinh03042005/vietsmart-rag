@@ -45,12 +45,13 @@ Invoke-RestMethod http://127.0.0.1:8001/v1/documents -Method Post -Form @{ file 
 - Tài liệu có `kind` (`pdf_text|pdf_scan|mixed|docx|xlsx|pptx|html|md|csv|txt|eml`), `scan_pages`,
   `ocr_engine`; chunk/hit/citation có `verified`, `confidence` (chunk phủ trang scan confidence thấp
   → `verified=false`).
-- Search trả `hits[]`: `rank`, `score_fused`, `score_dense`, `score_bm25`, `weak_match`, `document`,
-  `document_id`, `section_path`, `page_from`, `page_to`, `snippet`.
+- Search trả `hits[]`: `rank`, `score_fused`, `score_dense`, `score_bm25`, `score_rerank` (null nếu
+  tắt reranker), `weak_match`, `document`, `document_id`, `section_path`, `page_from`, `page_to`,
+  `snippet`.
 - Chat trả `answer, citations[], refused, reason`; `refused=true` → `citations` rỗng, `reason` là
   `no_hits|weak_match|llm_empty|no_citation|bad_citation|llm_error`. Stream SSE:
-  `data: {"type":"citations"}` → `{"type":"delta","text":...}` → `{"type":"done",...}` →
-  `data: [DONE]`.
+  `data: {"type":"citations"}` → `{"type":"delta","text":...}` → (nếu lỗi:
+  `{"type":"error","message":...}`) → `{"type":"done",...}` → `data: [DONE]`.
 
 ## 5. Xác thực & lỗi
 
@@ -68,7 +69,6 @@ Invoke-RestMethod http://127.0.0.1:8001/v1/documents -Method Post -Form @{ file 
 - Không tự re-embed: đổi `RAGCORE_EMBED_MODEL` → `/health` báo `degraded` tới khi ingest lại
   (`check_compat` trong [store.md](store.md)). Một process, index trong RAM; nhiều worker nạp riêng.
 - Không job queue, không resume upload dở, không multi-user/phân quyền, không lịch sử hội thoại;
-  corpus
-  > vài chục nghìn chunk sẽ cần ANN.
+  corpus > vài chục nghìn chunk sẽ cần ANN.
 - Test: `uv run pytest src/rag-core/tests/test_api.py -q` (TestClient + DB tạm + embedder giả +
   monkeypatch LLM, không cần Ollama).

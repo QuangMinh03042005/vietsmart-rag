@@ -19,6 +19,7 @@ from rag_core.config import Settings
 from rag_core.index import ChunkIndex, SearchHit
 from rag_core.ingest import IngestResult, ingest_file
 from rag_core.models import StoreStats
+from rag_core.reranker import get_reranker, search_with_rerank
 from rag_core.store import Store
 
 logger = logging.getLogger(__name__)
@@ -98,15 +99,22 @@ class Service:
         from rag_core.embedder import get_embedder
 
         started = time.perf_counter()
-        hits = corpus.index.search(query, get_embedder().embed([query])[0], top_k=top_k)
+        hits = search_with_rerank(
+            corpus.index,
+            query,
+            get_embedder().embed([query])[0],
+            top_k=top_k,
+            reranker=get_reranker(self.settings),
+        )
         top = hits[0] if hits else None
         logger.info(
-            "search q_len=%d top_k=%d hits=%d top=%s weak=%s %.1fms",
+            "search q_len=%d top_k=%d hits=%d top=%s weak=%s rerank=%s %.1fms",
             len(query),
             top_k,
             len(hits),
             f"{top.score_dense:.3f}" if top else "-",
             top.weak_match if top else "-",
+            f"{top.score_rerank:.3f}" if top and top.score_rerank is not None else "-",
             (time.perf_counter() - started) * 1000,
         )
         return hits

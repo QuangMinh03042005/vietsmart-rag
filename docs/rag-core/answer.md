@@ -3,10 +3,10 @@
 ## 1. Pipeline
 
 ```text
-câu hỏi ─ retrieve: hybrid search top_k (index.py)
-  ├─ không có hit / top dense < ngưỡng → TỪ CHỐI (không gọi LLM)
+câu hỏi ─ retrieve: hybrid (+ reranker nếu bật) top_k → SearchHit[]
+  ├─ không có hit / weak_match / top dense < ngưỡng → TỪ CHỐI (không gọi LLM)
   └─ có căn cứ → build_context ([1]…[k] + tài liệu/Điều/trang)
-      └─ llm.chat / llm.stream_chat (OpenAI-compatible)
+      └─ llm.chat / llm.stream_chat (OpenAI-compatible, retry lỗi tạm thời)
           ├─ KHÔNG_TÌM_THẤY → TỪ CHỐI
           └─ Answer(text, citations, refused, reason) + kiểm tra [n]
 ```
@@ -21,22 +21,25 @@ User: `NGỮ CẢNH` gồm `[n] (<tài liệu> | <Chương/Điều> | tr.<a>-<b>
 
 ## 3. Hai lớp từ chối
 
-- Trước LLM: không có hit → `no_hits`; top dense < `answer_min_dense` hoặc `weak_match` (dense <
-  0.5) → `weak_match`; đều không gọi LLM.
+- Trước LLM: không có hit → `no_hits`; top dense < `answer_min_dense`, cờ `weak_match` (dense < 0.5)
+  hoặc `score_rerank` < `answer_min_rerank` → `weak_match`; đều không gọi LLM. Khi reranker bật,
+  ngưỡng dense xét dense lớn nhất trong tập ứng viên (không xét dense của riêng top sau rerank).
 - Gọi LLM: timeout/4xx/5xx → `llm_error`; text rỗng hoặc bắt đầu `KHÔNG_TÌM_THẤY` → `llm_empty`;
   không có `[n]` → `no_citation` (vẫn trả text); `[n]` ngoài 1..k → `bad_citation`.
 - Số trong ngoặc > 50 (vd. năm `[2016]`) không tính citation. `refused=True` → `citations` rỗng.
+- `llm.chat` retry tối đa `RAGCORE_LLM_MAX_RETRIES` (mặc định 2) cho 408/429/5xx/lỗi mạng, backoff
+  mũ; lỗi 4xx khác raise ngay. `RAGCORE_LLM_TIMEOUT` mặc định 120s (câu pháp lý dài có thể đặt 300).
 
 ## 4. Streaming
 
-`answer_stream()` yield `{"type":"citations"}` → `{"type":"delta","text":...}` →
-`{"type":"done",...}`. Marker `KHÔNG_TÌM_THẤY` đệm 14 ký tự đầu để không lộ UI (bắt đầu bằng marker
-→ không phát delta).
+`answer_stream()` yield `{"type":"citations"}` → `{"type":"delta","text":...}` (có thể có
+`{"type":"error","message":...}` nếu LLM lỗi) → `{"type":"done",...}`. Marker `KHÔNG_TÌM_THẤY` đệm
+14 ký tự đầu để không lộ UI (bắt đầu bằng marker → không phát delta). Stream chỉ retry khi chưa phát
+delta nào.
 
 ## 5. Hạn chế & kiểm chứng
 
-- Một tầng retrieval (chưa reranker), 5 chunk; ngưỡng qua env `RAGCORE_ANSWER_MIN_DENSE` /
-  `WEAK_MATCH_DENSE`. Không lịch sử hội thoại; citation chỉ kiểm tra `[n]` hình thức; chưa
-  retry/backoff, câu pháp lý dài cần `RAGCORE_LLM_TIMEOUT=300`.
+- Reranker là tuỳ chọn (mặc định tắt); chưa có lịch sử hội thoại; citation chỉ kiểm tra `[n]` hình
+  thức; model nhỏ có thể trả thiếu ý. Xem số đo answer/abstain trong [eval.md](eval.md).
 - Test: `uv run pytest src/rag-core/tests/test_llm.py src/rag-core/tests/test_rag.py -q`
   (MockTransport, không cần Ollama); thử thật: `uv run rag-core --ask "..." --stream`.

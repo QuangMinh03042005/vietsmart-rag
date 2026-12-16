@@ -21,6 +21,7 @@ from rag_core.errors import DocumentError
 from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
 from rag_core.pdf import PdfTextError, write_markdown
 from rag_core.reader import SUPPORTED_SUFFIXES, read_document_pages
+from rag_core.reranker import get_reranker, search_with_rerank
 from rag_core.store import Store
 
 logger = logging.getLogger(__name__)
@@ -171,21 +172,25 @@ def search(
     started = time.perf_counter()
     index = ChunkIndex(chunks, vectors)
     query_vector = get_embedder().embed([query])[0]
-    hits = index.search(
+    dense, bm25 = _weights(dense_weight, bm25_weight)
+    hits = search_with_rerank(
+        index,
         query,
         query_vector,
         top_k=top_k,
-        dense_weight=_weights(dense_weight, bm25_weight)[0],
-        bm25_weight=_weights(dense_weight, bm25_weight)[1],
+        dense_weight=dense,
+        bm25_weight=bm25,
+        reranker=get_reranker(),
     )
     top = hits[0] if hits else None
     logger.info(
-        "search q_len=%d top_k=%d hits=%d top=%s weak=%s %.1fms",
+        "search q_len=%d top_k=%d hits=%d top=%s weak=%s rerank=%s %.1fms",
         len(query),
         top_k,
         len(hits),
         f"{top.score_dense:.3f}" if top else "-",
         top.weak_match if top else "-",
+        f"{top.score_rerank:.3f}" if top and top.score_rerank is not None else "-",
         (time.perf_counter() - started) * 1000,
     )
     _print_hits(query, hits)
@@ -226,6 +231,7 @@ def run_eval(
         top_k=top_k,
         dense_weight=resolved_dense,
         bm25_weight=resolved_bm25,
+        reranker=get_reranker(),
     )
     elapsed = time.perf_counter() - started
     print(format_report(report))
@@ -254,7 +260,9 @@ def ask(
                 _print_citations(event["citations"])
             elif kind == "delta":
                 print(event["text"], end="", flush=True)
-            else:
+            elif kind == "error":
+                print(f"\n[{event['message']}]")
+            elif kind == "done":
                 print()
                 _print_flags(bool(event["refused"]), event["reason"])
         return
@@ -308,9 +316,10 @@ def _print_hits(query: str, hits: list[SearchHit]) -> None:
         chunk = hit.chunk
         text = chunk.text.replace("\n", " ")[:180]
         flag = "  [weak]" if hit.weak_match else ""
+        rerank = f" rerank={hit.score_rerank:.4f}" if hit.score_rerank is not None else ""
         print(
             f"[{hit.rank}] fused={hit.score_fused:.4f} dense={hit.score_dense:.3f} "
-            f"bm25={hit.score_bm25:.2f}{flag}"
+            f"bm25={hit.score_bm25:.2f}{rerank}{flag}"
         )
         print(f"    {chunk.section_path} | tr.{chunk.page_from}-{chunk.page_to}")
         print(f"    {text}...")

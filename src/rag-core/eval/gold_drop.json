@@ -32,5 +32,6 @@
   "g141": "đáp án dính danh sách bảng (Hoa KỳPhápBnF...)",
   "g143": "hỏi loại hợp đồng nhưng đáp án là mô tả, không nêu tên",
   "g151": "câu hỏi quá chung ('Quốc hội đã ban hành luật gì?')",
-  "g157": "đáp án lệch câu hỏi (Điều 8 là thẩm quyền đăng ký, không phải quyền của cá nhân)"
+  "g157": "đáp án lệch câu hỏi (Điều 8 là thẩm quyền đăng ký, không phải quyền của cá nhân)",
+  "g174": "câu tự sinh sai năm hiệu lực/ban hành, đã bỏ khi duyệt gold_v3"
 }
