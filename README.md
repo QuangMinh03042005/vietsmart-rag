@@ -49,8 +49,12 @@ uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
   92,5 phút, loại 3 PDF scan.
 - Eval gold_v3 193 câu: R@1 0.848, R@5 0.959, R@10 0.972, MRR 0.894, citation_hit 0.959; hard subset
   (23 dương + 15 âm) R@1 0.696, R@5 0.957; dense abstain 0.125.
-- Ask (qwen3:4b): ~45–75s/câu trên CPU (câu pháp lý dài cần timeout 300s); smoke answer eval 4 câu:
-  judge đúng 2/2, abstain_recall 1.0. OCR synthetic Surya: CER 0.29%, ~111s/trang.
+- Answer eval gold_v3 (qwen3:4b local CPU, top_k 5, timeout 300s, `--workers 2`, judge mẫu 40 câu;
+  193 câu + 40 judge ~112 phút): abstain_recall 0.813, false_refusal 4,1%, cited_doc_hit 0.784,
+  answer_contains 0.621, judge_correct 0.75 (30/40); `llm_error_rate` 0%, p50 65,5s / p95 91,2s.
+  Hard subset (23 dương + 15 âm): abstain 0.933, false refusal 0.043. Lỗi chính: 30/139 câu trích
+  dẫn sai (`bad_citation` dùng `[n]` > top_k, sai rank, không trích), 9/48 câu âm lọt, 6 false
+  refusal. OCR synthetic Surya: CER 0.29%, ~111s/trang.
 
 Gold tự sinh + lọc tay một phần, corpus công khai — **không phải benchmark**. Chi tiết + lệnh tạo
 gold, answer eval, biểu đồ: [docs/rag-core/eval.md](docs/rag-core/eval.md).
@@ -67,9 +71,10 @@ uv run python scripts/check_docs.py
 ## Giới hạn & roadmap
 
 Chưa có reranker mặc định, ANN, version tài liệu, multi-user, Docker/CI. OCR chậm (~2 phút/trang) →
-chỉ chạy nền; 1 PDF có trang scan bị loại khỏi corpus eval. Full answer eval gold_v3 chưa chạy lại
-trên CPU (~2 giờ); abstain end-to-end v0.3 trên gold_v2: 0.758, false refusal 3,3%. Scan bảng 2 cột,
-chữ viết tay chưa hỗ trợ. Kiến trúc: [docs/rag-core/index.md](docs/rag-core/index.md) mục 1.
+chỉ chạy nền; 1 PDF có trang scan bị loại khỏi corpus eval. Answer eval còn 9/48 câu âm lọt, 6 false
+refusal và 30/139 câu trích dẫn sai; judge chỉ chấm mẫu 40 câu và dùng `answer_contains` làm đáp án
+chuẩn. Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
+[docs/rag-core/index.md](docs/rag-core/index.md) mục 1.
 
 ## Tài liệu
 

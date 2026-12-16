@@ -14,20 +14,20 @@ mục: Added, Changed, Fixed, Removed, Security.
 ### Changed
 
 - `llm.py` không retry timeout (tránh 3× timeout = 360s); vẫn retry 408/429/5xx và lỗi mạng.
-- Benchmark 4 câu smoke (không judge) trên CPU 16 nhân: workers 1/2/4 = 183s / 46s / 50s.
+- Chạy full answer eval gold_v3 (timeout 300s, workers 2, judge mẫu 40; ~112 phút): abstain_recall
+  0.813, false_refusal 4,1%, cited_doc_hit 0.784, answer_contains 0.621, judge_correct 0.75, 0 lỗi
+  LLM; p50 65,5s / p95 91,2s. Benchmark 4 câu: workers 1/2/4 = 183s / 46s / 50s.
 
 ## [0.4.0] - 2026-12-16
 
 ### Added
 
-- `scripts/eval_answer.py`: eval end-to-end câu trả lời — lưu answer/citation/latency, resume theo
-  id, `--split`, `--judge` bằng LLM local; thêm metric `cited_doc_hit`, `answer_contains_rate`,
-  `judge_correct_rate`, `llm_error_rate`, latency p50/p95.
+- `scripts/eval_answer.py`: eval end-to-end (answer/citation/latency, resume, `--split`, `--judge`);
+  thêm `cited_doc_hit`, `answer_contains_rate`, `judge_correct_rate`, `llm_error_rate`, p50/p95.
 - `eval/gold_v3.json`: **193 câu** (145 dương + 48 âm; dev 123/test 70), thêm 23 câu dương khó
   (trang ≥ 4, 19 viết tay + 4 tự sinh) và 15 câu âm "cùng chủ đề" mới; `gold_v2.json` giữ lại.
 - `rag_core/reranker.py`: CrossEncoder tuỳ chọn (`RAGCORE_RERANK_MODEL`, `RAGCORE_RERANK_TOP_N`,
-  `RAGCORE_ANSWER_MIN_RERANK`); `SearchHit.score_rerank` trong API/CLI; mặc định tắt (spike dev:
-  small R@1 0.860 vs baseline 0.850, ~2,8s/20 cặp; bge-v2-m3 ~31s/20 cặp).
+  `RAGCORE_ANSWER_MIN_RERANK`), mặc định tắt (dev R@1 0.860 vs 0.850, ~2,8s/20 cặp).
 - `llm.py`: retry/backoff cho 408/429/5xx/lỗi mạng theo `RAGCORE_LLM_MAX_RETRIES` (mặc định 2);
   stream chỉ retry trước khi phát delta; `answer_stream` phát event `error` khi LLM lỗi.
 - `rag.cited_indices()`; `plot_eval.py` vẽ thêm `answer_metrics.png` khi có answer eval mới.
