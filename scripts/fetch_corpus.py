@@ -128,13 +128,25 @@ def _urls(path: Path, entries: list[dict[str, str]]) -> None:
         url = str(item["url"])
         domain = str(item.get("domain", "khac"))
         suffix = Path(urllib.parse.urlparse(url).path).suffix or ".pdf"
-        slug = (
-            Path(urllib.parse.urlparse(url).path).stem
-            or hashlib.sha256(url.encode()).hexdigest()[:12]
-        )
+        raw_title = str(item.get("title", "")).strip()
+        if raw_title:
+            # tên file = tiêu đề văn bản để ingest lấy luôn làm document.title
+            slug = re.sub(r'[\\/:*?"<>|]', "-", raw_title).strip()[:100]
+        else:
+            slug = (
+                Path(urllib.parse.urlparse(url).path).stem
+                or hashlib.sha256(url.encode()).hexdigest()[:12]
+            )
         data = _get(url)
-        entry = _save(data, domain, urllib.parse.quote(slug, safe=""), suffix)
-        entries.append({**entry, "url": url, "license": item.get("license", "unknown")})
+        entry = _save(data, domain, slug, suffix)
+        entries.append(
+            {
+                **entry,
+                "url": url,
+                "title": raw_title,
+                "license": item.get("license", "unknown"),
+            }
+        )
         print(f"url: {url} ({len(data)} bytes)", flush=True)
         time.sleep(0.3)
 

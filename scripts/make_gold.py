@@ -76,11 +76,25 @@ def _valid(item: dict[str, str], text: str) -> bool:
     answer = item["answer"]
     if not 12 <= len(question) <= 250 or not 2 <= len(answer) <= 80:
         return False
-    if looks_like_meta_question(question):
+    if looks_like_meta_question(question) or "căn cứ" in question.lower():
         return False
     if _normalize(answer) not in _normalize(text):
         return False
     return _normalize(answer) not in _normalize(question)
+
+
+def _is_preamble(text: str) -> bool:
+    """Chunk mở đầu văn bản luật ("Căn cứ ...") gần như không có nội dung hỏi được."""
+    return text.lower().count("căn cứ") >= 3
+
+
+def _evenly(items: list[Chunk], count: int) -> list[Chunk]:
+    """Lấy trải đều trên cả tài liệu thay vì dồn vào các chunk đầu."""
+    if count <= 0 or not items:
+        return []
+    if count >= len(items):
+        return items
+    return [items[round(index * (len(items) - 1) / (count - 1))] for index in range(count)]
 
 
 def _sample_chunks(
@@ -88,8 +102,18 @@ def _sample_chunks(
     per_doc: int,
     doc_query: str = "",
     page_min: int = 0,
+    existing: list[dict[str, object]] | None = None,
 ) -> list[tuple[str, Chunk]]:
     chunks, _ = store.load_corpus()
+    doc_counts: dict[str, int] = {}
+    covered: set[tuple[str, int]] = set()
+    for item in existing or []:
+        if not item.get("answerable"):
+            continue
+        doc = str(item.get("expect_doc", ""))
+        doc_counts[doc] = doc_counts.get(doc, 0) + 1
+        for page in item.get("expect_pages", []) or []:
+            covered.add((doc, int(page)))
     by_doc: dict[str, list[Chunk]] = {}
     for chunk in chunks:
         if doc_query and doc_query.lower() not in chunk.document.lower():
@@ -97,11 +121,17 @@ def _sample_chunks(
         # bỏ trang đầu để sinh câu cho phần chưa được test
         if page_min and chunk.page_from < page_min:
             continue
+        if (chunk.document, chunk.page_from) in covered:
+            continue
+        if _is_preamble(chunk.text):
+            continue
         if MIN_CHARS <= len(chunk.text) <= MAX_CHARS and chunk.verified:
             by_doc.setdefault(chunk.document, []).append(chunk)
+    # tài liệu ít câu được ưu tiên để trải đều phạm vi
+    ordered = sorted(by_doc.items(), key=lambda item: (doc_counts.get(item[0], 0), item[0]))
     sampled: list[tuple[str, Chunk]] = []
-    for title, items in by_doc.items():
-        for chunk in items[:per_doc]:
+    for title, items in ordered:
+        for chunk in _evenly(items, per_doc):
             sampled.append((title, chunk))
     return sampled
 
@@ -117,20 +147,22 @@ def main() -> None:
     parser.add_argument("--page-min", type=int, default=0, help="chỉ lấy chunk từ trang >= N")
     args = parser.parse_args()
 
-    settings = get_settings()
-    store = Store(settings.db_path)
-    try:
-        samples = _sample_chunks(store, args.per_doc, args.doc, args.page_min)
-    finally:
-        store.close()
-    if not samples:
-        raise SystemExit("Corpus rỗng hoặc không có chunk phù hợp; chạy --ingest trước")
-
     existing: list[dict[str, object]] = []
     seen: set[str] = set()
     if args.resume and args.out.exists():
         existing = json.loads(args.out.read_text(encoding="utf-8"))
         seen = {str(item["question"]) for item in existing}
+
+    settings = get_settings()
+    store = Store(settings.db_path)
+    try:
+        samples = _sample_chunks(
+            store, args.per_doc, args.doc, args.page_min, existing if args.resume else []
+        )
+    finally:
+        store.close()
+    if not samples:
+        raise SystemExit("Corpus rỗng hoặc không có chunk phù hợp; chạy --ingest trước")
 
     rows = list(existing)
     reserved: set[str] = set()
