@@ -39,75 +39,45 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ## [0.2.0] - 2026-12-11
 
+Tóm tắt (bản đầy đủ: `git show v0.2.0:CHANGELOG.md`): OCR Surya, DOCX/XLSX, schema v2, ingest nền,
+logging.
+
 ### Added
 
-- OCR trang scan bằng Surya 2.5 (GGUF qua llama.cpp): `rag_core/ocr/` (engine, factory, `OcrLine`),
-  `pdf.read_pdf_pages(ocr=..., force_ocr=...)`, lưu ảnh trang, CLI `--ocr`, `--force-ocr`, extra
-  `ocr` (`uv sync --extra ocr`).
-- `PageText` mang `source` (text/ocr), `confidence`, `ocr_engine`.
-- Schema v2: bảng `pages`, `documents.kind/ocr_engine/scan_pages`, `chunks.verified/confidence`;
-  citation/hit trả `verified`, prompt cảnh báo nguồn scan.
-- Ingest nền: `POST /v1/documents?background=true` (202) + `GET /v1/jobs/{id}`.
-- `GET /v1/documents/{id}/pages`; xoá document xoá ảnh trang; `--clean-pages`; tắt access log trùng
-  của uvicorn khi chạy `rag-core-api`.
-- `scripts/ocr_eval.py` (CER/WER + report JSON) và `scripts/setup_llama_cpp.py` (tải llama-server).
-- Hỗ trợ **DOCX** (python-docx: heading, paragraph, bảng) và **XLSX** (openpyxl: mỗi sheet một
-  "trang"); `reader.py` chọn reader theo đuôi; API upload nhận `.pdf/.docx/.xlsx`.
-- Logging: `setup_logging` (stderr + file xoay vòng), JSON tuỳ chọn, `X-Request-ID`, log ingest/OCR/
-  search/answer/LLM/job; không log nội dung tài liệu, prompt, câu hỏi hay API key.
+- OCR trang scan (Surya 2.5 GGUF qua llama.cpp, extra `ocr`): `--ocr`, `--force-ocr`, `PageText`
+  thêm `source`/`confidence`/`ocr_engine`, lưu ảnh trang, `--clean-pages`.
+- Schema v2: bảng `pages`; `documents.kind/ocr_engine/scan_pages`; `chunks.verified/confidence`.
+- Ingest nền `POST /v1/documents?background=true` + `GET /v1/jobs/{id}`; `GET .../pages`.
+- DOCX/XLSX readers; `scripts/ocr_eval.py`, `setup_llama_cpp.py`; logging xoay vòng, JSON,
+  `X-Request-ID`.
 
 ### Changed
 
-- Hạ pin `transformers` 5.26.0 → **5.17.0** (Surya 2.5 yêu cầu < 5.18); bge-m3 đã smoke lại (vector
-  1024d, norm 1.0).
+- Pin `transformers` 5.26.0 → 5.17.0 (Surya 2.5 cần < 5.18).
 
 ## [0.1.0] - 2026-12-11
 
-Bản v1: tra cứu PDF text tiếng Việt bằng hybrid search và trả lời có trích dẫn.
+Bản v1 (bản đầy đủ: `git show v0.1.0:CHANGELOG.md`): PDF text → chunk → bge-m3 → hybrid search →
+answer có trích dẫn; CLI + FastAPI.
 
 ### Added
 
-- Pipeline PDF text: pymupdf4llm → tách markdown → chunk theo Chương/Điều/Khoản, 1200 ký tự, overlap
-  150, giữ `page_from`, `page_to`, `section_path`.
-- Embedding bge-m3 (pin torch 2.15.0, transformers 5.26.0, sentence-transformers 6.3.0), batch + L2
-  normalize, cache vector theo sha256 nội dung.
-- Tìm kiếm hybrid tự viết: BM25 (k1=1.5, b=0.75) + cosine + RRF (k=60), cờ `weak_match`.
-- SQLite store: `documents`, `chunks`, `chunk_vectors`; cascade delete, migration theo
-  `PRAGMA user_version`; ingest idempotent theo sha256, `--force` thay bản cũ trong một transaction.
-- CLI: `--ingest`, `--search`, `--ask [--stream]`, `--eval`, `--show`, `--save-md`, `--save-chunks`;
-  console script `rag-core`, `rag-core-api`.
-- HTTP API FastAPI: upload/CRUD documents, search, chat SSE, health/stats, API key tuỳ chọn; corpus
-  snapshot nguyên tử, chat dùng index sẵn.
-- Eval 21 câu (18 trả lời được + 3 ngoài phạm vi) với Recall@k, MRR, abstain; report JSON.
-- Trả lời có trích dẫn + hai lớp từ chối (trước và sau LLM), marker `KHÔNG_TÌM_THẤY`, kiểm tra
-  `[n]`; chạy thật với Ollama qwen3:4b.
-- Docs `docs/rag-core/` (10 file), README, quy ước markdown, `scripts/check_docs.py`.
-- uv workspace + `uv.lock`; basedpyright trong dev dependencies.
+- Pipeline PDF text (pymupdf4llm → markdown → chunk theo Chương/Điều/Khoản); embedding bge-m3 +
+  cache; BM25 (k1=1.5, b=0.75) + cosine + RRF (k=60) tự viết.
+- SQLite (`documents`, `chunks`, `chunk_vectors`), cascade, ingest idempotent theo sha256,
+  `--force`.
+- CLI (`--ingest/--search/--ask/--eval/--show`) + FastAPI (upload/CRUD, search, chat SSE,
+  health/stats, API key tuỳ chọn).
+- Trả lời có trích dẫn, 2 lớp từ chối, marker `KHÔNG_TÌM_THẤY`; eval 21 câu; docs + `check_docs.py`.
 
 ### Changed
 
-- Hạ trọng số BM25 trong RRF từ 0.7 xuống 0.5 sau eval 21 câu.
-- Đóng gói `rag_core`; lệnh chuyển sang `uv run ...`; version đọc từ package metadata.
-- `Chunk` thêm `document`, `document_id`; tách `service.py`, `api/`, `schema.py`, `models.py`.
-
-### Fixed
-
-- Console Windows cp1252 → ép UTF-8 cho stdout/stderr của CLI.
-- SQLite dùng từ nhiều thread (API) → mỗi thread một connection.
-- Race reload corpus (chunks/vectors lệch) → `Corpus` snapshot nguyên tử.
-- Vector cũ sau khi đổi embedding model → `/health` báo `degraded` + `stale_documents`.
-- Upload lỗi parse để lại file rác; xoá document không xoá PDF; `total` chunk sai khi phân trang.
-- Bảng quá dài vượt 8192 token → cắt theo dòng và lặp lại header.
-- Số trong ngoặc kiểu năm (`[2016]`) bị coi là citation sai → chỉ xét 1..50.
-
-### Removed
-
-- `requirements.txt` (thay bằng uv).
-- `src/rag-core/pipeline.py` (file nháp ban đầu).
+- BM25 weight 0.7 → 0.5 sau eval; `Chunk` thêm `document`/`document_id`.
 
 ## Quy trình cập nhật
 
 1. Thay đổi hành vi → thêm bullet vào mục `[Unreleased]`.
 2. Khi phát hành: đổi `[Unreleased]` thành `[x.y.z] - YYYY-MM-DD`, tăng `version` trong
-   `src/rag-core/pyproject.toml`, commit, rồi tạo tag `vX.Y.Z`.
-3. Chỉ ghi việc đã xong; kế hoạch tương lai để trong README.
+   `src/rag-core/pyproject.toml`, `uv lock`, commit, rồi tạo tag `vX.Y.Z`.
+3. Chỉ ghi việc đã xong; kế hoạch tương lai để trong README. Bản cũ hơn 1 bản được nén còn 3–4
+   bullet (bản đầy đủ xem qua `git show vX.Y.Z:CHANGELOG.md`).
