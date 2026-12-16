@@ -24,6 +24,11 @@ mục: Added, Changed, Fixed, Removed, Security.
   câu dương).
 - `scripts/eval_answer.py` đo abstain end-to-end: **0.848** trên 33 câu âm, false refusal 3.6% trên
   83 câu dương (dense 0.5 + LLM tự trả `KHÔNG_TÌM_THẤY`); có resume, ghi từng câu.
+- `scripts/fetch_corpus.py` retry/backoff khi Wikipedia trả 429; `eval/sources.json` 53 nguồn PDF
+  Công báo Chính phủ.
+- Mở rộng corpus 21 → **99 tài liệu** (42 Wikipedia + 57 PDF), 1.039 → **5.847 chunk**. Cùng 116 câu
+  gold: Recall@1 0.904, Recall@5 0.976, Recall@10 0.976, MRR 0.931, citation_hit 0.964; abstain
+  end-to-end 0.758 (false refusal 2.4%), dense 0.5 chỉ còn 0.091.
 
 ## [0.2.0] - 2026-12-11
 

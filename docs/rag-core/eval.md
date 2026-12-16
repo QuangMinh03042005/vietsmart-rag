@@ -81,9 +81,9 @@ uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
 - `--doc` + `--page-min` sinh câu cho tài liệu/trang chưa được test.
 - `annotate_gold.py` gán `domain` (theo tài liệu nguồn) và `difficulty` (reason/date/number/fact).
 
-## 5. Kết quả gold_v2 (93 câu: 83 trả lời được + 10 ngoài phạm vi)
+## 5. Kết quả gold_v2 (116 câu: 83 trả lời được + 33 ngoài phạm vi)
 
-Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**.
+Corpus hiện tại: 99 tài liệu (42 Wikipedia + 57 PDF pháp lý), **5.847 chunk**.
 
 ### 5.1 Dọn gold
 
@@ -109,49 +109,27 @@ Corpus: 21 tài liệu (14 Wikipedia + 7 PDF pháp lý), **1.039 chunk**.
   nhóm kéo metric.
 - Test là holdout: không dùng để chỉnh trọng số.
 
-### 5.4 Ngưỡng abstain
+### 5.2 Mở rộng corpus (16/12/2026)
 
-Gold có **33 câu ngoài phạm vi** chia 3 nhóm: thời sự (10), cùng chủ đề nhưng không có trong tài
-liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 116 câu:
+- 21 → **99 tài liệu** (42 Wikipedia + 57 PDF pháp lý, thêm 50 PDF Công báo); 1.039 → **5.847
+  chunk**.
+- 3 PDF bị loại vì có 1 trang không có text layer (không OCR).
+- Cùng 116 câu gold, trước/sau:
 
-| top_dense | abstain recall | false abstain | precision | F1    |
-| --------- | -------------- | ------------- | --------- | ----- |
-| 0.50      | 0.303          | 0.012         | 0.909     | 0.455 |
-| 0.55      | 0.606          | 0.072         | 0.769     | 0.678 |
-| 0.60      | 0.697          | 0.169         | 0.622     | 0.657 |
-| 0.65      | 0.848          | 0.398         | 0.459     | 0.596 |
+| chỉ số (all)        | 21 tài liệu | 99 tài liệu |
+| ------------------- | ----------- | ----------- |
+| Recall@1            | 0.916       | 0.904       |
+| Recall@5            | 0.976       | 0.976       |
+| Recall@10           | 0.988       | 0.976       |
+| MRR                 | 0.942       | 0.931       |
+| citation_hit        | 0.976       | 0.964       |
+| abstain (dense 0.5) | 0.303       | 0.091       |
 
-![Quét ngưỡng abstain](figures/abstain_curve.png)
+- Theo split mới — dev: R@1 0.885, R@5 0.981, R@10 0.981, MRR 0.921; test: R@1 0.935, R@5 0.968,
+  R@10 0.968, MRR 0.946.
+- Retrieval gần như giữ nguyên dù kho lớn 5,6 lần; abstain dense sụp (xem 5.5 và 5.6).
 
-- Không ngưỡng nào đạt "recall cao, chặn nhầm thấp": câu âm cùng chủ đề có dense 0.65–0.77 và
-  coverage từ khoá ~1.0, trùng với câu dương.
-- Chọn **0.5** (`WEAK_MATCH_DENSE`): chặn ~30% câu âm, **0%** câu dương. Phần còn lại do lớp LLM tự
-  từ chối (`KHÔNG_TÌM_THẤY`) xử lý.
-- Margin top1−top2 không tách tốt hơn (F1 tốt nhất 0.696 nhưng false abstain 0.145).
-- Quét lại: `uv run python scripts/tune_abstain.py`.
-
-### 5.5 Abstain end-to-end (33 âm + 83 dương)
-
-Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng dense + LLM tự từ chối.
-
-| nhóm câu âm | bị chặn | tổng   | tỉ lệ     |
-| ----------- | ------- | ------ | --------- |
-| thời sự     | 10      | 10     | 1.00      |
-| cùng chủ đề | 12      | 17     | 0.71      |
-| tiền đề sai | 6       | 6      | 1.00      |
-| **tổng**    | **28**  | **33** | **0.848** |
-
-- **False refusal 3/83 = 3.6%**; citation_rate 1.00 trên 80 câu được trả lời.
-- Lý do chặn: `llm_empty` 20 (LLM trả `KHÔNG_TÌM_THẤY`), `weak_match` 11 (dense < 0.5).
-- 5 câu lọt đều thuộc "cùng chủ đề": sinh viên ĐHQG, xếp hạng THE, nhiệt độ tháng 7, nước biển dự
-  báo 2100, Hiệp định Paris 2015 — bài có chủ đề gần nhưng thiếu đúng con số được hỏi.
-- 3 câu dương bị chặn nhầm: `g034`, `g113` (LLM từ chối), `g064` (dense 0.45 < 0.5).
-- Kết luận: ngưỡng dense một mình chỉ đạt 0.30; lớp LLM nâng lên **0.85** với 3.6% chặn nhầm. Muốn
-  cao hơn phải kiểm chứng entailment theo từng vế câu hỏi, không phải chỉnh ngưỡng.
-- Chạy: `uv run python scripts/eval_answer.py` (resume, ghi từng câu); chi tiết
-  `data/rag-core/answer_eval.json`.
-
-### 5.2 Biểu đồ
+### 5.3 Biểu đồ
 
 ![Metrics theo split](figures/eval_metrics.png)
 
@@ -171,7 +149,7 @@ Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng de
 
 Vẽ lại: `uv run python scripts/plot_eval.py`.
 
-### 5.3 Bộ 21 câu smoke (lịch sử, 98 chunk)
+### 5.4 Bộ 21 câu smoke (lịch sử, 98 chunk)
 
 Bộ cũ vẫn giữ để so sánh cách chọn trọng số; **không** dùng để kết luận chất lượng hiện tại.
 
@@ -185,6 +163,50 @@ hybrid 1.0 / 0.5    1.00      1.00      1.000  0.00
 
 - Quyết định: `BM25_WEIGHT = 0.5` (0.7 làm 1 câu tụt hạng).
 - `bm25 only` có abstain 0.67 chỉ vì hits rỗng, không phải cơ chế abstain thật.
+
+### 5.5 Ngưỡng abstain
+
+Gold có **33 câu ngoài phạm vi** chia 3 nhóm: thời sự (10), cùng chủ đề nhưng không có trong tài
+liệu (17), tiền đề sai (6). Quét ngưỡng dense-only trên 116 câu:
+
+| top_dense | abstain recall | false abstain | precision | F1    |
+| --------- | -------------- | ------------- | --------- | ----- |
+| 0.50      | 0.091          | 0.012         | 0.750     | 0.162 |
+| 0.55      | 0.303          | 0.072         | 0.625     | 0.408 |
+| 0.60      | 0.545          | 0.205         | 0.514     | 0.529 |
+| 0.65      | 0.727          | 0.410         | 0.414     | 0.528 |
+
+![Quét ngưỡng abstain](figures/abstain_curve.png)
+
+- Không ngưỡng nào đạt "recall cao, chặn nhầm thấp": câu âm cùng chủ đề có dense 0.65–0.77 và
+  coverage từ khoá ~1.0, trùng với câu dương.
+- Chọn **0.5** (`WEAK_MATCH_DENSE`): chặn ~30% câu âm, **0%** câu dương. Phần còn lại do lớp LLM tự
+  từ chối (`KHÔNG_TÌM_THẤY`) xử lý.
+- Margin top1−top2 không tách tốt hơn (F1 tốt nhất 0.696 nhưng false abstain 0.145).
+- Quét lại: `uv run python scripts/tune_abstain.py`.
+
+### 5.6 Abstain end-to-end (33 âm + 83 dương)
+
+Chạy đúng đường trả lời thật (`rag.answer`, top_k=5): ngưỡng dense + LLM tự từ chối.
+
+| nhóm câu âm | bị chặn | tổng   | tỉ lệ     |
+| ----------- | ------- | ------ | --------- |
+| thời sự     | 9       | 10     | 0.90      |
+| cùng chủ đề | 10      | 17     | 0.59      |
+| tiền đề sai | 6       | 6      | 1.00      |
+| **tổng**    | **25**  | **33** | **0.758** |
+
+- **False refusal 2/83 = 2.4%** (`g064` weak_match, `g113` llm_empty); citation_rate 1.00.
+- Lý do chặn: `llm_empty` 23, `weak_match` 4.
+- 8 câu lọt: 7 câu "cùng chủ đề" (GDP, Thủ tướng, sinh viên ĐHQG, nhiệt độ tháng 7, nước biển 2100,
+  Paris 2015, Luật Đất đai) và `u083` (đăng ký kết hôn có yếu tố nước ngoài).
+- `u083` ban đầu timeout 60s (`llm_error`); chạy lại với `RAGCORE_LLM_TIMEOUT=300` thì LLM trả lời →
+  tính là không chặn.
+- Trước/sau: 21 tài liệu 0.848 (chặn nhầm 3.6%) → 99 tài liệu **0.758** (chặn nhầm 2.4%). Kho lớn
+  hơn làm câu âm khó tách hơn; ngưỡng dense chỉ còn 0.09, lớp LLM gánh phần lớn.
+- Muốn cao hơn phải kiểm chứng entailment theo từng vế câu hỏi, không phải chỉnh ngưỡng.
+- Chạy: `uv run python scripts/eval_answer.py` (resume, ghi từng câu); chi tiết
+  `data/rag-core/answer_eval.json`.
 
 ## 6. Giới hạn (đọc trước khi trích số)
 
