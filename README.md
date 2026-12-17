@@ -1,5 +1,8 @@
 # vietsmart-rag
 
+[![CI](https://github.com/QuangMinh03042005/vietsmart-rag/actions/workflows/ci.yml/badge.svg)][ci]
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)][license]
+
 Tra cứu tài liệu tiếng Việt: **hybrid search** (BM25 + dense + RRF) và **trả lời có trích dẫn** bằng
 LLM local. Core là `src/rag-core`; thuật toán cốt lõi tự viết, không framework RAG.
 
@@ -43,6 +46,16 @@ uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 - **Reranker** ([search.md](docs/rag-core/search.md)): `RAGCORE_RERANK_MODEL=...` để bật; không đạt
   gate CPU nên mặc định tắt.
 
+## Kiến trúc
+
+![Kiến trúc vietsmart-rag](docs/rag-core/figures/architecture.svg)
+
+## Demo
+
+![Demo CLI hỏi đáp](docs/rag-core/figures/demo_cli.png)
+
+_Đầu ra thực tế từ `rag-core --ask` với `qwen3:4b` local._
+
 ## Số liệu thực đo (CPU)
 
 - Corpus: 99 tài liệu (42 Wikipedia + 57 PDF), 5.847 chunk, DB 44 MB; ingest bổ sung 91 file mất
@@ -70,8 +83,8 @@ uv run python scripts/check_docs.py
 
 ## Giới hạn & roadmap
 
-Chưa có reranker mặc định, ANN, version tài liệu, multi-user, Docker/CI. OCR chậm (~2 phút/trang) →
-chỉ chạy nền; 1 PDF có trang scan bị loại khỏi corpus eval. Answer eval còn 9/48 câu âm lọt, 6 false
+Chưa có reranker mặc định, ANN, version tài liệu, multi-user, Docker. OCR chậm (~2 phút/trang) → chỉ
+chạy nền; 1 PDF có trang scan bị loại khỏi corpus eval. Answer eval còn 9/48 câu âm lọt, 6 false
 refusal và 30/139 câu trích dẫn sai; judge chỉ chấm mẫu 40 câu và dùng `answer_contains` làm đáp án
 chuẩn. Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
 [docs/rag-core/index.md](docs/rag-core/index.md) mục 1.
@@ -81,3 +94,6 @@ chuẩn. Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
 [docs/rag-core/index.md](docs/rag-core/index.md) (mỗi module một file: index, pdf, markdown,
 chunker, embedder, search, store, eval, answer, api, ocr, logging, formats); lịch sử
 [CHANGELOG.md](CHANGELOG.md); quy ước code [AGENTS.md](AGENTS.md).
+
+[ci]: https://github.com/QuangMinh03042005/vietsmart-rag/actions/workflows/ci.yml
+[license]: LICENSE

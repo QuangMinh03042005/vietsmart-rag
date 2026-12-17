@@ -10,6 +10,8 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 - `RAGCORE_LLM_MAX_TOKENS` (rỗng = không giới hạn) chặn câu trả lời sinh quá dài.
 - `eval_answer.py`: `--workers N`, `--judge-limit N`, tách logic sang `rag_core/answer_eval.py`.
+- `LICENSE` MIT; CI `.github/workflows/ci.yml`: ruff, basedpyright, pytest, docs, prettier.
+- README có badge CI/MIT, sơ đồ `architecture.svg` và ảnh demo CLI `demo_cli.png`.
 
 ### Changed
 
@@ -38,10 +40,8 @@ mục: Added, Changed, Fixed, Removed, Security.
   `RAGCORE_LLM_MAX_RETRIES`, `RAGCORE_RERANK_*`, `RAGCORE_ANSWER_MIN_RERANK`.
 - `eval.py` thêm `recall_at_10` vào report, `top_rerank`; khi reranker bật, dense của tập ứng viên
   lớn nhất được dùng cho cờ `weak_match`.
-- `tune_abstain.py` có `--split` và quét thêm ngưỡng rerank; mặc định gold chuyển sang
-  `gold_v3.json` ở các script eval.
-- `make_gold.py` ghi kết quả tăng dần theo từng câu (resume an toàn); sửa `_evenly` khi
-  `--per-doc 1`.
+- `tune_abstain.py`: `--split`, quét ngưỡng rerank; script eval mặc định dùng `gold_v3.json`.
+- `make_gold.py` ghi tăng dần (resume an toàn); sửa `_evenly` khi `--per-doc 1`.
 
 ### Fixed
 
