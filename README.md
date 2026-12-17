@@ -44,14 +44,13 @@ uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 ```mermaid
 flowchart LR
   subgraph INGEST [Ingest]
-    A["Nguồn: PDF/OCR, DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML"] --> B["reader.py + OCR"] --> C["chunker.py"] --> D["embedder bge-m3"]
+    A["Nguồn đa định dạng"] --> B["reader + OCR"] --> C["chunker"] --> D["embedder bge-m3"]
   end
   subgraph QUERY [Truy vấn]
-    UI["CLI / FastAPI"] --> H["ChunkIndex: dense + BM25 → RRF"] --> RR["Reranker tuỳ chọn + weak_match"] --> P["rag.py: prompt + citations"] --> L["LLM Ollama"] --> ANS["Trả lời + [n]"]
+    UI["CLI / FastAPI"] --> H["hybrid search<br/>dense + BM25 → RRF"] --> RR["reranker + gate"] --> P["rag.py"] --> L["LLM Ollama"] --> ANS["answer + [n]"]
   end
-  D --> DB[("SQLite: chunks, vectors, BM25")]
+  D --> DB[("SQLite<br/>vectors · BM25")]
   DB -.-> H
-  ANS -.-> EV["Eval: gold_v3, eval.py, eval_answer.py"]
 ```
 
 ## Demo
