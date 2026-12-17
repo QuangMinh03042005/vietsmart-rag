@@ -8,14 +8,10 @@ LLM local. Core là `src/rag-core`; thuật toán cốt lõi tự viết, không
 
 ## Trạng thái (v0.4.0)
 
-- **Định dạng**: PDF text + OCR Surya (tuỳ chọn, extra `ocr`), DOCX, XLSX, PPTX, HTML, MD, CSV, TXT,
-  EML.
-- **Tìm kiếm**: bge-m3 + BM25 tự viết + RRF; reranker CrossEncoder tuỳ chọn (mặc định tắt); lưu
-  SQLite; citation kèm trang/Điều.
-- **Trả lời**: LLM OpenAI-compatible (Ollama), retry/backoff + timeout cấu hình; 2 lớp từ chối
-  (dense/rerank + LLM `KHÔNG_TÌM_THẤY`).
-- **API/CLI**: FastAPI `rag-core-api` (upload nền, job, SSE); CLI `rag-core`; gold_v3 193 câu (145
-  dương + 48 âm) trên 99 tài liệu / 5.847 chunk; answer eval có judge local.
+- **Định dạng**: PDF text + OCR Surya (tuỳ chọn), DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML.
+- **Tìm kiếm**: bge-m3 + BM25 + RRF, SQLite, citation trang/Điều; reranker tuỳ chọn (mặc định tắt).
+- **Trả lời**: LLM Ollama, retry/backoff + timeout; 2 lớp từ chối; FastAPI (upload nền, SSE) + CLI.
+- **Eval**: gold_v3 193 câu (145 dương + 48 âm), retrieval + answer eval + judge local.
 
 ## Cài đặt
 
@@ -38,36 +34,38 @@ uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 ```
 
 - Dữ liệu ở `data/rag-core/rag.db` (gitignore).
-- **API** ([api.md](docs/rag-core/api.md)): CRUD tài liệu + upload (multipart, `?background=true`),
-  job, `/v1/search`, `/v1/chat` (SSE), `/health`, `/v1/stats`.
-- **OCR** ([ocr.md](docs/rag-core/ocr.md)): `uv sync --extra ocr`; tải `llama-server` bằng
-  `scripts/setup_llama_cpp.py`; đặt `RAGCORE_LLAMA_SERVER` + `RAGCORE_OCR_ENGINE=surya`; chạy
-  `rag-core --ocr file.pdf`.
-- **Reranker** ([search.md](docs/rag-core/search.md)): `RAGCORE_RERANK_MODEL=...` để bật; không đạt
-  gate CPU nên mặc định tắt.
+- **API** ([api.md](docs/rag-core/api.md)): CRUD + upload nền, job, `/v1/search`, `/v1/chat` SSE.
+- **OCR** ([ocr.md](docs/rag-core/ocr.md)): extra `ocr`, Surya/llama.cpp,
+  `RAGCORE_OCR_ENGINE=surya`.
+- **Reranker** ([search.md](docs/rag-core/search.md)): `RAGCORE_RERANK_MODEL=...` (mặc định tắt).
 
 ## Kiến trúc
 
-![Kiến trúc vietsmart-rag](docs/rag-core/figures/architecture.svg)
+```mermaid
+flowchart LR
+  subgraph INGEST [Ingest]
+    A["Nguồn: PDF/OCR, DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML"] --> B["reader.py + OCR"] --> C["chunker.py"] --> D["embedder bge-m3"]
+  end
+  subgraph QUERY [Truy vấn]
+    UI["CLI / FastAPI"] --> H["ChunkIndex: dense + BM25 → RRF"] --> RR["Reranker tuỳ chọn + weak_match"] --> P["rag.py: prompt + citations"] --> L["LLM Ollama"] --> ANS["Trả lời + [n]"]
+  end
+  D --> DB[("SQLite: chunks, vectors, BM25")]
+  DB -.-> H
+  ANS -.-> EV["Eval: gold_v3, eval.py, eval_answer.py"]
+```
 
 ## Demo
 
 ![Demo CLI hỏi đáp](docs/rag-core/figures/demo_cli.png)
 
-_Đầu ra thực tế từ `rag-core --ask` với `qwen3:4b` local._
-
 ## Số liệu thực đo (CPU)
 
-- Corpus: 99 tài liệu (42 Wikipedia + 57 PDF), 5.847 chunk, DB 44 MB; ingest bổ sung 91 file mất
-  92,5 phút, loại 3 PDF scan.
-- Eval gold_v3 193 câu: R@1 0.848, R@5 0.959, R@10 0.972, MRR 0.894, citation_hit 0.959; hard subset
-  (23 dương + 15 âm) R@1 0.696, R@5 0.957; dense abstain 0.125.
-- Answer eval gold_v3 (qwen3:4b local CPU, top_k 5, timeout 300s, `--workers 2`, judge mẫu 40 câu;
-  193 câu + 40 judge ~112 phút): abstain_recall 0.813, false_refusal 4,1%, cited_doc_hit 0.784,
-  answer_contains 0.621, judge_correct 0.75 (30/40); `llm_error_rate` 0%, p50 65,5s / p95 91,2s.
-  Hard subset (23 dương + 15 âm): abstain 0.933, false refusal 0.043. Lỗi chính: 30/139 câu trích
-  dẫn sai (`bad_citation` dùng `[n]` > top_k, sai rank, không trích), 9/48 câu âm lọt, 6 false
-  refusal. OCR synthetic Surya: CER 0.29%, ~111s/trang.
+- Corpus: 99 tài liệu (42 Wikipedia + 57 PDF), 5.847 chunk, DB 44 MB; ingest 91 file mất 92,5 phút.
+- Retrieval gold_v3 193 câu: R@1 0.848, R@5 0.959, R@10 0.972, MRR 0.894, citation_hit 0.959; hard
+  subset R@1 0.696, R@5 0.957; dense abstain 0.125.
+- Answer eval gold_v3 (qwen3:4b CPU, timeout 300s, `--workers 2`, judge mẫu 40 câu; ~112 phút):
+  abstain_recall 0.813, false_refusal 4,1%, cited_doc_hit 0.784, answer_contains 0.621,
+  judge_correct 0.75; `llm_error_rate` 0%, p50 65,5s / p95 91,2s; hard subset abstain 0.933.
 
 Gold tự sinh + lọc tay một phần, corpus công khai — **không phải benchmark**. Chi tiết + lệnh tạo
 gold, answer eval, biểu đồ: [docs/rag-core/eval.md](docs/rag-core/eval.md).
