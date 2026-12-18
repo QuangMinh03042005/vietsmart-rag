@@ -33,3 +33,6 @@ rag-core-api = "rag_core.api.main:run"
 
 [tool.setuptools.packages.find]
 include = ["rag_core*"]
+
+[tool.setuptools.package-data]
+"rag_core.api" = ["static/*"]

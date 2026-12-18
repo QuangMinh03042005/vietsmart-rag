@@ -9,16 +9,17 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from rag_core import __version__
-from rag_core.api import chat, documents, health, jobs, search
+from rag_core.api import chat, documents, health, jobs, search, ui
 from rag_core.api.service import Service
 from rag_core.config import Settings, get_settings
 from rag_core.logging import request_id_var, setup_logging
 
 logger = logging.getLogger(__name__)
 
-PUBLIC_PATHS = {"/health", "/docs", "/redoc", "/openapi.json"}
+PUBLIC_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json"}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -52,7 +53,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.middleware("http")
     async def require_api_key(request: Request, call_next: Any) -> Any:
-        needs_key = resolved.api_key and request.url.path not in PUBLIC_PATHS
+        path = request.url.path
+        is_public = path in PUBLIC_PATHS or path.startswith("/static/")
+        needs_key = resolved.api_key and not is_public
         if needs_key and request.headers.get("x-api-key") != resolved.api_key:
             return JSONResponse({"detail": "API key không hợp lệ"}, status_code=401)
         return await call_next(request)
@@ -82,6 +85,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Request-ID"] = request_id
         return response
 
+    application.mount("/static", StaticFiles(directory=ui.STATIC_DIR), name="static")
+    application.include_router(ui.router)
     application.include_router(health.router)
     application.include_router(documents.router)
     application.include_router(search.router)

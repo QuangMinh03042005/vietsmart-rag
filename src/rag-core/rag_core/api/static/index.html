@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vietsmart-rag — Tra cứu tài liệu tiếng Việt</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <header class="brand">
+          <div>
+            <h1>vietsmart-rag</h1>
+            <p class="subtitle">Hybrid search &amp; hỏi đáp có trích dẫn</p>
+          </div>
+          <div class="brand-actions">
+            <button id="btn-api-key" class="icon-btn" title="Nhập X-API-Key">🔑</button>
+            <button id="btn-theme" class="icon-btn" title="Đổi giao diện Sáng/Tối">◐</button>
+          </div>
+        </header>
+
+        <section class="stats-card" id="stats-card">
+          <div class="stat">
+            <span class="stat-label">Tài liệu</span>
+            <strong id="stat-docs">-</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Chunks</span>
+            <strong id="stat-chunks">-</strong>
+          </div>
+          <div class="stat-meta" id="stat-models">Đang tải trạng thái...</div>
+          <div class="stat-warn hidden" id="stat-stale"></div>
+        </section>
+
+        <section class="upload-box" id="drop-zone">
+          <input
+            type="file"
+            id="file-input"
+            class="hidden"
+            accept=".pdf,.docx,.xlsx,.pptx,.html,.htm,.md,.csv,.txt,.eml"
+          />
+          <p class="upload-title">Kéo thả tài liệu vào đây</p>
+          <p class="upload-hint">PDF, DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML</p>
+          <button id="btn-pick-file" class="btn secondary" type="button">Chọn tệp (nạp nền)</button>
+          <div id="job-status" class="job-status hidden"></div>
+        </section>
+
+        <section class="docs-section">
+          <div class="docs-header">
+            <h2>Kho tài liệu</h2>
+            <button id="btn-refresh" class="link-btn" type="button">Làm mới</button>
+          </div>
+          <input
+            id="doc-filter"
+            class="input"
+            type="search"
+            placeholder="Lọc theo tên tài liệu..."
+          />
+          <ul id="doc-list" class="doc-list"></ul>
+        </section>
+
+        <footer class="sidebar-footer">
+          <a href="/docs" target="_blank" rel="noopener">Swagger API ↗</a>
+        </footer>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="chat" role="tab" aria-selected="true">
+              Hỏi đáp (SSE)
+            </button>
+            <button class="tab" data-tab="search" role="tab" aria-selected="false">
+              Tìm kiếm Hybrid
+            </button>
+          </nav>
+          <label class="topk-control">
+            <span>Top-K</span>
+            <select id="top-k">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+        </header>
+
+        <section id="panel-chat" class="panel active">
+          <div id="chat-feed" class="chat-feed">
+            <div class="empty-state">
+              <h3>Hỏi đáp trực tiếp trên kho tài liệu</h3>
+              <p>
+                Câu trả lời được stream theo thời gian thực. Bấm vào các số trích dẫn
+                <code>[1]</code>, <code>[2]</code> để xem ngay đoạn văn bản gốc.
+              </p>
+            </div>
+          </div>
+          <form id="chat-form" class="composer">
+            <textarea
+              id="chat-input"
+              rows="2"
+              placeholder="Nhập câu hỏi tiếng Việt... (Enter để gửi, Shift+Enter xuống dòng)"
+              required
+            ></textarea>
+            <div class="composer-actions">
+              <button id="btn-stop" class="btn danger hidden" type="button">Dừng</button>
+              <button id="btn-send" class="btn primary" type="submit">Gửi</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="panel-search" class="panel">
+          <form id="search-form" class="search-bar">
+            <input
+              id="search-input"
+              class="input"
+              type="text"
+              placeholder="Nhập từ khoá hoặc câu truy vấn tìm kiếm hybrid..."
+              required
+            />
+            <button class="btn primary" type="submit">Tìm</button>
+          </form>
+          <div id="search-results" class="search-results">
+            <div class="empty-state">
+              <h3>Tìm kiếm Hybrid (Dense bge-m3 + BM25 → RRF)</h3>
+              <p>Hiển thị chi tiết điểm từng nhánh và cờ <code>weak_match</code> cho mỗi chunk.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="chunks-modal" class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title">Chi tiết chunks</h3>
+          <p id="modal-meta" class="subtitle"></p>
+        </div>
+        <button id="btn-close-modal" class="icon-btn" type="button" title="Đóng">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btn-prev-chunks" class="btn secondary" type="button">← Trước</button>
+        <span id="modal-page" class="subtitle"></span>
+        <button id="btn-next-chunks" class="btn secondary" type="button">Sau →</button>
+      </div>
+    </dialog>
+
+    <dialog id="key-modal" class="modal modal-sm">
+      <form id="key-form" method="dialog">
+        <div class="modal-head">
+          <h3>Cấu hình X-API-Key</h3>
+          <button id="btn-close-key" class="icon-btn" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="subtitle">
+            Chỉ cần khi server đặt <code>RAGCORE_API_KEY</code>. Lưu tạm trong
+            <code>sessionStorage</code>.
+          </p>
+          <input id="api-key-input" class="input" type="password" placeholder="Để trống nếu tắt" />
+        </div>
+        <div class="modal-foot">
+          <button id="btn-clear-key" class="btn secondary" type="button">Xoá key</button>
+          <button class="btn primary" type="submit">Lưu</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

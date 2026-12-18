@@ -285,3 +285,23 @@ def test_upload_docx_creates_document(client: TestClient) -> None:
 
     assert response.status_code == 201
     assert response.json()["document"]["kind"] == "docx"
+
+
+def test_ui_root_and_static_assets_are_served(client: TestClient) -> None:
+    root = client.get("/")
+    assert root.status_code == 200
+    assert "text/html" in root.headers["content-type"]
+    assert "vietsmart-rag" in root.text
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
+
+
+def test_ui_assets_remain_public_when_api_key_enabled(settings: Settings) -> None:
+    secured = replace(settings, api_key="secret-ui")
+    with TestClient(create_app(secured)) as secured_client:
+        assert secured_client.get("/").status_code == 200
+        assert secured_client.get("/static/app.js").status_code == 200
+        assert secured_client.get("/v1/stats").status_code == 401
+        assert (
+            secured_client.get("/v1/stats", headers={"X-API-Key": "secret-ui"}).status_code == 200
+        )

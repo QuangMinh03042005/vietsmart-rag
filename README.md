@@ -30,7 +30,7 @@ uv run rag-core --ingest data/raw/pdf   # trùng sha thì bỏ qua; --force nạ
 uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
 uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?" --stream
 uv run rag-core --eval eval/gold_v3.json --split test --top-k 10
-uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
+uv run rag-core-api                     # 127.0.0.1:8001 (Web UI tại /, Swagger tại /docs)
 ```
 
 - Dữ liệu ở `data/rag-core/rag.db` (gitignore).

@@ -8,6 +8,9 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ### Added
 
+- Web UI tra cứu & hỏi đáp phục vụ trực tiếp từ FastAPI tại `GET /` (`rag_core/api/ui.py` +
+  `static/{index.html,styles.css,app.js}`): chat streaming SSE bấm xem nguồn `[n]`, tìm kiếm hybrid
+  hiển thị điểm từng nhánh, upload nền có poll job, xem chunks, hỗ trợ `X-API-Key` và Dark/Light.
 - Đóng gói Docker CPU-only (`Dockerfile` multi-stage non-root, `.dockerignore`, `docker-compose.yml`
   nối Ollama host kèm `--profile ollama`, `docs/rag-core/docker.md`); cấu hình index `pytorch-cpu`
   cho Linux trong `pyproject.toml`/`uv.lock` để bỏ ~4 GB gói CUDA.

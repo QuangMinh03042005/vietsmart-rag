@@ -23,8 +23,8 @@ Mỗi thread có connection SQLite riêng (`check_same_thread=False`, WAL, busy_
 
 ## 3. Endpoint
 
-- `GET /health` (public: trạng thái + số tài liệu/chunk), `GET /v1/stats` (store + model +
-  `corpus_loaded`).
+- `GET /` (Web UI tĩnh tại `/` + `/static/*`), `GET /health` (public: trạng thái + số tài
+  liệu/chunk), `GET /v1/stats` (store + model + `corpus_loaded`).
 - `POST /v1/documents` (multipart: `file`, `title?`, `background?`); `GET /v1/jobs/{job_id}` (trạng
   thái job nền).
 - `GET /v1/documents` (`limit/offset`), `GET /v1/documents/{id}`, `GET /v1/documents/{id}/chunks`
@@ -55,8 +55,8 @@ Invoke-RestMethod http://127.0.0.1:8001/v1/documents -Method Post -Form @{ file 
 
 ## 5. Xác thực & lỗi
 
-Đặt `RAGCORE_API_KEY` → mọi endpoint (trừ `/health`, `/docs`, `/redoc`, `/openapi.json`) cần header
-`X-API-Key`; không đặt → mở (local).
+Đặt `RAGCORE_API_KEY` → mọi endpoint (trừ `/`, `/static/*`, `/health`, `/docs`, `/redoc`,
+`/openapi.json`) cần header `X-API-Key`; không đặt → mở (local).
 
 - 401 thiếu/sai `X-API-Key` khi đã bật; 404 tài liệu không tồn tại.
 - 413 upload quá `RAGCORE_MAX_UPLOAD_MB`; 415 sai định dạng; 422 file mã hoá/không đọc được hoặc
