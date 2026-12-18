@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rag_core.embedcache import load_or_embed, text_key
+from rag_core.search.embedcache import load_or_embed, text_key
 
 
 class _FakeEmbedder:

@@ -10,7 +10,7 @@ import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 
 from rag_core.errors import DocumentError
-from rag_core.pdf import PageText
+from rag_core.readers.base import PageText
 from rag_core.text import normalize_text
 
 logger = logging.getLogger(__name__)

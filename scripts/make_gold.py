@@ -1,7 +1,7 @@
 """Sinh câu hỏi gold cho eval retrieval từ chunk đã ingest.
 
 Chạy (cần Ollama + corpus đã ingest):
-    uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v2.json
+    uv run python scripts/make_gold.py --num 100 --out eval/gold_v3.json
 """
 
 import argparse
@@ -11,14 +11,14 @@ import re
 import sys
 from pathlib import Path
 
-from rag_core import llm
-from rag_core.chunker import Chunk
+from rag_core.answer import llm
+from rag_core.chunking.chunker import Chunk
 from rag_core.config import get_settings
-from rag_core.eval import looks_like_meta_question
-from rag_core.store import Store
+from rag_core.eval.retrieval import looks_like_meta_question
+from rag_core.storage.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUT = ROOT / "src" / "rag-core" / "eval" / "gold_v3.json"
+DEFAULT_OUT = ROOT / "eval" / "gold_v3.json"
 MIN_CHARS = 250
 MAX_CHARS = 1400
 
@@ -31,7 +31,7 @@ Yêu cầu:
 ĐOẠN VĂN:
 {text}"""
 
-NEGATIVES_FILE = ROOT / "src" / "rag-core" / "eval" / "negatives.json"
+NEGATIVES_FILE = ROOT / "eval" / "negatives.json"
 
 
 def _load_negatives() -> list[dict[str, str]]:

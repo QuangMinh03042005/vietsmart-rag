@@ -3,7 +3,8 @@
 ## 1. Vai trò
 
 Lưu kết quả ingest để không parse lại mỗi lần. Chỉ `sqlite3` + `numpy`, không ORM. DDL gốc:
-`rag_core/schema.py` (`SCHEMA_VERSION = 2`); WAL, `foreign_keys=ON`, `user_version` để migrate.
+`rag_core/storage/schema.py` (`SCHEMA_VERSION = 2`); WAL, `foreign_keys=ON`, `user_version` để
+migrate.
 
 ## 2. Bảng (schema v2)
 

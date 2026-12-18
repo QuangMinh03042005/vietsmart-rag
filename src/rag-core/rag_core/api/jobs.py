@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Request
 
-from rag_core import schemas
+from rag_core.api import schemas
 from rag_core.api.deps import service_of
 
 router = APIRouter(prefix="/v1/jobs", tags=["jobs"])

@@ -1,6 +1,6 @@
 """Lọc câu hỏi tự sinh rác (meta-wiki, tautology) khỏi file gold.
 
-Chạy: uv run python scripts/filter_gold.py src/rag-core/eval/gold_v2.json
+Chạy: uv run python scripts/filter_gold.py eval/gold_v3.json
 """
 
 import argparse
@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from rag_core.eval import looks_like_meta_question
+from rag_core.eval.retrieval import looks_like_meta_question
 
 
 def _norm(text: str) -> str:

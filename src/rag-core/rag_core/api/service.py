@@ -14,13 +14,13 @@ from pathlib import Path
 
 import numpy as np
 
-from rag_core.chunker import Chunk
+from rag_core.chunking.chunker import Chunk
 from rag_core.config import Settings
-from rag_core.index import ChunkIndex, SearchHit
-from rag_core.ingest import IngestResult, ingest_file
-from rag_core.models import StoreStats
-from rag_core.reranker import get_reranker, search_with_rerank
-from rag_core.store import Store
+from rag_core.search.index import ChunkIndex, SearchHit
+from rag_core.search.reranker import get_reranker, search_with_rerank
+from rag_core.storage.ingest import IngestResult, ingest_file
+from rag_core.storage.models import StoreStats
+from rag_core.storage.store import Store
 
 logger = logging.getLogger(__name__)
 
@@ -96,7 +96,7 @@ class Service:
         corpus = self.snapshot()
         if corpus.index is None:
             return []
-        from rag_core.embedder import get_embedder
+        from rag_core.search.embedder import get_embedder
 
         started = time.perf_counter()
         hits = search_with_rerank(

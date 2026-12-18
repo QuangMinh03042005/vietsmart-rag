@@ -10,12 +10,12 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from rag_core.chunker import Chunk
+from rag_core.answer.rag import Answer
+from rag_core.api.main import create_app
+from rag_core.chunking.chunker import Chunk
 from rag_core.config import Settings
-from rag_core.main import create_app
-from rag_core.models import NewDocument
-from rag_core.rag import Answer
-from rag_core.store import Store
+from rag_core.storage.models import NewDocument
+from rag_core.storage.store import Store
 from tests.conftest import FakeEmbedder
 
 
@@ -123,7 +123,7 @@ def test_chat_returns_answer_and_citation(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "rag_core.llm.chat", lambda messages: "Theo Điều 1 [1], phạm vi là bảo vệ bí mật."
+        "rag_core.answer.llm.chat", lambda messages: "Theo Điều 1 [1], phạm vi là bảo vệ bí mật."
     )
     upload_pdf(client)
 
@@ -145,7 +145,7 @@ def test_chat_refusal_is_serialized(client: TestClient, monkeypatch: pytest.Monk
         refused=True,
         reason="weak_match",
     )
-    monkeypatch.setattr("rag_core.rag.answer", lambda *args, **kwargs: refusal)
+    monkeypatch.setattr("rag_core.answer.rag.answer", lambda *args, **kwargs: refusal)
 
     response = client.post("/v1/chat", json={"question": "ngoài phạm vi"})
 
@@ -156,7 +156,9 @@ def test_chat_refusal_is_serialized(client: TestClient, monkeypatch: pytest.Monk
 
 
 def test_chat_stream_emits_sse(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("rag_core.llm.stream_chat", lambda messages: iter(["Điều 1.", " [1]"]))
+    monkeypatch.setattr(
+        "rag_core.answer.llm.stream_chat", lambda messages: iter(["Điều 1.", " [1]"])
+    )
     upload_pdf(client)
 
     with client.stream(
@@ -231,7 +233,7 @@ def test_chat_uses_precomputed_index(client: TestClient, monkeypatch: pytest.Mon
             question=question, text="x [1]", citations=(), hits=(), refused=False, reason=None
         )
 
-    monkeypatch.setattr("rag_core.rag.answer", fake_answer)
+    monkeypatch.setattr("rag_core.answer.rag.answer", fake_answer)
     upload_pdf(client)
 
     response = client.post("/v1/chat", json={"question": "phạm vi?"})

@@ -11,16 +11,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from rag_core.chunker import build_embed_text, chunk_document
+from rag_core.chunking.chunker import build_embed_text, chunk_document
 from rag_core.config import Settings
-from rag_core.models import NewDocument, PageMeta
-from rag_core.reader import read_document_pages
-from rag_core.store import Store
+from rag_core.readers.registry import read_document_pages
+from rag_core.storage.models import NewDocument, PageMeta
+from rag_core.storage.store import Store
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from rag_core.embedder import EmbedderLike
+    from rag_core.search.embedder import EmbedderLike
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,7 +43,7 @@ def ingest_file(
     force_ocr: bool = False,
 ) -> IngestResult:
     """Ingest một file PDF; trùng sha256 thì trả bản cũ (trừ force)."""
-    from rag_core.embedcache import load_or_embed
+    from rag_core.search.embedcache import load_or_embed
 
     sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
     existing = store.find_by_sha(sha256)
@@ -63,7 +63,7 @@ def ingest_file(
         min_chars=settings.min_chunk_chars,
     )
     if embedder is None:
-        from rag_core.embedder import get_embedder
+        from rag_core.search.embedder import get_embedder
 
         embedder = get_embedder()
     texts = [build_embed_text(chunk, doc_title) for chunk in chunks]

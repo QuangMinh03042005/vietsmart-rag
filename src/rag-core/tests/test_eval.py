@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rag_core.chunker import Chunk
-from rag_core.eval import (
+from rag_core.chunking.chunker import Chunk
+from rag_core.eval.retrieval import (
     EvalReport,
     Question,
     QuestionResult,
@@ -16,7 +16,7 @@ from rag_core.eval import (
     load_questions,
     save_report,
 )
-from rag_core.index import ChunkIndex, SearchHit
+from rag_core.search.index import ChunkIndex, SearchHit
 
 
 def _hit(document: str, section: str, *, page: int = 1) -> SearchHit:

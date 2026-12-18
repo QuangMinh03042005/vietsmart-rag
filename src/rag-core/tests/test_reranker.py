@@ -6,10 +6,10 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from rag_core.chunker import Chunk
+from rag_core.chunking.chunker import Chunk
 from rag_core.config import get_settings
-from rag_core.index import ChunkIndex, SearchHit
-from rag_core.reranker import (
+from rag_core.search.index import ChunkIndex, SearchHit
+from rag_core.search.reranker import (
     RerankerError,
     apply_rerank,
     get_reranker,
@@ -93,6 +93,6 @@ def test_search_with_rerank_uses_candidate_k() -> None:
 
 def test_get_reranker_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "rag_core.reranker.get_settings", lambda: replace(get_settings(), rerank_model="")
+        "rag_core.search.reranker.get_settings", lambda: replace(get_settings(), rerank_model="")
     )
     assert get_reranker() is None

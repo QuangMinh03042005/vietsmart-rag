@@ -11,7 +11,7 @@
   `#` là trang mới. CSV: header + 300 dòng/trang, bảng markdown escape `|`. TXT/EML: 1 trang; EML
   lấy `text/plain`, subject giải mã RFC2047.
 
-`reader.read_document_pages` chọn reader theo đuôi; `ingest_file` ghi `documents.kind` tương ứng
+`readers.read_document_pages` chọn reader theo đuôi; `ingest_file` ghi `documents.kind` tương ứng
 (`pdf_text|pdf_scan|mixed|docx|xlsx|pptx|html|md|csv|txt|eml`).
 
 ## 2. Chi tiết & giới hạn

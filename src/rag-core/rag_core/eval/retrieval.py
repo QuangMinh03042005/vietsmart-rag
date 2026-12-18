@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
-from rag_core.reranker import search_with_rerank
+from rag_core.search.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
+from rag_core.search.reranker import search_with_rerank
 
 if TYPE_CHECKING:
-    from rag_core.embedder import EmbedderLike
-    from rag_core.reranker import RerankerLike
+    from rag_core.search.embedder import EmbedderLike
+    from rag_core.search.reranker import RerankerLike
 
 
 @dataclass(frozen=True, slots=True)

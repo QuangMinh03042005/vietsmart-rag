@@ -6,7 +6,7 @@
 (`RAGCORE_EMBED_DEVICE=cuda`), batch 16.
 
 ```python
-from rag_core.embedder import get_embedder
+from rag_core.search.embedder import get_embedder
 
 embedder = get_embedder()          # singleton, nạp model 1 lần
 vectors = embedder.embed(texts)    # ndarray float32, shape (n, 1024), đã chuẩn hoá L2

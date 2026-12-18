@@ -29,7 +29,7 @@ Copy-Item .env.example .env    # tuỳ chọn; cấu hình: docs/rag-core/index.
 uv run rag-core --ingest data/raw/pdf   # trùng sha thì bỏ qua; --force nạp lại
 uv run rag-core --search "thời hạn bảo vệ bí mật nhà nước" --top-k 5
 uv run rag-core --ask "Thời hạn bảo vệ bí mật nhà nước là bao lâu?" --stream
-uv run rag-core --eval src/rag-core/eval/gold_v3.json --split test --top-k 10
+uv run rag-core --eval eval/gold_v3.json --split test --top-k 10
 uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 ```
 

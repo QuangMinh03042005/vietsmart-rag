@@ -6,9 +6,9 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
+from rag_core.api.main import create_app
 from rag_core.config import Settings
 from rag_core.logging import RequestIdFilter, request_id_var, setup_logging
-from rag_core.main import create_app
 from tests.conftest import FakeEmbedder
 
 

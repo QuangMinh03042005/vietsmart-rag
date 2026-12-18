@@ -6,7 +6,6 @@ Chi tiết: docs/rag-core/pdf.md và docs/rag-core/ocr.md
 import hashlib
 import logging
 import time
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
@@ -18,6 +17,7 @@ from rag_core.config import Settings, get_settings
 from rag_core.errors import DocumentError
 from rag_core.ocr.base import OcrEngine, lines_to_markdown, mean_confidence
 from rag_core.ocr.factory import get_engine
+from rag_core.readers.base import PageText
 from rag_core.text import normalize_text
 
 logger = logging.getLogger(__name__)
@@ -34,15 +34,6 @@ _MARKDOWN_OPTIONS: dict[str, Any] = {
 
 class PdfTextError(DocumentError):
     """PDF không đọc được, không có text layer hoặc thiếu OCR."""
-
-
-@dataclass(frozen=True, slots=True)
-class PageText:
-    page_no: int  # 1-based
-    markdown: str
-    source: str = "text"  # text | ocr
-    confidence: float = 1.0
-    ocr_engine: str = ""
 
 
 def _validate(path: Path) -> None:

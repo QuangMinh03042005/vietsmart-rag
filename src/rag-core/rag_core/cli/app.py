@@ -11,8 +11,9 @@ from typing import TextIO
 
 import numpy as np
 
-from rag_core import __version__, commands
-from rag_core.chunker import Chunk
+from rag_core import __version__
+from rag_core.chunking.chunker import Chunk
+from rag_core.cli import commands
 from rag_core.config import get_settings
 from rag_core.logging import setup_logging
 

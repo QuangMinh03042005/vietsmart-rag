@@ -14,21 +14,21 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from rag_core.chunker import Chunk, build_embed_text, chunk_document
+from rag_core.chunking.chunker import Chunk, build_embed_text, chunk_document
+from rag_core.chunking.dump import summarize, write_chunks, write_summary
 from rag_core.config import Settings, get_settings
-from rag_core.dump import summarize, write_chunks, write_summary
 from rag_core.errors import DocumentError
-from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
-from rag_core.pdf import PdfTextError, write_markdown
-from rag_core.reader import SUPPORTED_SUFFIXES, read_document_pages
-from rag_core.reranker import get_reranker, search_with_rerank
-from rag_core.store import Store
+from rag_core.readers.pdf import PdfTextError, write_markdown
+from rag_core.readers.registry import SUPPORTED_SUFFIXES, read_document_pages
+from rag_core.search.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
+from rag_core.search.reranker import get_reranker, search_with_rerank
+from rag_core.storage.store import Store
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from rag_core.dump import DocSummary
-    from rag_core.rag import Citation
+    from rag_core.answer.rag import Citation
+    from rag_core.chunking.dump import DocSummary
 
 
 def collect_documents(target: Path) -> list[Path]:
@@ -101,7 +101,7 @@ def ingest(
     paths: list[Path], *, force: bool = False, ocr: bool | None = None, force_ocr: bool = False
 ) -> None:
     """Ingest PDF vào SQLite qua ingest_file; trùng sha256 thì bỏ qua (trừ force)."""
-    from rag_core.ingest import ingest_file
+    from rag_core.storage.ingest import ingest_file
 
     settings = get_settings()
     store = Store(settings.db_path)
@@ -167,7 +167,7 @@ def search(
     dense_weight: float | None,
     bm25_weight: float | None,
 ) -> None:
-    from rag_core.embedder import get_embedder
+    from rag_core.search.embedder import get_embedder
 
     started = time.perf_counter()
     index = ChunkIndex(chunks, vectors)
@@ -209,8 +209,8 @@ def run_eval(
     split: str = "all",
     domain: str = "",
 ) -> None:
-    from rag_core.embedder import get_embedder
-    from rag_core.eval import evaluate, format_report, load_questions, save_report
+    from rag_core.eval.retrieval import evaluate, format_report, load_questions, save_report
+    from rag_core.search.embedder import get_embedder
 
     settings = get_settings()
     questions = [
@@ -250,7 +250,7 @@ def ask(
     min_dense: float | None,
 ) -> None:
     """Hỏi đáp trên corpus đã nạp, in citation trước câu trả lời."""
-    from rag_core import rag
+    from rag_core.answer import rag
 
     print(f"\n=== Hỏi: {question} ===")
     if stream:
@@ -326,7 +326,7 @@ def _print_hits(query: str, hits: list[SearchHit]) -> None:
 
 
 def _print_embedding(texts: list[str]) -> None:
-    from rag_core.embedder import get_embedder
+    from rag_core.search.embedder import get_embedder
 
     embedder = get_embedder()
     started = time.perf_counter()

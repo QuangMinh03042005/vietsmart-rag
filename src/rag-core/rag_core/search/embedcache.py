@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from rag_core.embedder import EmbedderLike
+    from rag_core.search.embedder import EmbedderLike
 
 logger = logging.getLogger(__name__)
 

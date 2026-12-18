@@ -11,9 +11,9 @@ from typing import cast
 
 import httpx
 
-from rag_core import llm
-from rag_core.eval import Question, is_relevant
-from rag_core.rag import Answer, cited_indices
+from rag_core.answer import llm
+from rag_core.answer.rag import Answer, cited_indices
+from rag_core.eval.retrieval import Question, is_relevant
 
 _VERDICTS = {"correct", "partial", "incorrect"}
 REQUIRED_ROW_KEYS = {"id", "question", "answer", "latency_s", "answerable"}

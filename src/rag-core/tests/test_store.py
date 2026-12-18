@@ -5,10 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rag_core.chunker import Chunk
-from rag_core.models import NewDocument, PageMeta
-from rag_core.schema import PIPELINE_VERSION, SCHEMA_VERSION
-from rag_core.store import Store
+from rag_core.chunking.chunker import Chunk
+from rag_core.storage.models import NewDocument, PageMeta
+from rag_core.storage.schema import PIPELINE_VERSION, SCHEMA_VERSION
+from rag_core.storage.store import Store
 
 
 def _chunks() -> list[Chunk]:
@@ -151,7 +151,7 @@ def test_load_corpus_rejects_mixed_dimensions(tmp_path: Path) -> None:
 def test_migrates_v1_database_to_v2(tmp_path: Path) -> None:
     import sqlite3
 
-    from rag_core.schema import MIGRATIONS
+    from rag_core.storage.schema import MIGRATIONS
 
     path = tmp_path / "old.db"
     connection = sqlite3.connect(path)

@@ -1,7 +1,7 @@
 """Test logic answer eval: judge mẫu và tổng hợp metric."""
 
-from rag_core.answer_eval import judge_candidates, parse_verdict, summarize
-from rag_core.eval import Question
+from rag_core.eval.answer_eval import judge_candidates, parse_verdict, summarize
+from rag_core.eval.retrieval import Question
 
 
 def test_parse_verdict_reads_json_and_falls_back() -> None:

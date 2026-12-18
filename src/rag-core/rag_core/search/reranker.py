@@ -10,9 +10,9 @@ from typing import Protocol
 
 import numpy as np
 
-from rag_core.chunker import build_embed_text
+from rag_core.chunking.chunker import build_embed_text
 from rag_core.config import Settings, get_settings
-from rag_core.index import BM25_WEIGHT, DENSE_WEIGHT, WEAK_MATCH_DENSE, ChunkIndex, SearchHit
+from rag_core.search.index import BM25_WEIGHT, DENSE_WEIGHT, WEAK_MATCH_DENSE, ChunkIndex, SearchHit
 
 logger = logging.getLogger(__name__)
 

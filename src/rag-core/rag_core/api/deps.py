@@ -5,9 +5,9 @@ from typing import Any, cast
 
 from fastapi import Request
 
-from rag_core.index import SearchHit
-from rag_core.models import DocumentRow
-from rag_core.service import Service
+from rag_core.api.service import Service
+from rag_core.search.index import SearchHit
+from rag_core.storage.models import DocumentRow
 
 SNIPPET_CHARS = 200
 

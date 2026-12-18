@@ -13,9 +13,18 @@ from pathlib import Path
 
 import numpy as np
 
-from rag_core.chunker import Chunk
-from rag_core.models import DocumentRow, NewDocument, PageRow, StoreStats, row_to_document
-from rag_core.schema import MIGRATIONS, PIPELINE_VERSION
+from rag_core.chunking.chunker import Chunk
+from rag_core.storage.models import (
+    DocumentRow,
+    NewDocument,
+    PageRow,
+    StoreStats,
+    chunk_confidence,
+    row_to_chunk,
+    row_to_document,
+    row_to_page,
+)
+from rag_core.storage.schema import MIGRATIONS, PIPELINE_VERSION
 
 
 def _utc_now() -> str:
@@ -100,18 +109,8 @@ class Store:
             self._insert_document(
                 document, document_id, len(chunks), embedding_model, matrix, metadata_json, now
             )
-            page_confidence = {
-                page.page_no: (
-                    page.confidence if page.source == "ocr" and page.confidence is not None else 1.0
-                )
-                for page in document.pages
-            }
             for chunk, vector in zip(chunks, matrix, strict=True):
-                scores = [
-                    page_confidence.get(page_no, 1.0)
-                    for page_no in range(chunk.page_from, chunk.page_to + 1)
-                ]
-                score = min(scores, default=1.0)
+                score = chunk_confidence(chunk, document.pages)
                 self._insert_chunk(
                     document_id,
                     chunk,
@@ -242,20 +241,7 @@ class Store:
             """,
             (document_id, limit, offset),
         ).fetchall()
-        return [
-            Chunk(
-                ordinal=row["ordinal"],
-                text=row["text"],
-                page_from=row["page_from"],
-                page_to=row["page_to"],
-                section_path=row["section_path"],
-                document=row["title"],
-                document_id=row["document_id"],
-                verified=bool(row["verified"]),
-                confidence=float(row["confidence"]),
-            )
-            for row in rows
-        ]
+        return [row_to_chunk(row) for row in rows]
 
     def list_pages(self, document_id: str) -> list[PageRow]:
         """Trang của tài liệu: nguồn, số ký tự, confidence (nếu OCR)."""
@@ -264,15 +250,7 @@ class Store:
             "WHERE document_id = ? ORDER BY page_no",
             (document_id,),
         ).fetchall()
-        return [
-            PageRow(
-                page_no=row["page_no"],
-                source=row["source"],
-                chars=row["chars"],
-                confidence=row["confidence"],
-            )
-            for row in rows
-        ]
+        return [row_to_page(row) for row in rows]
 
     def load_corpus(self) -> tuple[list[Chunk], np.ndarray]:
         """Nạp toàn bộ chunk + vector theo thứ tự ổn định để dựng chỉ mục."""
@@ -290,20 +268,7 @@ class Store:
         dims = {row["dim"] for row in rows}
         if len(dims) != 1:
             raise ValueError(f"Corpus trộn nhiều số chiều vector: {sorted(dims)}")
-        chunks = [
-            Chunk(
-                ordinal=row["ordinal"],
-                text=row["text"],
-                page_from=row["page_from"],
-                page_to=row["page_to"],
-                section_path=row["section_path"],
-                document=row["title"],
-                document_id=row["document_id"],
-                verified=bool(row["verified"]),
-                confidence=float(row["confidence"]),
-            )
-            for row in rows
-        ]
+        chunks = [row_to_chunk(row) for row in rows]
         vectors = np.stack([np.frombuffer(row["vector"], dtype=np.float32) for row in rows]).astype(
             np.float32, copy=False
         )

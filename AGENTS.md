@@ -5,7 +5,7 @@ Hệ thống tra cứu tài liệu tiếng Việt, microservice `src/rag-core`.
 ## Phạm vi & ràng buộc
 
 - Định dạng: PDF text + OCR tuỳ chọn, DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML. Thêm format → cập
-  nhật `docs/rag-core/formats.md` + `reader.py`.
+  nhật `docs/rag-core/formats.md` + `readers/registry.py`.
 - **Cấm framework RAG** (LangChain, LlamaIndex…); tự viết chunking, BM25, cosine, RRF, prompt.
 - Thư viện: pymupdf4llm, sentence-transformers, fastapi/uvicorn, httpx, pytest, ruff, numpy,
   python-docx, openpyxl, python-pptx, lxml, matplotlib (dev), llama-cpp (extra `ocr`). Thêm
@@ -25,7 +25,7 @@ Hệ thống tra cứu tài liệu tiếng Việt, microservice `src/rag-core`.
   `text.py`/`chunker.py` thuần. `ruff format` + `ruff check --fix` sạch; hàm ≤ 50 dòng, file ≤ 300
   dòng, lồng ≤ 3 cấp.
 - Không global mutable; singleton lười `get_embedder()`, `get_settings()`. Log bằng `logging`, chỉ
-  `cli.py` + `scripts/` được `print`; không log nội dung tài liệu, prompt, câu hỏi, API key
+  `cli/` + `scripts/` được `print`; không log nội dung tài liệu, prompt, câu hỏi, API key
   (`logging.md`). Docstring 1 dòng; comment giải thích **vì sao**; lỗi `ValueError`/`IngestError`
   tiếng Việt có ngữ cảnh, không nuốt exception.
 
@@ -34,13 +34,10 @@ Hệ thống tra cứu tài liệu tiếng Việt, microservice `src/rag-core`.
 Docs ở `docs/rag-core/`, mỗi module một file; code giữ docstring ngắn + comment chỗ dễ sai + dòng
 `Chi tiết: docs/rag-core/<module>.md`.
 
-- `pdf/markdown/chunker/dump` → `pdf.md`, `markdown.md`, `chunker.md`; `reader` +
-  `html/md/csv_reader/txt/eml/docx/xlsx/pptx` → `formats.md`; `ocr/` → `ocr.md`.
-- `embedder/index/embedcache/reranker` → `embedder.md`, `search.md`; `store/schema/models/ingest` →
-  `store.md` (+ upload `api.md`).
-- `rag/llm` → `answer.md`; `main/schemas/service/api/` → `api.md`;
-  `logging/eval/answer_eval/scripts/eval` → `logging.md`, `eval.md`; `config/text/commands/cli` →
-  `index.md`.
+- `readers/` → `formats.md`, `pdf.md`; `ocr/` → `ocr.md`; `chunking/` → `markdown.md`, `chunker.md`.
+- `search/` → `embedder.md`, `search.md`; `storage/` → `store.md` (+ upload `api.md`).
+- `answer/` → `answer.md`; `api/` → `api.md`; `eval/` + root `eval/` + `scripts/` → `eval.md`;
+  `cli/` + gốc `rag_core/` (`config/errors/logging/text`) → `index.md`, `logging.md`.
 
 Quy tắc docs: **1 sự thật nằm ở 1 file** (chỗ khác link), không chép chữ ký hàm; không để số đo lịch
 sử (lịch sử ở `CHANGELOG.md`/git); mỗi file ≤ 100 dòng; bảng/bullet thay văn xuôi; ≤ 1 ví dụ mỗi
@@ -60,7 +57,7 @@ Format: `npx --yes prettier@3 --write "docs/**/*.md" "AGENTS.md" "README.md" "CH
 - `npx --yes prettier@3 --check "docs/**/*.md" "AGENTS.md" "README.md" "CHANGELOG.md"`
 - Đổi API/CLI: smoke `rag-core-api` → `GET /health`, `POST /v1/search`, `POST /v1/chat`.
 - Ví dụ `>>>` trong docstring chạy đúng (`test_text_doctest.py`); nghiệm thu data thật bằng
-  `data/raw/corpus` + `eval/gold_v2.json`.
+  `data/raw/corpus` + `eval/gold_v3.json`.
 
 Báo cáo ngắn: việc đã làm + bằng chứng (số chunk, số test, output lệnh).
 

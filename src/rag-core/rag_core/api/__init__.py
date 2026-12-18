@@ -12,9 +12,9 @@ from fastapi.responses import JSONResponse
 
 from rag_core import __version__
 from rag_core.api import chat, documents, health, jobs, search
+from rag_core.api.service import Service
 from rag_core.config import Settings, get_settings
 from rag_core.logging import request_id_var, setup_logging
-from rag_core.service import Service
 
 logger = logging.getLogger(__name__)
 

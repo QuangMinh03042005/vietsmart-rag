@@ -1,4 +1,4 @@
-# eval.py - đánh giá chất lượng retrieval và câu trả lời
+# eval/ - đánh giá chất lượng retrieval và câu trả lời
 
 ## 1. Bộ câu hỏi & metric
 
@@ -24,7 +24,7 @@ test là **holdout** - không chỉnh trọng số/ngưỡng trên test.
 ## 2. Cách chạy retrieval
 
 ```powershell
-uv run rag-core --eval src/rag-core/eval/gold_v3.json --top-k 10 --show 0
+uv run rag-core --eval eval/gold_v3.json --top-k 10 --show 0
 ```
 
 Cần `--ingest` trước; báo cáo JSON ở `data/rag-core/eval_report.json`.
@@ -34,17 +34,17 @@ Cần `--ingest` trước; báo cáo JSON ở `data/rag-core/eval_report.json`.
 ```powershell
 uv run python scripts/fetch_corpus.py --limit 46   # Wikipedia + PDF trong eval/sources.json
 uv run rag-core --ingest data/raw/corpus
-uv run python scripts/make_gold.py --num 100 --out src/rag-core/eval/gold_v3.json
-uv run python scripts/filter_gold.py src/rag-core/eval/gold_v3.json --drop-file src/rag-core/eval/gold_drop.json --force
-uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v3.json --force
-uv run python scripts/eval_answer.py --gold src/rag-core/eval/gold_v3.json --workers 2 --judge --judge-limit 40
+uv run python scripts/make_gold.py --num 100 --out eval/gold_v3.json
+uv run python scripts/filter_gold.py eval/gold_v3.json --drop-file eval/gold_drop.json --force
+uv run python scripts/annotate_gold.py eval/gold_v3.json --force
+uv run python scripts/eval_answer.py --gold eval/gold_v3.json --workers 2 --judge --judge-limit 40
 ```
 
 - `make_gold.py`: LLM sinh `{question, answer}` (validate nguyên văn trong chunk), ghi tăng dần từng
   câu, `--resume`; lấy mẫu trải đều, bỏ preamble và trang đã có câu; `--doc/--page-min/--legal`.
 - `filter_gold.py`: bỏ câu meta/chứa đáp án/quá ngắn-dài; `annotate_gold.py`: gán `domain`,
   `difficulty`. Câu sinh ra **phải duyệt tay**.
-- `eval_answer.py` (logic ở `rag_core/answer_eval.py`): chạy `rag.answer` theo split, lưu
+- `eval_answer.py` (logic ở `rag_core/eval/answer_eval.py`): chạy `rag.answer` theo split, lưu
   `answer_eval.json`, resume theo id; `--workers N` song song, `--judge` + `--judge-limit N` chấm
   mẫu deterministic; timeout LLM không retry. `tune_abstain.py` quét ngưỡng; `plot_eval.py` vẽ biểu
   đồ.

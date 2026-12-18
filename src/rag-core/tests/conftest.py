@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from rag_core.api.main import create_app
 from rag_core.config import Settings, get_settings
-from rag_core.main import create_app
-from rag_core.pdf import PageText
+from rag_core.readers.base import PageText
 
 
 class FakeEmbedder:
@@ -45,7 +45,7 @@ def settings(tmp_path: Path) -> Settings:
 @pytest.fixture
 def fake_embedder(monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
     embedder = FakeEmbedder()
-    monkeypatch.setattr("rag_core.embedder.get_embedder", lambda: embedder)
+    monkeypatch.setattr("rag_core.search.embedder.get_embedder", lambda: embedder)
     return embedder
 
 
@@ -54,7 +54,7 @@ def client(
     settings: Settings, fake_embedder: FakeEmbedder, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[TestClient]:
     monkeypatch.setattr(
-        "rag_core.ingest.read_document_pages",
+        "rag_core.storage.ingest.read_document_pages",
         lambda path, **kwargs: [
             PageText(
                 page_no=1,
@@ -64,7 +64,7 @@ def client(
     )
     # rag.py đọc ngưỡng từ get_settings toàn cục -> cho test dùng Settings tạm
     monkeypatch.setattr(
-        "rag_core.rag.get_settings",
+        "rag_core.answer.rag.get_settings",
         lambda: replace(settings, answer_min_dense=0.0, max_context_chars=4000),
     )
     with TestClient(create_app(settings)) as test_client:

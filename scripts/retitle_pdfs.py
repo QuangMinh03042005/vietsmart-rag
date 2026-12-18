@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ROOT / "src" / "rag-core" / "eval" / "sources.json"
+SOURCES = ROOT / "eval" / "sources.json"
 MANIFEST = ROOT / "data" / "raw" / "corpus" / "manifest.json"
 
 
@@ -58,7 +58,7 @@ def main() -> None:
 
     if not args.reingest:
         return
-    from rag_core.commands import ingest
+    from rag_core.cli.commands import ingest
 
     ingest(renamed, force=True)
 

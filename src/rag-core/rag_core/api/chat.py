@@ -7,9 +7,10 @@ from typing import Any
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from rag_core import rag, schemas
+from rag_core.answer import rag
+from rag_core.api import schemas
 from rag_core.api.deps import service_of, sse
-from rag_core.service import Corpus
+from rag_core.api.service import Corpus
 
 router = APIRouter(tags=["chat"])
 

@@ -7,7 +7,7 @@ from dataclasses import replace
 import httpx
 import pytest
 
-from rag_core import llm
+from rag_core.answer import llm
 from rag_core.config import get_settings
 
 
@@ -76,9 +76,9 @@ def test_parse_sse_line_ignores_non_data() -> None:
 
 
 def test_chat_retries_transient_status(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("rag_core.llm.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("rag_core.answer.llm.time.sleep", lambda seconds: None)
     monkeypatch.setattr(
-        "rag_core.llm.get_settings", lambda: replace(get_settings(), llm_max_retries=2)
+        "rag_core.answer.llm.get_settings", lambda: replace(get_settings(), llm_max_retries=2)
     )
 
     attempts = 0
@@ -96,9 +96,9 @@ def test_chat_retries_transient_status(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_chat_does_not_retry_client_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("rag_core.llm.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("rag_core.answer.llm.time.sleep", lambda seconds: None)
     monkeypatch.setattr(
-        "rag_core.llm.get_settings", lambda: replace(get_settings(), llm_max_retries=2)
+        "rag_core.answer.llm.get_settings", lambda: replace(get_settings(), llm_max_retries=2)
     )
 
     attempts = 0
@@ -114,9 +114,9 @@ def test_chat_does_not_retry_client_error(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_stream_retries_before_first_delta(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("rag_core.llm.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("rag_core.answer.llm.time.sleep", lambda seconds: None)
     monkeypatch.setattr(
-        "rag_core.llm.get_settings", lambda: replace(get_settings(), llm_max_retries=2)
+        "rag_core.answer.llm.get_settings", lambda: replace(get_settings(), llm_max_retries=2)
     )
 
     attempts = 0
@@ -135,9 +135,9 @@ def test_stream_retries_before_first_delta(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_chat_does_not_retry_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("rag_core.llm.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("rag_core.answer.llm.time.sleep", lambda seconds: None)
     monkeypatch.setattr(
-        "rag_core.llm.get_settings",
+        "rag_core.answer.llm.get_settings",
         lambda: replace(get_settings(), llm_max_retries=2, llm_max_tokens=None),
     )
 
@@ -164,12 +164,12 @@ def test_payload_includes_max_tokens_only_when_configured(
 
     with _client(handler) as client:
         monkeypatch.setattr(
-            "rag_core.llm.get_settings",
+            "rag_core.answer.llm.get_settings",
             lambda: replace(get_settings(), llm_max_retries=0, llm_max_tokens=512),
         )
         llm.chat([], client=client)
         monkeypatch.setattr(
-            "rag_core.llm.get_settings",
+            "rag_core.answer.llm.get_settings",
             lambda: replace(get_settings(), llm_max_retries=0, llm_max_tokens=None),
         )
         llm.chat([], client=client)

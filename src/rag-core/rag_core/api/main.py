@@ -1,6 +1,6 @@
 """Entrypoint FastAPI cho rag-core.
 
-Chạy: rag-core-api  hoặc  uvicorn rag_core.main:app --port 8001
+Chạy: rag-core-api  hoặc  uvicorn rag_core.api.main:app --port 8001
 Chi tiết endpoint: docs/rag-core/api.md
 """
 

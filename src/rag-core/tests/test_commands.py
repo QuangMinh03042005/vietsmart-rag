@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rag_core.chunker import Chunk
-from rag_core.commands import collect_documents, load_corpus
+from rag_core.chunking.chunker import Chunk
+from rag_core.cli.commands import collect_documents, load_corpus
 from rag_core.config import get_settings
-from rag_core.models import NewDocument
-from rag_core.store import Store
+from rag_core.storage.models import NewDocument
+from rag_core.storage.store import Store
 
 
 def test_collect_documents_from_directory(tmp_path: Path) -> None:

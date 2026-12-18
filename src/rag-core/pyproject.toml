@@ -28,8 +28,8 @@ dependencies = [
 ocr = ["surya-ocr>=0.24.1", "psutil>=5.9"]
 
 [project.scripts]
-rag-core = "rag_core.cli:main"
-rag-core-api = "rag_core.main:run"
+rag-core = "rag_core.cli.app:main"
+rag-core-api = "rag_core.api.main:run"
 
-[tool.setuptools]
-packages = ["rag_core"]
+[tool.setuptools.packages.find]
+include = ["rag_core*"]

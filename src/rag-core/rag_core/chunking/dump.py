@@ -8,7 +8,7 @@ import statistics
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from rag_core.chunker import Chunk
+from rag_core.chunking.chunker import Chunk
 
 SUMMARY_NAME = "_summary.json"
 _FENCE = "```"

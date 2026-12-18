@@ -1,7 +1,7 @@
 """Test chunker theo cấu trúc Chương/Điều."""
 
-from rag_core.chunker import build_embed_text, chunk_document
-from rag_core.pdf import PageText
+from rag_core.chunking.chunker import build_embed_text, chunk_document
+from rag_core.readers.base import PageText
 
 DOC = """# QUY CHẾ
 

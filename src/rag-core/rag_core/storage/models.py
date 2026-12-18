@@ -1,11 +1,12 @@
 """Kiểu dữ liệu của tầng store."""
 
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from rag_core.schema import PIPELINE_VERSION
+from rag_core.chunking.chunker import Chunk
+from rag_core.storage.schema import PIPELINE_VERSION
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,3 +93,40 @@ def row_to_document(row: sqlite3.Row) -> DocumentRow:
         ocr_engine=row["ocr_engine"],
         scan_pages=row["scan_pages"],
     )
+
+
+def row_to_chunk(row: sqlite3.Row) -> Chunk:
+    """Chuyển row sqlite3 (JOIN documents.title) thành Chunk."""
+    return Chunk(
+        ordinal=row["ordinal"],
+        text=row["text"],
+        page_from=row["page_from"],
+        page_to=row["page_to"],
+        section_path=row["section_path"],
+        document=row["title"],
+        document_id=row["document_id"],
+        verified=bool(row["verified"]),
+        confidence=float(row["confidence"]),
+    )
+
+
+def row_to_page(row: sqlite3.Row) -> PageRow:
+    """Chuyển row sqlite3 của bảng pages thành PageRow."""
+    return PageRow(
+        page_no=row["page_no"],
+        source=row["source"],
+        chars=row["chars"],
+        confidence=row["confidence"],
+    )
+
+
+def chunk_confidence(chunk: Chunk, pages: Sequence[PageMeta]) -> float:
+    """Tính độ tin cậy thấp nhất trong các trang mà chunk phủ (trang text = 1.0)."""
+    page_scores = {
+        page.page_no: (
+            page.confidence if page.source == "ocr" and page.confidence is not None else 1.0
+        )
+        for page in pages
+    }
+    scores = [page_scores.get(no, 1.0) for no in range(chunk.page_from, chunk.page_to + 1)]
+    return min(scores, default=1.0)

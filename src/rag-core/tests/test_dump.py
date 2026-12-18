@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from rag_core.chunker import Chunk
-from rag_core.dump import summarize, write_chunks, write_summary
+from rag_core.chunking.chunker import Chunk
+from rag_core.chunking.dump import summarize, write_chunks, write_summary
 
 
 def _sample_chunks() -> list[Chunk]:

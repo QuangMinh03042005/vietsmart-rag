@@ -9,7 +9,7 @@ import pytest
 from rag_core.config import get_settings
 from rag_core.ocr.base import OcrLine, lines_to_markdown, mean_confidence
 from rag_core.ocr.factory import get_engine
-from rag_core.pdf import PdfTextError, read_pdf_pages
+from rag_core.readers.pdf import PdfTextError, read_pdf_pages
 
 
 def test_lines_to_markdown_joins_blocks() -> None:
@@ -63,7 +63,7 @@ def test_read_pdf_pages_ocr_with_fake_engine(
         keep_page_images=True,
         pages_dir=tmp_path / "pages",
     )
-    monkeypatch.setattr("rag_core.pdf.get_engine", lambda _settings: _FakeEngine())
+    monkeypatch.setattr("rag_core.readers.pdf.get_engine", lambda _settings: _FakeEngine())
 
     pages = read_pdf_pages(pdf, ocr=True, settings=settings)
 

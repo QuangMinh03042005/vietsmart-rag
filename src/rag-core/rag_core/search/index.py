@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rag_core.chunker import Chunk
+from rag_core.chunking.chunker import Chunk
 from rag_core.text import tokenize
 
 BM25_K1 = 1.5

@@ -9,10 +9,10 @@ import openpyxl
 import pytest
 from pptx import Presentation
 
-from rag_core.docx import read_docx_pages
 from rag_core.errors import DocumentError
-from rag_core.reader import read_document_pages
-from rag_core.xlsx import read_xlsx_pages
+from rag_core.readers.docx import read_docx_pages
+from rag_core.readers.registry import read_document_pages
+from rag_core.readers.xlsx import read_xlsx_pages
 
 
 def _docx_file(path: Path) -> None:

@@ -6,8 +6,8 @@ from collections.abc import Iterator, Sequence
 import numpy as np
 import pytest
 
-from rag_core import llm, rag
-from rag_core.chunker import Chunk
+from rag_core.answer import llm, rag
+from rag_core.chunking.chunker import Chunk
 
 
 class _FixedEmbedder:

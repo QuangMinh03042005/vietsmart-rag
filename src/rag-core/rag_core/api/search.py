@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Request
 
-from rag_core import schemas
+from rag_core.api import schemas
 from rag_core.api.deps import hit_out, service_of
 
 router = APIRouter(tags=["search"])

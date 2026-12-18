@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from rag_core.chunker import Chunk
-from rag_core.index import WEAK_MATCH_DENSE, ChunkIndex
+from rag_core.chunking.chunker import Chunk
+from rag_core.search.index import WEAK_MATCH_DENSE, ChunkIndex
 
 
 def _chunk(ordinal: int, text: str) -> Chunk:

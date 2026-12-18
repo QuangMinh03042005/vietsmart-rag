@@ -16,8 +16,12 @@ from threading import Lock
 import httpx
 import numpy as np
 
-from rag_core import llm
-from rag_core.answer_eval import (
+from rag_core.answer import llm
+from rag_core.answer.rag import Answer, answer
+from rag_core.chunking.chunker import Chunk
+from rag_core.cli.commands import load_corpus
+from rag_core.config import get_settings
+from rag_core.eval.answer_eval import (
     answer_row,
     judge,
     judge_candidates,
@@ -25,15 +29,11 @@ from rag_core.answer_eval import (
     summarize,
     write_rows,
 )
-from rag_core.chunker import Chunk
-from rag_core.commands import load_corpus
-from rag_core.config import get_settings
-from rag_core.eval import Question, load_questions
-from rag_core.index import ChunkIndex
-from rag_core.rag import Answer, answer
+from rag_core.eval.retrieval import Question, load_questions
+from rag_core.search.index import ChunkIndex
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_GOLD = ROOT / "src" / "rag-core" / "eval" / "gold_v3.json"
+DEFAULT_GOLD = ROOT / "eval" / "gold_v3.json"
 DEFAULT_OUT = ROOT / "data" / "rag-core" / "answer_eval.json"
 
 

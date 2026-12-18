@@ -1,6 +1,6 @@
 """Gán domain/difficulty cho gold theo tài liệu nguồn và mẫu câu hỏi.
 
-Chạy: uv run python scripts/annotate_gold.py src/rag-core/eval/gold_v2.json --force
+Chạy: uv run python scripts/annotate_gold.py eval/gold_v3.json --force
 
 Quy tắc domain: suy từ tên tài liệu (PDF pháp lý vs chủ đề Wikipedia).
 Quy tắc difficulty: reason > date > number > fact, theo từ khoá trong câu hỏi.

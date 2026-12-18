@@ -1,10 +1,10 @@
-# main.py + schemas.py — HTTP API
+# api/ — HTTP API
 
 ## 1. Chạy
 
 ```powershell
 uv run rag-core-api                      # 127.0.0.1:8001; Swagger /docs, OpenAPI /openapi.json
-uvicorn rag_core.main:app --port 8001    # tương đương
+uvicorn rag_core.api.main:app --port 8001  # tương đương
 ```
 
 Cần Ollama cho `/v1/chat`; endpoint khác không cần LLM.

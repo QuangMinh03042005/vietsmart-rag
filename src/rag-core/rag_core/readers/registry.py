@@ -7,16 +7,17 @@ import logging
 from pathlib import Path
 
 from rag_core.config import Settings
-from rag_core.csv_reader import read_csv_pages
-from rag_core.docx import read_docx_pages
-from rag_core.eml import read_eml_pages
 from rag_core.errors import DocumentError
-from rag_core.html import read_html_pages
-from rag_core.md import read_md_pages
-from rag_core.pdf import PageText, read_pdf_pages
-from rag_core.pptx import read_pptx_pages
-from rag_core.txt import read_txt_pages
-from rag_core.xlsx import read_xlsx_pages
+from rag_core.readers.base import PageText
+from rag_core.readers.csv_reader import read_csv_pages
+from rag_core.readers.docx import read_docx_pages
+from rag_core.readers.eml import read_eml_pages
+from rag_core.readers.html import read_html_pages
+from rag_core.readers.md import read_md_pages
+from rag_core.readers.pdf import read_pdf_pages
+from rag_core.readers.pptx import read_pptx_pages
+from rag_core.readers.txt import read_txt_pages
+from rag_core.readers.xlsx import read_xlsx_pages
 
 logger = logging.getLogger(__name__)
 

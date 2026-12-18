@@ -7,10 +7,10 @@ from typing import Any
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, Response, UploadFile
 
-from rag_core import schemas
+from rag_core.api import schemas
 from rag_core.api.deps import document_out, service_of
 from rag_core.errors import DocumentError
-from rag_core.reader import SUPPORTED_SUFFIXES
+from rag_core.readers.registry import SUPPORTED_SUFFIXES
 
 logger = logging.getLogger(__name__)
 

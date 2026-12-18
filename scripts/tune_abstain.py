@@ -14,15 +14,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from rag_core.commands import load_corpus
+from rag_core.cli.commands import load_corpus
 from rag_core.config import get_settings
-from rag_core.embedder import get_embedder
-from rag_core.eval import EvalReport, QuestionResult, evaluate, load_questions
-from rag_core.index import ChunkIndex
-from rag_core.reranker import get_reranker
+from rag_core.eval.retrieval import EvalReport, QuestionResult, evaluate, load_questions
+from rag_core.search.embedder import get_embedder
+from rag_core.search.index import ChunkIndex
+from rag_core.search.reranker import get_reranker
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_GOLD = ROOT / "src" / "rag-core" / "eval" / "gold_v3.json"
+DEFAULT_GOLD = ROOT / "eval" / "gold_v3.json"
 DEFAULT_OUT = ROOT / "docs" / "rag-core" / "figures" / "abstain_curve.png"
 DEFAULT_JSON = ROOT / "data" / "rag-core" / "abstain_tuning.json"
 MAX_FALSE_ABSTAIN = 0.05

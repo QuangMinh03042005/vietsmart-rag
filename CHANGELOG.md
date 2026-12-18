@@ -15,6 +15,9 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ### Changed
 
+- Tái cấu trúc `rag_core` thành 9 subpackage theo miền (`readers`, `ocr`, `chunking`, `storage`,
+  `search`, `answer`, `eval`, `api`, `cli`), tách `PageText` sang `readers/base.py` và đưa thư mục
+  dữ liệu `eval/` ra gốc repo.
 - `llm.py` không retry timeout (tránh 3× timeout = 360s); vẫn retry 408/429/5xx và lỗi mạng.
 - Chạy full answer eval gold_v3 (timeout 300s, workers 2, judge mẫu 40; ~112 phút): abstain_recall
   0.813, false_refusal 4,1%, cited_doc_hit 0.784, answer_contains 0.621, judge_correct 0.75, 0 lỗi

@@ -12,17 +12,17 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from rag_core import llm
-from rag_core import reranker as rerank_mod
-from rag_core.chunker import Chunk
+from rag_core.answer import llm
+from rag_core.chunking.chunker import Chunk
 from rag_core.config import get_settings
-from rag_core.index import WEAK_MATCH_DENSE, ChunkIndex, SearchHit
+from rag_core.search import reranker as rerank_mod
+from rag_core.search.index import WEAK_MATCH_DENSE, ChunkIndex, SearchHit
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from rag_core.embedder import EmbedderLike
-    from rag_core.reranker import RerankerLike
+    from rag_core.search.embedder import EmbedderLike
+    from rag_core.search.reranker import RerankerLike
 
 logger = logging.getLogger(__name__)
 
@@ -132,10 +132,10 @@ def retrieve(
     reranker: "RerankerLike | None" = None,
     min_dense: float | None = None,
 ) -> list[SearchHit]:
-    from rag_core.index import ChunkIndex
+    from rag_core.search.index import ChunkIndex
 
     if embedder is None:
-        from rag_core.embedder import get_embedder
+        from rag_core.search.embedder import get_embedder
 
         embedder = get_embedder()
     if index is None:

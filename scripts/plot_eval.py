@@ -1,7 +1,7 @@
 """Vẽ biểu đồ eval retrieval từ corpus đã ingest + gold JSON.
 
 Chạy:
-    uv run python scripts/plot_eval.py --gold src/rag-core/eval/gold_v2.json
+    uv run python scripts/plot_eval.py --gold eval/gold_v3.json
 Ghi PNG vào docs/rag-core/figures/.
 """
 
@@ -16,13 +16,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from rag_core.commands import load_corpus
-from rag_core.embedder import get_embedder
-from rag_core.eval import EvalReport, evaluate, load_questions
-from rag_core.index import ChunkIndex
+from rag_core.cli.commands import load_corpus
+from rag_core.eval.retrieval import EvalReport, evaluate, load_questions
+from rag_core.search.embedder import get_embedder
+from rag_core.search.index import ChunkIndex
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_GOLD = ROOT / "src" / "rag-core" / "eval" / "gold_v3.json"
+DEFAULT_GOLD = ROOT / "eval" / "gold_v3.json"
 DEFAULT_OUT = ROOT / "docs" / "rag-core" / "figures"
 OCR_REPORT = ROOT / "data" / "rag-core" / "ocr_eval.json"
 ANSWER_REPORT = ROOT / "data" / "rag-core" / "answer_eval.json"
