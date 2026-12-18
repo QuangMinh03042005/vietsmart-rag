@@ -23,6 +23,14 @@ mục: Added, Changed, Fixed, Removed, Security.
   0.813, false_refusal 4,1%, cited_doc_hit 0.784, answer_contains 0.621, judge_correct 0.75, 0 lỗi
   LLM; p50 65,5s / p95 91,2s. Benchmark 4 câu: workers 1/2/4 = 183s / 46s / 50s.
 
+### Fixed
+
+- `readers/html.py` bỏ thẻ footnote (`sup.reference`, `sup.noprint`) và danh mục tham khảo
+  (`ol.references`) tránh trùng định dạng trích dẫn `[n]` (không bump `PIPELINE_VERSION`; DB cũ cần
+  `--ingest --force` các file HTML). Sau khi nạp lại HTML (5.234 chunk, dấu `[n]` 3.092 → 3):
+  retrieval `gold_v3` R@1 0.848 → 0.86, MRR 0.894 → 0.902, citation_hit 0.959 → 0.97; answer eval 86
+  câu HTML giảm `bad_citation` 21 → 0, `no_citation` 2 → 0, `cited_doc_hit` 0.726 → 0.940.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

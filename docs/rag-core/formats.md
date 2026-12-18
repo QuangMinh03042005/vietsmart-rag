@@ -7,9 +7,10 @@
 - DOCX (python-docx): "trang" luôn = 1, đi theo thứ tự `document.xml`; XLSX (openpyxl): mỗi sheet
   một trang (thứ tự sheet), `data_only=True` lấy giá trị đã tính.
 - PPTX (python-pptx): mỗi slide một trang, title → heading, table → markdown. HTML (lxml): mỗi H1/H2
-  là trang mới, bỏ script/style/nav/footer/aside, đọc UTF-8 trước khi parse. Markdown: mỗi heading
-  `#` là trang mới. CSV: header + 300 dòng/trang, bảng markdown escape `|`. TXT/EML: 1 trang; EML
-  lấy `text/plain`, subject giải mã RFC2047.
+  là trang mới, bỏ script/style/nav/footer/aside, footnote `sup.reference`/`sup.noprint` (tránh
+  trùng trích dẫn `[n]`) và `ol.references`; đọc UTF-8 trước khi parse. Markdown: mỗi heading `#` là
+  trang mới. CSV: header + 300 dòng/trang, bảng markdown escape `|`. TXT/EML: 1 trang; EML lấy
+  `text/plain`, subject giải mã RFC2047.
 
 `readers.read_document_pages` chọn reader theo đuôi; `ingest_file` ghi `documents.kind` tương ứng
 (`pdf_text|pdf_scan|mixed|docx|xlsx|pptx|html|md|csv|txt|eml`).

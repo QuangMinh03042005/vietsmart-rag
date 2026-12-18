@@ -15,6 +15,12 @@ from rag_core.text import normalize_text
 
 logger = logging.getLogger(__name__)
 _SKIP_TAGS = ("script", "style", "nav", "footer", "aside", "form", "noscript", "iframe")
+# footnote [n] của Wikipedia trùng định dạng trích dẫn [n] của rag → LLM chép nhầm số
+_SKIP_XPATHS = (
+    "//sup[contains(@class,'reference')]",
+    "//sup[contains(@class,'noprint')]",
+    "//ol[contains(@class,'references')]",
+)
 
 
 def _text(element: Any) -> str:
@@ -66,6 +72,9 @@ def read_html_pages(path: Path) -> list[PageText]:
         raise DocumentError(f"Không đọc được {path.name}: {exc}") from exc
     for tag in _SKIP_TAGS:
         for node in root.xpath(f"//{tag}"):
+            node.drop_tree()
+    for xpath in _SKIP_XPATHS:
+        for node in root.xpath(xpath):
             node.drop_tree()
 
     blocks = _blocks(root)

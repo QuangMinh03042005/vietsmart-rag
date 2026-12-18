@@ -102,6 +102,28 @@ def test_html_markdown_has_heading_and_table(tmp_path: Path) -> None:
     assert "menu" not in pages[0].markdown
 
 
+def test_read_html_drops_footnotes_when_wikipedia_markup(tmp_path: Path) -> None:
+    path = tmp_path / "wiki.html"
+    path.write_text(
+        "<html><body><h1>TP. HCM</h1>"
+        "<p>Dân số đạt 14 triệu người năm 2024"
+        '<sup class="mw-ref reference"><a href="#c1">[1]</a></sup>'
+        '<sup class="noprint Inline-Template">[cần dẫn nguồn]</sup>.</p>'
+        "<h2>Tham khảo</h2>"
+        '<ol class="references"><li>Nguồn tham khảo số một.</li></ol>'
+        "</body></html>",
+        encoding="utf-8",
+    )
+
+    pages = read_document_pages(path)
+    joined = "\n".join(page.markdown for page in pages)
+
+    assert "Dân số đạt 14 triệu người năm 2024." in joined
+    assert "[1]" not in joined
+    assert "cần dẫn nguồn" not in joined
+    assert "Nguồn tham khảo số một" not in joined
+
+
 def test_md_reader_splits_on_h1(tmp_path: Path) -> None:
     path = tmp_path / "a.md"
     path.write_text(
