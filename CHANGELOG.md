@@ -6,10 +6,13 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
 ### Added
 
 - `RAGCORE_LLM_MAX_TOKENS` (rỗng = không giới hạn) chặn câu trả lời sinh quá dài.
-- `eval_answer.py`: `--workers N`, `--judge-limit N`, tách logic sang `rag_core/answer_eval.py`.
+- `eval_answer.py`: `--workers N`, `--judge-limit N`, tách logic sang
+  `rag_core/eval/answer_eval.py`.
 - `LICENSE` MIT; CI `.github/workflows/ci.yml`: ruff, basedpyright, pytest, docs, prettier.
 - README có badge CI/MIT, sơ đồ Mermaid và ảnh demo CLI `demo_cli.png`.
 

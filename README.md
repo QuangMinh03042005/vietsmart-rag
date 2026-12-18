@@ -6,7 +6,7 @@
 Tra cứu tài liệu tiếng Việt: **hybrid search** (BM25 + dense + RRF) và **trả lời có trích dẫn** bằng
 LLM local. Core là `src/rag-core`; thuật toán cốt lõi tự viết, không framework RAG.
 
-## Trạng thái (v0.4.0)
+## Trạng thái (v0.5.0)
 
 - **Định dạng**: PDF text + OCR Surya (tuỳ chọn), DOCX, XLSX, PPTX, HTML, MD, CSV, TXT, EML.
 - **Tìm kiếm**: bge-m3 + BM25 + RRF, SQLite, citation trang/Điều; reranker tuỳ chọn (mặc định tắt).
@@ -59,12 +59,15 @@ flowchart LR
 
 ## Số liệu thực đo (CPU)
 
-- Corpus: 99 tài liệu (42 Wikipedia + 57 PDF), 5.847 chunk, DB 44 MB; ingest 91 file mất 92,5 phút.
-- Retrieval gold_v3 193 câu: R@1 0.848, R@5 0.959, R@10 0.972, MRR 0.894, citation_hit 0.959; hard
-  subset R@1 0.696, R@5 0.957; dense abstain 0.125.
+- Corpus: 94 tài liệu sạch (37 HTML Wikipedia + 57 PDF), 5.234 chunk, DB 42 MB (sau khi lọc
+  footnote/tham khảo HTML và dọn 5 bản trùng cũ).
+- Retrieval gold_v3 193 câu: R@1 0.86, R@5 0.96, R@10 0.97, MRR 0.902, citation_hit 0.97; hard
+  subset R@1 0.696, R@5 0.957; dense abstain 0.15.
 - Answer eval gold_v3 (qwen3:4b CPU, timeout 300s, `--workers 2`, judge mẫu 40 câu; ~112 phút):
   abstain_recall 0.813, false_refusal 4,1%, cited_doc_hit 0.784, answer_contains 0.621,
-  judge_correct 0.75; `llm_error_rate` 0%, p50 65,5s / p95 91,2s; hard subset abstain 0.933.
+  judge_correct 0.75; `llm_error_rate` 0%, p50 65,5s / p95 91,2s; hard subset abstain 0.933. Đo lại
+  riêng 86 câu dương HTML sau khi bỏ footnote Wikipedia: `bad_citation` 21 → 0, `no_citation` 2 → 0,
+  `cited_doc_hit` 0.726 → 0.940.
 
 Gold tự sinh + lọc tay một phần, corpus công khai — **không phải benchmark**. Chi tiết + lệnh tạo
 gold, answer eval, biểu đồ: [docs/rag-core/eval.md](docs/rag-core/eval.md).

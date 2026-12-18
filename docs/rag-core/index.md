@@ -53,14 +53,14 @@ uv run pytest -q && uv run ruff check src/rag-core scripts
 
 ## 5. Số liệu thực đo
 
-- Corpus eval: 99 tài liệu (42 Wikipedia + 57 PDF), 5.847 chunk, DB 44 MB; ingest bổ sung 91 file
-  mất 92,5 phút; ingest lại 50 PDF 58,5 phút.
-- Gold_v3 193 câu (145 dương + 48 âm): R@1 0.848, R@5 0.959, R@10 0.972, MRR 0.894, citation_hit
-  0.959; hard subset R@1 0.696, R@5 0.957 (bảng chi tiết: [eval.md](eval.md) mục 4).
-- Abstain dense 0.5 = 0.125 trên gold_v3; end-to-end v0.3 trên gold_v2 = 0.758, false refusal 3,3%.
-- Reranker mặc định tắt (spike không đạt gate CPU); test: 129 passed, ruff sạch, basedpyright 0.
+- Corpus eval: 94 tài liệu (37 HTML Wikipedia + 57 PDF), 5.234 chunk, DB 42 MB.
+- Gold_v3 193 câu (145 dương + 48 âm): R@1 0.86, R@5 0.96, R@10 0.97, MRR 0.902, citation_hit 0.97;
+  hard subset R@1 0.696, R@5 0.957 (bảng chi tiết: [eval.md](eval.md) mục 4).
+- Abstain dense 0.5 = 0.15 trên gold_v3; answer eval 86 câu HTML sau khi bỏ footnote: `bad_citation`
+  21 → 0, `cited_doc_hit` 0.726 → 0.940.
+- Reranker mặc định tắt (spike không đạt gate CPU); test: 135 passed, ruff sạch, basedpyright 0.
 
 ## 6. Chưa có (v4+)
 
-Reranker mặc định, ANN, `doc_versions`, collections/multi-user, Docker/CI, bảng 2 cột/chữ viết tay
+Reranker mặc định, ANN, `doc_versions`, collections/multi-user, Docker, bảng 2 cột/chữ viết tay
 trong scan, OCR tự động cho PDF trộn có trang scan.
