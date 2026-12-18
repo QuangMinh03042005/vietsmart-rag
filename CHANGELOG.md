@@ -6,6 +6,12 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
 
+### Added
+
+- Đóng gói Docker CPU-only (`Dockerfile` multi-stage non-root, `.dockerignore`, `docker-compose.yml`
+  nối Ollama host kèm `--profile ollama`, `docs/rag-core/docker.md`); cấu hình index `pytorch-cpu`
+  cho Linux trong `pyproject.toml`/`uv.lock` để bỏ ~4 GB gói CUDA.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

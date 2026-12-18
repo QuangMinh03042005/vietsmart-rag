@@ -16,8 +16,14 @@ package = false
 [tool.uv.workspace]
 members = ["src/rag-core"]
 
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.uv.sources]
 rag-core = { workspace = true }
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 
 [dependency-groups]
 dev = [

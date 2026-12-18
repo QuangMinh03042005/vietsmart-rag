@@ -62,5 +62,5 @@ uv run pytest -q && uv run ruff check src/rag-core scripts
 
 ## 6. Chưa có (v4+)
 
-Reranker mặc định, ANN, `doc_versions`, collections/multi-user, Docker, bảng 2 cột/chữ viết tay
-trong scan, OCR tự động cho PDF trộn có trang scan.
+Reranker mặc định, ANN, `doc_versions`, collections/multi-user, bảng 2 cột/chữ viết tay trong scan,
+OCR tự động cho PDF trộn có trang scan.

@@ -35,6 +35,8 @@ uv run rag-core-api                     # 127.0.0.1:8001, Swagger /docs
 
 - Dữ liệu ở `data/rag-core/rag.db` (gitignore).
 - **API** ([api.md](docs/rag-core/api.md)): CRUD + upload nền, job, `/v1/search`, `/v1/chat` SSE.
+- **Docker** ([docker.md](docs/rag-core/docker.md)): `docker compose up -d --build` (nối Ollama
+  host, tuỳ chọn `--profile ollama`).
 - **OCR** ([ocr.md](docs/rag-core/ocr.md)): extra `ocr`, Surya/llama.cpp,
   `RAGCORE_OCR_ENGINE=surya`.
 - **Reranker** ([search.md](docs/rag-core/search.md)): `RAGCORE_RERANK_MODEL=...` (mặc định tắt).
@@ -83,16 +85,16 @@ uv run python scripts/check_docs.py
 
 ## Giới hạn & roadmap
 
-Chưa có reranker mặc định, ANN, version tài liệu, multi-user, Docker. OCR chậm (~2 phút/trang) → chỉ
-chạy nền; 1 PDF có trang scan bị loại khỏi corpus eval. Answer eval còn 9/48 câu âm lọt, 6 false
-refusal và 30/139 câu trích dẫn sai; judge chỉ chấm mẫu 40 câu và dùng `answer_contains` làm đáp án
-chuẩn. Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
+Chưa có reranker mặc định, ANN, version tài liệu, multi-user. OCR chậm (~2 phút/trang) → chỉ chạy
+nền; 1 PDF có trang scan bị loại khỏi corpus eval. Answer eval còn 9/48 câu âm lọt, 6 false refusal
+và 30/139 câu trích dẫn sai; judge chỉ chấm mẫu 40 câu và dùng `answer_contains` làm đáp án chuẩn.
+Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
 [docs/rag-core/index.md](docs/rag-core/index.md) mục 1.
 
 ## Tài liệu
 
 [docs/rag-core/index.md](docs/rag-core/index.md) (mỗi module một file: index, pdf, markdown,
-chunker, embedder, search, store, eval, answer, api, ocr, logging, formats); lịch sử
+chunker, embedder, search, store, eval, answer, api, ocr, logging, formats, docker); lịch sử
 [CHANGELOG.md](CHANGELOG.md); quy ước code [AGENTS.md](AGENTS.md).
 
 [ci]: https://github.com/QuangMinh03042005/vietsmart-rag/actions/workflows/ci.yml

@@ -1,0 +1,34 @@
+services:
+  rag-core:
+    build: .
+    image: vietsmart-rag:latest
+    ports:
+      - "${RAGCORE_PORT:-8001}:8001"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RAGCORE_DATA_DIR: /data/rag-core
+      RAGCORE_LOG_FILE: /data/rag-core/logs/rag-core.log
+      # Dùng biến riêng DOCKER_LLM_BASE_URL để .env local (localhost:11434) không ghi đè mất host.docker.internal
+      RAGCORE_LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      HF_HOME: /cache/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/rag-core:/data/rag-core
+      - hf-cache:/cache/huggingface
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
+  ollama-models:
