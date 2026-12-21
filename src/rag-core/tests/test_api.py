@@ -305,3 +305,28 @@ def test_ui_assets_remain_public_when_api_key_enabled(settings: Settings) -> Non
         assert (
             secured_client.get("/v1/stats", headers={"X-API-Key": "secret-ui"}).status_code == 200
         )
+
+
+def test_chat_non_stream_includes_citation_verified(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from rag_core.answer.rag import Citation
+
+    answer_with_scan = Answer(
+        question="phạm vi?",
+        text="Theo [1] và [2].",
+        citations=(
+            Citation(1, "Văn bản text", "Điều 1", 1, 1, "đoạn 1", verified=True),
+            Citation(2, "Bản scan", "Điều 2", 2, 2, "đoạn 2", verified=False),
+        ),
+        hits=(),
+        refused=False,
+        reason=None,
+    )
+    monkeypatch.setattr("rag_core.answer.rag.answer", lambda *args, **kwargs: answer_with_scan)
+
+    response = client.post("/v1/chat", json={"question": "phạm vi?", "stream": False})
+
+    assert response.status_code == 200
+    citations = response.json()["citations"]
+    assert [c["verified"] for c in citations] == [True, False]

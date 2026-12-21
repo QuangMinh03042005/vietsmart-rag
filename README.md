@@ -59,6 +59,8 @@ flowchart LR
 
 ![Demo CLI hỏi đáp](docs/rag-core/figures/demo_cli.png)
 
+![Demo Web UI](docs/rag-core/figures/demo_ui.png)
+
 ## Số liệu thực đo (CPU)
 
 - Corpus: 94 tài liệu sạch (37 HTML Wikipedia + 57 PDF), 5.234 chunk, DB 42 MB (sau khi lọc

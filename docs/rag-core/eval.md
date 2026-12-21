@@ -49,16 +49,16 @@ uv run python scripts/eval_answer.py --gold eval/gold_v3.json --workers 2 --judg
   mẫu deterministic; timeout LLM không retry. `tune_abstain.py` quét ngưỡng; `plot_eval.py` vẽ biểu
   đồ.
 
-## 4. Kết quả hiện tại (gold_v3: 193 câu, 99 tài liệu / 5.847 chunk)
+## 4. Kết quả hiện tại (gold_v3: 193 câu, 94 tài liệu / 5.234 chunk)
 
 | split        | R@1   | R@5   | R@10  | MRR   | citation_hit | abstain |
 | ------------ | ----- | ----- | ----- | ----- | ------------ | ------- |
-| all (145+48) | 0.848 | 0.959 | 0.972 | 0.894 | 0.959        | 0.125   |
-| dev (97+26)  | 0.804 | 0.948 | 0.969 | 0.865 | 0.948        | 0.115   |
-| test (48+22) | 0.938 | 0.979 | 0.979 | 0.955 | 0.979        | 0.136   |
+| all (145+48) | 0.862 | 0.959 | 0.972 | 0.902 | 0.966        | 0.146   |
+| dev (97+26)  | 0.814 | 0.948 | 0.969 | 0.870 | 0.959        | 0.154   |
+| test (48+22) | 0.958 | 0.979 | 0.979 | 0.965 | 0.979        | 0.136   |
 
 - Hard subset retrieval (23 dương + 15 âm): R@1 0.696, R@5 0.957, R@10 1.000, MRR 0.800,
-  citation_hit 1.000, abstain dense 0.200.
+  citation_hit 1.000, abstain dense 0.133.
 - Phân bố gold_v3: pháp lý 59, công nghệ 41, y tế 10, giáo dục 10, địa lý 7; fact 112, number 16,
   reason 11, date 6; phủ 41 tài liệu. Lịch sử số liệu: `CHANGELOG.md`/git.
 - `citation_hit` cao vì câu sinh từ chính chunk - không thay thế đánh giá câu trả lời của LLM.
@@ -85,8 +85,8 @@ Full gold_v3 (`qwen3:4b-instruct-2507-q4_K_M` CPU, top_k 5, timeout 300s, `--wor
 - Lỗi chính: 6 false refusal (5 `llm_empty`, 1 `weak_match`); 9/48 câu âm lọt (8 `cung-chu-de`, 1
   `thoi-su`; 14/15 âm hard mới bị chặn); 30/139 câu trả lời sai `cited_doc_hit` (17 `bad_citation`
   dùng `[n]` > top_k, 11 trích nhầm rank, 2 không trích).
-- Judge chỉ chấm mẫu 40 câu deterministic, dùng `answer_contains` làm đáp án chuẩn nên phạt cả câu
-  trả lời thêm ý ngoài cụm; `judge_correct` chỉ tham khảo, không phải benchmark.
+- Judge mẫu 40 câu dùng `answer_contains` nên chỉ tham khảo; đo lại 86 câu HTML sau khi bỏ footnote
+  Wikipedia: `bad_citation` 21 → 0, `no_citation` 2 → 0, `cited_doc_hit` 0.726 → 0.940.
 
 Figures: `eval_metrics.png`, `eval_rank.png`, `eval_per_doc.png`, `abstain_curve.png`,
 `ocr_metrics.png`, `answer_metrics.png`; vẽ lại: `uv run python scripts/plot_eval.py`.

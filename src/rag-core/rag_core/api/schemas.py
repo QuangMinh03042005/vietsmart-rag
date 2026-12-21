@@ -101,6 +101,7 @@ class CitationOut(BaseModel):
     page_from: int
     page_to: int
     snippet: str
+    verified: bool = True
 
 
 class ChatResponse(BaseModel):

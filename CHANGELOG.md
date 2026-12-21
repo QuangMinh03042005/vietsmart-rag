@@ -15,6 +15,13 @@ mục: Added, Changed, Fixed, Removed, Security.
   nối Ollama host kèm `--profile ollama`, `docs/rag-core/docker.md`); cấu hình index `pytorch-cpu`
   cho Linux trong `pyproject.toml`/`uv.lock` để bỏ ~4 GB gói CUDA.
 
+### Fixed
+
+- `CitationOut` bổ sung trường `verified: bool = True` để `POST /v1/chat` (`stream=false`) giữ
+  nguyên cờ độ tin cậy trang scan như SSE stream.
+- Đồng bộ bảng số liệu và biểu đồ retrieval trong `docs/rag-core/eval.md` theo corpus sạch 94 tài
+  liệu / 5.234 chunk.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
