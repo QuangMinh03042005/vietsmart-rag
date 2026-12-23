@@ -35,7 +35,7 @@ Docs ở `docs/rag-core/`, mỗi module một file; code giữ docstring ngắn 
 `Chi tiết: docs/rag-core/<module>.md`.
 
 - `readers/` → `formats.md`, `pdf.md`; `ocr/` → `ocr.md`; `chunking/` → `markdown.md`, `chunker.md`.
-- `search/` → `embedder.md`, `search.md`; `storage/` → `store.md` (+ upload `api.md`).
+- `search/` → `embedder.md`, `search.md`, `tagger.md`; `storage/` → `store.md` (+ upload `api.md`).
 - `answer/` → `answer.md`; `api/` → `api.md`; `eval/` + root `eval/` + `scripts/` → `eval.md`;
   `cli/` + gốc `rag_core/` (`config/errors/logging/text`) → `index.md`, `logging.md`.
 

@@ -53,6 +53,7 @@ def hit_out(hit: SearchHit) -> dict[str, Any]:
         "page_to": chunk.page_to,
         "snippet": chunk.text.replace("\n", " ")[:SNIPPET_CHARS],
         "verified": chunk.verified,
+        "tags": list(chunk.tags),
     }
 
 

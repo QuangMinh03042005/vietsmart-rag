@@ -1,5 +1,6 @@
 """Kiểu dữ liệu của tầng store."""
 
+import json
 import sqlite3
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -63,6 +64,15 @@ class PageRow:
 
 
 @dataclass(frozen=True, slots=True)
+class TagTargetRow:
+    id: str
+    title: str
+    section_path: str
+    text: str
+    tags: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class StoreStats:
     documents: int
     chunks: int
@@ -95,6 +105,19 @@ def row_to_document(row: sqlite3.Row) -> DocumentRow:
     )
 
 
+def parse_tags_json(raw: object) -> tuple[str, ...]:
+    """Đọc cột tags_json thành tuple[str, ...]; dữ liệu hỏng/rỗng trả tuple rỗng."""
+    if not isinstance(raw, str) or not raw:
+        return ()
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        return ()
+    if not isinstance(parsed, list):
+        return ()
+    return tuple(str(item) for item in parsed)
+
+
 def row_to_chunk(row: sqlite3.Row) -> Chunk:
     """Chuyển row sqlite3 (JOIN documents.title) thành Chunk."""
     return Chunk(
@@ -107,6 +130,7 @@ def row_to_chunk(row: sqlite3.Row) -> Chunk:
         document_id=row["document_id"],
         verified=bool(row["verified"]),
         confidence=float(row["confidence"]),
+        tags=parse_tags_json(row["tags_json"]),
     )
 
 

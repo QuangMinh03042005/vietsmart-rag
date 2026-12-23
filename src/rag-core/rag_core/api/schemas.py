@@ -1,6 +1,6 @@
 """Pydantic model cho HTTP API. Chi tiết: docs/rag-core/api.md"""
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -43,6 +43,7 @@ class ChunkOut(BaseModel):
     char_count: int
     verified: bool = True
     confidence: float = 1.0
+    tags: list[str] = Field(default_factory=list)
 
 
 class PageOut(BaseModel):
@@ -65,6 +66,8 @@ class ChunkListOut(BaseModel):
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
     top_k: int = Field(default=5, ge=1, le=50)
+    tags: list[str] = Field(default_factory=list, max_length=14)
+    tag_mode: Literal["any", "all"] = "any"
 
 
 class HitOut(BaseModel):
@@ -81,6 +84,7 @@ class HitOut(BaseModel):
     page_to: int
     snippet: str
     verified: bool = True
+    tags: list[str] = Field(default_factory=list)
 
 
 class SearchResponse(BaseModel):
@@ -92,6 +96,8 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=20)
     stream: bool = False
+    tags: list[str] = Field(default_factory=list, max_length=14)
+    tag_mode: Literal["any", "all"] = "any"
 
 
 class CitationOut(BaseModel):
@@ -102,6 +108,28 @@ class CitationOut(BaseModel):
     page_to: int
     snippet: str
     verified: bool = True
+    tags: list[str] = Field(default_factory=list)
+
+
+class TagCountOut(BaseModel):
+    id: str
+    group: str
+    name_vi: str
+    count: int
+
+
+class TagsResponse(BaseModel):
+    tags: list[TagCountOut]
+    total_chunks: int
+    tagged_chunks: int
+    tagger_enabled: bool
+
+
+class RetagResponse(BaseModel):
+    total_chunks: int
+    updated_chunks: int
+    tagged_chunks: int
+    elapsed_s: float
 
 
 class ChatResponse(BaseModel):

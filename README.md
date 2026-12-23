@@ -36,7 +36,9 @@ uv run rag-core-api                     # 127.0.0.1:8001 (Web UI tại /, Swagge
 - Dữ liệu ở `data/rag-core/rag.db` (gitignore).
 - **API** ([api.md](docs/rag-core/api.md)): CRUD + upload nền, job, `/v1/search`, `/v1/chat` SSE.
 - **Docker** ([docker.md](docs/rag-core/docker.md)): `docker compose up -d --build` (nối Ollama
-  host, tuỳ chọn `--profile ollama`).
+  host, tuỳ chọn `--profile ollama`, `--profile tagger`).
+- **Chunk Tagger** ([tagger.md](docs/rag-core/tagger.md)): tích hợp `vietsmart-chunk-tagger` (14
+  nhãn) qua `RAGCORE_TAGGER_URL`, backfill bằng `rag-core --retag`.
 - **OCR** ([ocr.md](docs/rag-core/ocr.md)): extra `ocr`, Surya/llama.cpp,
   `RAGCORE_OCR_ENGINE=surya`.
 - **Reranker** ([search.md](docs/rag-core/search.md)): `RAGCORE_RERANK_MODEL=...` (mặc định tắt).
@@ -96,7 +98,7 @@ Scan bảng 2 cột, chữ viết tay chưa hỗ trợ. Kiến trúc:
 ## Tài liệu
 
 [docs/rag-core/index.md](docs/rag-core/index.md) (mỗi module một file: index, pdf, markdown,
-chunker, embedder, search, store, eval, answer, api, ocr, logging, formats, docker); lịch sử
+chunker, embedder, search, store, eval, answer, api, ocr, logging, formats, docker, tagger); lịch sử
 [CHANGELOG.md](CHANGELOG.md); quy ước code [AGENTS.md](AGENTS.md).
 
 [ci]: https://github.com/QuangMinh03042005/vietsmart-rag/actions/workflows/ci.yml

@@ -49,6 +49,9 @@ class Settings:
     embed_batch_size: int
     rerank_model: str
     rerank_top_n: int
+    tagger_url: str
+    tagger_timeout: float
+    tagger_batch_size: int
     max_chunk_chars: int
     chunk_overlap_chars: int
     min_chunk_chars: int
@@ -162,6 +165,9 @@ def get_settings() -> Settings:
         embed_batch_size=_env_int("RAGCORE_EMBED_BATCH", 16),
         rerank_model=_env_str("RAGCORE_RERANK_MODEL", ""),
         rerank_top_n=_env_int("RAGCORE_RERANK_TOP_N", 20),
+        tagger_url=_env_str("RAGCORE_TAGGER_URL", ""),
+        tagger_timeout=_env_float("RAGCORE_TAGGER_TIMEOUT", 15.0),
+        tagger_batch_size=_env_int("RAGCORE_TAGGER_BATCH", 64),
         max_chunk_chars=_env_int("RAGCORE_MAX_CHUNK_CHARS", 1200),
         chunk_overlap_chars=_env_int("RAGCORE_CHUNK_OVERLAP", 150),
         min_chunk_chars=_env_int("RAGCORE_MIN_CHUNK_CHARS", 30),

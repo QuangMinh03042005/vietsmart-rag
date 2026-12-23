@@ -51,6 +51,7 @@ class Citation:
     page_to: int
     snippet: str
     verified: bool = True
+    tags: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +99,7 @@ def build_citations(hits: Sequence[SearchHit]) -> tuple[Citation, ...]:
             page_to=hit.chunk.page_to,
             snippet=hit.chunk.text.replace("\n", " ")[:SNIPPET_CHARS],
             verified=hit.chunk.verified,
+            tags=hit.chunk.tags,
         )
         for hit in hits
     )
@@ -131,6 +133,8 @@ def retrieve(
     *,
     reranker: "RerankerLike | None" = None,
     min_dense: float | None = None,
+    tags: Sequence[str] = (),
+    tag_mode: str = "any",
 ) -> list[SearchHit]:
     from rag_core.search.index import ChunkIndex
 
@@ -149,6 +153,8 @@ def retrieve(
         top_k=top_k,
         reranker=active,
         weak_threshold=weak_threshold,
+        tags=tags,
+        tag_mode=tag_mode,
     )
 
 
@@ -189,6 +195,8 @@ def answer(
     top_k: int = 5,
     min_dense: float | None = None,
     min_rerank: float | None = None,
+    tags: Sequence[str] = (),
+    tag_mode: str = "any",
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
     reranker: "RerankerLike | None" = None,
@@ -200,7 +208,16 @@ def answer(
     threshold = settings.answer_min_dense if min_dense is None else min_dense
     rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
     hits = retrieve(
-        question, chunks, vectors, top_k, embedder, index, reranker=reranker, min_dense=threshold
+        question,
+        chunks,
+        vectors,
+        top_k,
+        embedder,
+        index,
+        reranker=reranker,
+        min_dense=threshold,
+        tags=tags,
+        tag_mode=tag_mode,
     )
     if not hits:
         result = _refusal(question, "no_hits")
@@ -237,6 +254,8 @@ def answer_stream(
     top_k: int = 5,
     min_dense: float | None = None,
     min_rerank: float | None = None,
+    tags: Sequence[str] = (),
+    tag_mode: str = "any",
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
     reranker: "RerankerLike | None" = None,
@@ -247,7 +266,16 @@ def answer_stream(
     threshold = settings.answer_min_dense if min_dense is None else min_dense
     rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
     hits = retrieve(
-        question, chunks, vectors, top_k, embedder, index, reranker=reranker, min_dense=threshold
+        question,
+        chunks,
+        vectors,
+        top_k,
+        embedder,
+        index,
+        reranker=reranker,
+        min_dense=threshold,
+        tags=tags,
+        tag_mode=tag_mode,
     )
     started = time.perf_counter()
     if not hits or rerank_mod.is_weak_hit(hits[0], threshold, rerank_threshold):

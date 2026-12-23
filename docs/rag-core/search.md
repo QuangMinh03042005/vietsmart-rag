@@ -52,6 +52,7 @@ chunk ~900 ký tự nên chưa cần chỉnh.
 
 ## 6. Hạn chế & kiểm chứng
 
-Chưa có reranker mặc định/ANN; index nằm RAM, dựng lại mỗi lần reload.
-`uv run rag-core --search "..." --top-k 5` (cần `--ingest`; lệnh khác [index.md](index.md) mục 4);
+Chưa có reranker mặc định/ANN; index nằm RAM, dựng lại mỗi lần reload. Lọc nhãn đa nhãn:
+[tagger.md](tagger.md). `uv run rag-core --search "..." --top-k 5` (cần `--ingest`; lệnh khác
+[index.md](index.md) mục 4);
 `uv run pytest src/rag-core/tests -q -k "index or embedcache or reranker"`.

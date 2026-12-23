@@ -77,6 +77,20 @@ class ChunkIndex:
             scores += idf * tf * (BM25_K1 + 1) / (tf + norm)
         return scores
 
+    def _matching_indices(self, tags: Sequence[str], tag_mode: str) -> list[int] | None:
+        wanted = {tag.strip() for tag in tags if tag.strip()}
+        if not wanted:
+            return None
+        if tag_mode not in {"any", "all"}:
+            raise ValueError(f"tag_mode không hợp lệ: {tag_mode!r} (chỉ nhận 'any' hoặc 'all')")
+        if tag_mode == "all":
+            return [idx for idx, chunk in enumerate(self._chunks) if wanted.issubset(chunk.tags)]
+        return [
+            idx
+            for idx, chunk in enumerate(self._chunks)
+            if any(tag in wanted for tag in chunk.tags)
+        ]
+
     def search(
         self,
         query: str,
@@ -85,15 +99,25 @@ class ChunkIndex:
         top_k: int = 8,
         dense_weight: float = DENSE_WEIGHT,
         bm25_weight: float = BM25_WEIGHT,
+        tags: Sequence[str] = (),
+        tag_mode: str = "any",
     ) -> list[SearchHit]:
-        """Hợp nhất dense + BM25 bằng RRF, trả top_k hit đã xếp hạng."""
+        """Hợp nhất dense + BM25 bằng RRF, tuỳ chọn lọc theo nhãn trước khi xếp hạng."""
         if not self._chunks:
+            return []
+        allowed = self._matching_indices(tags, tag_mode)
+        if allowed is not None and not allowed:
             return []
         dense = self.dense_scores(query_vector)
         lexical = self.bm25_scores(query)
         limit = max(top_k * _CANDIDATE_FACTOR, top_k)
-        dense_order = np.argsort(-dense)[:limit]
-        lexical_order = np.argsort(-lexical)[:limit]
+        if allowed is None:
+            dense_order = np.argsort(-dense)[:limit]
+            lexical_order = np.argsort(-lexical)[:limit]
+        else:
+            pool = np.asarray(allowed, dtype=np.intp)
+            dense_order = pool[np.argsort(-dense[pool])[:limit]]
+            lexical_order = pool[np.argsort(-lexical[pool])[:limit]]
 
         fused: dict[int, float] = {}
         for rank, idx in enumerate(dense_order, start=1):

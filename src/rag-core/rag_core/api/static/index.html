@@ -75,16 +75,41 @@
               Tìm kiếm Hybrid
             </button>
           </nav>
-          <label class="topk-control">
-            <span>Top-K</span>
-            <select id="top-k">
-              <option value="3">3</option>
-              <option value="5" selected>5</option>
-              <option value="8">8</option>
-              <option value="10">10</option>
-            </select>
-          </label>
+          <div class="topbar-controls">
+            <button id="btn-toggle-tags" class="btn secondary btn-sm" type="button">
+              Lọc nhãn <span id="active-tag-count" class="badge hidden">0</span>
+            </button>
+            <label class="topk-control">
+              <span>Top-K</span>
+              <select id="top-k">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+          </div>
         </header>
+
+        <section id="tag-bar" class="tag-bar hidden">
+          <div class="tag-bar-head">
+            <span id="tag-bar-summary" class="subtitle">Chọn nhãn để giới hạn phạm vi tra cứu</span>
+            <div class="tag-bar-actions">
+              <button id="btn-tag-mode" class="badge tag-mode-btn" type="button" title="Đổi OR / AND">
+                Chế độ: OR
+              </button>
+              <button id="btn-clear-tags" class="link-btn" type="button">Xoá lọc</button>
+            </div>
+          </div>
+          <div class="tag-group">
+            <span class="tag-group-label">Lĩnh vực</span>
+            <div id="tag-chips-domain" class="tag-chips"></div>
+          </div>
+          <div class="tag-group">
+            <span class="tag-group-label">Chức năng</span>
+            <div id="tag-chips-function" class="tag-chips"></div>
+          </div>
+        </section>
 
         <section id="panel-chat" class="panel active">
           <div id="chat-feed" class="chat-feed">

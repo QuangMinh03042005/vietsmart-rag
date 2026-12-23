@@ -11,15 +11,22 @@ docker compose up -d --build
 Invoke-RestMethod http://127.0.0.1:8001/health   # Swagger: http://127.0.0.1:8001/docs
 ```
 
-## 2. Chạy kèm container Ollama (`--profile ollama`)
+## 2. Chạy kèm container Ollama & Chunk Tagger
 
-Khi máy triển khai chưa cài Ollama, bật profile `ollama` và trỏ `DOCKER_LLM_BASE_URL` sang container
-`ollama`:
+- Profile `ollama` (máy chưa cài Ollama):
 
 ```powershell
 $env:DOCKER_LLM_BASE_URL = "http://ollama:11434/v1"
 docker compose --profile ollama up -d --build
 docker compose exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+```
+
+- Profile `tagger` (kết nối `vietsmart-chunk-tagger`, mặc định thư mục anh em
+  `../vietsmart-chunk-tagger`; chi tiết [tagger.md](tagger.md)):
+
+```powershell
+$env:DOCKER_TAGGER_URL = "http://tagger-api:8002"
+docker compose --profile tagger up -d --build
 ```
 
 ## 3. Volumes, cấu hình & CLI

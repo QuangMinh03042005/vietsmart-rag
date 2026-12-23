@@ -12,6 +12,7 @@ services:
       RAGCORE_LOG_FILE: /data/rag-core/logs/rag-core.log
       # Dùng biến riêng DOCKER_LLM_BASE_URL để .env local (localhost:11434) không ghi đè mất host.docker.internal
       RAGCORE_LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      RAGCORE_TAGGER_URL: ${DOCKER_TAGGER_URL:-}
       HF_HOME: /cache/huggingface
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -27,6 +28,21 @@ services:
       - "11434:11434"
     volumes:
       - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+  tagger-api:
+    build:
+      context: ${TAGGER_BUILD_CONTEXT:-../vietsmart-chunk-tagger}
+    image: vietsmart-chunk-tagger:1.0.0
+    profiles: ["tagger"]
+    ports:
+      - "${TAGGER_PORT:-8002}:8002"
+    environment:
+      TAGGER_ARTIFACT_DIR: /app/artifacts/v0.5.1
+      TAGGER_BACKEND: ${TAGGER_BACKEND:-onnx}
+      TAGGER_DEVICE: cpu
+    volumes:
+      - ${TAGGER_ARTIFACTS_DIR:-../vietsmart-chunk-tagger/artifacts}:/app/artifacts:ro
     restart: unless-stopped
 
 volumes:

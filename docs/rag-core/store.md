@@ -3,8 +3,9 @@
 ## 1. Vai trò
 
 Lưu kết quả ingest để không parse lại mỗi lần. Chỉ `sqlite3` + `numpy`, không ORM. DDL gốc:
-`rag_core/storage/schema.py` (`SCHEMA_VERSION = 2`); WAL, `foreign_keys=ON`, `user_version` để
-migrate.
+`rag_core/storage/schema.py` (`SCHEMA_VERSION = 3`); WAL, `foreign_keys=ON`, `user_version` để
+migrate. Cột `chunks.tags_json` (v3) lưu nhãn đa nhãn từ `vietsmart-chunk-tagger`
+([tagger.md](tagger.md)).
 
 ## 2. Bảng (schema v2)
 

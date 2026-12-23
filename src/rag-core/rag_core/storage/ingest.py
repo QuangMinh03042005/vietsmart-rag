@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from rag_core.search.embedder import EmbedderLike
+    from rag_core.search.tagger import TaggerLike
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,11 +40,13 @@ def ingest_file(
     title: str | None = None,
     force: bool = False,
     embedder: "EmbedderLike | None" = None,
+    tagger: "TaggerLike | None" = None,
     ocr: bool | None = None,
     force_ocr: bool = False,
 ) -> IngestResult:
     """Ingest một file PDF; trùng sha256 thì trả bản cũ (trừ force)."""
     from rag_core.search.embedcache import load_or_embed
+    from rag_core.search.tagger import get_tagger, tag_chunks_safe
 
     sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
     existing = store.find_by_sha(sha256)
@@ -62,6 +65,8 @@ def ingest_file(
         overlap_chars=settings.chunk_overlap_chars,
         min_chars=settings.min_chunk_chars,
     )
+    active_tagger = tagger if tagger is not None else get_tagger(settings)
+    chunks = tag_chunks_safe(chunks, doc_title, active_tagger)
     if embedder is None:
         from rag_core.search.embedder import get_embedder
 

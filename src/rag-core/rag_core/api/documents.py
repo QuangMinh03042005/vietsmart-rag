@@ -117,6 +117,7 @@ def list_chunks(
             char_count=len(chunk.text),
             verified=chunk.verified,
             confidence=chunk.confidence,
+            tags=list(chunk.tags),
         )
         for chunk in chunks
     ]

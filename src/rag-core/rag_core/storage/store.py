@@ -185,8 +185,8 @@ class Store:
             """
             INSERT INTO chunks (
                 id, document_id, ordinal, text, section_path,
-                page_from, page_to, char_count, verified, confidence
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                page_from, page_to, char_count, verified, confidence, tags_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 chunk_id,
@@ -199,6 +199,7 @@ class Store:
                 len(chunk.text),
                 int(verified),
                 confidence,
+                json.dumps(list(chunk.tags), ensure_ascii=False),
             ),
         )
         self._conn.execute(

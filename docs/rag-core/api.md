@@ -29,8 +29,9 @@ Mỗi thread có connection SQLite riêng (`check_same_thread=False`, WAL, busy_
   thái job nền).
 - `GET /v1/documents` (`limit/offset`), `GET /v1/documents/{id}`, `GET /v1/documents/{id}/chunks`
   (`total` = tổng chunk), `DELETE /v1/documents/{id}` (cascade + file, 204).
-- `POST /v1/search` (`{query, top_k}` → hits + điểm từng nhánh), `POST /v1/chat`
-  (`{question, top_k, stream}` → answer + citations).
+- `POST /v1/search` (`{query, top_k, tags, tag_mode}` → hits + điểm từng nhánh), `POST /v1/chat`
+  (`{question, top_k, stream, tags, tag_mode}` → answer + citations), `GET /v1/tags` &
+  `POST /v1/tags/retag` ([tagger.md](tagger.md)).
 
 ## 4. Hợp đồng request/response
 

@@ -3,7 +3,7 @@
 Chi tiết: docs/rag-core/store.md
 """
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 PIPELINE_VERSION = "core-v1"
 
 MIGRATIONS: list[tuple[int, str]] = [
@@ -67,6 +67,12 @@ MIGRATIONS: list[tuple[int, str]] = [
           confidence  REAL,
           PRIMARY KEY (document_id, page_no)
         );
+        """,
+    ),
+    (
+        3,
+        """
+        ALTER TABLE chunks ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]';
         """,
     ),
 ]

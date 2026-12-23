@@ -6,7 +6,6 @@ Luồng và lệnh chạy: docs/rag-core/index.md mục 5.
 from __future__ import annotations
 
 import logging
-import statistics
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -16,18 +15,24 @@ import numpy as np
 
 from rag_core.chunking.chunker import Chunk, build_embed_text, chunk_document
 from rag_core.chunking.dump import summarize, write_chunks, write_summary
+from rag_core.cli.printing import (
+    print_chunks,
+    print_citations,
+    print_embedding,
+    print_flags,
+    print_hits,
+)
 from rag_core.config import Settings, get_settings
 from rag_core.errors import DocumentError
 from rag_core.readers.pdf import PdfTextError, write_markdown
 from rag_core.readers.registry import SUPPORTED_SUFFIXES, read_document_pages
-from rag_core.search.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex, SearchHit
+from rag_core.search.index import BM25_WEIGHT, DENSE_WEIGHT, ChunkIndex
 from rag_core.search.reranker import get_reranker, search_with_rerank
 from rag_core.storage.store import Store
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from rag_core.answer.rag import Citation
     from rag_core.chunking.dump import DocSummary
 
 
@@ -82,7 +87,7 @@ def preview(
             min_chars=settings.min_chunk_chars,
         )
         chars = sum(len(page.markdown) for page in pages)
-        _print_chunks(path, chunks, len(pages), chars, show)
+        print_chunks(path, chunks, len(pages), chars, show)
         all_texts.extend(build_embed_text(chunk, path.stem) for chunk in chunks)
         if save_chunks:
             json_path, md_path = write_chunks(path.stem, chunks, settings.chunks_dir)
@@ -94,7 +99,7 @@ def preview(
     if save_chunks:
         print(f"Đã ghi tổng hợp: {write_summary(summaries, settings.chunks_dir)}")
     if embed:
-        _print_embedding(all_texts)
+        print_embedding(all_texts)
 
 
 def ingest(
@@ -158,6 +163,33 @@ def load_corpus(settings: Settings | None = None) -> tuple[list[Chunk], np.ndarr
     return chunks, vectors
 
 
+def retag(*, only_untagged: bool = False) -> None:
+    """Gán nhãn lại chunk trong SQLite qua RAGCORE_TAGGER_URL (không embed lại)."""
+    from rag_core.search.tagger import TaggerError, get_tagger
+    from rag_core.storage.retag import retag_store
+
+    settings = get_settings()
+    tagger = get_tagger(settings)
+    if tagger is None:
+        raise SystemExit("Chưa đặt RAGCORE_TAGGER_URL. Ví dụ: http://127.0.0.1:8002")
+    if not settings.db_path.is_file():
+        raise SystemExit(f"Chưa có {settings.db_path}. Chạy trước: rag-core --ingest")
+    try:
+        with Store(settings.db_path) as store:
+            stats = retag_store(
+                store,
+                tagger,
+                batch_size=settings.tagger_batch_size,
+                only_untagged=only_untagged,
+            )
+    except TaggerError as exc:
+        raise SystemExit(f"Lỗi gán nhãn: {exc}") from exc
+    print(
+        f"Retag: cập nhật {stats.updated_chunks}/{stats.total_chunks} chunk "
+        f"({stats.tagged_chunks} chunk có nhãn) | {stats.elapsed_s:.1f}s"
+    )
+
+
 def search(
     query: str,
     chunks: list[Chunk],
@@ -166,6 +198,8 @@ def search(
     top_k: int,
     dense_weight: float | None,
     bm25_weight: float | None,
+    tags: Sequence[str] = (),
+    tag_mode: str = "any",
 ) -> None:
     from rag_core.search.embedder import get_embedder
 
@@ -181,19 +215,22 @@ def search(
         dense_weight=dense,
         bm25_weight=bm25,
         reranker=get_reranker(),
+        tags=tags,
+        tag_mode=tag_mode,
     )
     top = hits[0] if hits else None
     logger.info(
-        "search q_len=%d top_k=%d hits=%d top=%s weak=%s rerank=%s %.1fms",
+        "search q_len=%d top_k=%d hits=%d tags=%d top=%s weak=%s rerank=%s %.1fms",
         len(query),
         top_k,
         len(hits),
+        len(tags),
         f"{top.score_dense:.3f}" if top else "-",
         top.weak_match if top else "-",
         f"{top.score_rerank:.3f}" if top and top.score_rerank is not None else "-",
         (time.perf_counter() - started) * 1000,
     )
-    _print_hits(query, hits)
+    print_hits(query, hits)
     elapsed = time.perf_counter() - started
     print(f"\nChỉ mục: {len(index)} chunk, dựng index + truy vấn {elapsed:.2f}s")
 
@@ -248,88 +285,38 @@ def ask(
     top_k: int,
     stream: bool,
     min_dense: float | None,
+    tags: Sequence[str] = (),
+    tag_mode: str = "any",
 ) -> None:
     """Hỏi đáp trên corpus đã nạp, in citation trước câu trả lời."""
     from rag_core.answer import rag
 
     print(f"\n=== Hỏi: {question} ===")
     if stream:
-        for event in rag.answer_stream(question, chunks, vectors, top_k=top_k, min_dense=min_dense):
+        for event in rag.answer_stream(
+            question,
+            chunks,
+            vectors,
+            top_k=top_k,
+            min_dense=min_dense,
+            tags=tags,
+            tag_mode=tag_mode,
+        ):
             kind = event["type"]
             if kind == "citations":
-                _print_citations(event["citations"])
+                print_citations(event["citations"])
             elif kind == "delta":
                 print(event["text"], end="", flush=True)
             elif kind == "error":
                 print(f"\n[{event['message']}]")
             elif kind == "done":
                 print()
-                _print_flags(bool(event["refused"]), event["reason"])
+                print_flags(bool(event["refused"]), event["reason"])
         return
 
-    result = rag.answer(question, chunks, vectors, top_k=top_k, min_dense=min_dense)
-    _print_citations(result.citations)
-    print(f"\n{result.text}")
-    _print_flags(result.refused, result.reason)
-
-
-def _print_citations(citations: Sequence[Citation]) -> None:
-    if not citations:
-        return
-    print("Nguồn:")
-    for item in citations:
-        flag = "" if item.verified else "  [scan]"
-        print(
-            f"  [{item.index}] {item.document} | {item.section_path} | "
-            f"tr.{item.page_from}-{item.page_to}{flag}"
-        )
-
-
-def _print_flags(refused: bool, reason: str | None) -> None:
-    if refused:
-        print(f"[từ chối trả lời: {reason}]")
-    elif reason:
-        print(f"[cảnh báo citation: {reason}]")
-
-
-def _print_chunks(path: Path, chunks: list[Chunk], pages: int, chars: int, show: int) -> None:
-    sizes = [len(chunk.text) for chunk in chunks]
-    sections = len({chunk.section_path for chunk in chunks})
-    average = statistics.mean(sizes) if sizes else 0
-    print(f"\n=== {path.name} ===")
-    print(
-        f"trang={pages} ký_tự={chars} chunk={len(chunks)} "
-        f"section={sections} dài_tb={average:.0f} dài_max={max(sizes, default=0)}"
+    result = rag.answer(
+        question, chunks, vectors, top_k=top_k, min_dense=min_dense, tags=tags, tag_mode=tag_mode
     )
-    for chunk in chunks[:show]:
-        text = chunk.text.replace("\n", " ")[:150]
-        print(f"  [#{chunk.ordinal} tr.{chunk.page_from}-{chunk.page_to}] {chunk.section_path}")
-        print(f"      {text}...")
-
-
-def _print_hits(query: str, hits: list[SearchHit]) -> None:
-    print(f"\n=== Truy vấn: {query} ===")
-    if not hits:
-        print("  (không có kết quả)")
-        return
-    for hit in hits:
-        chunk = hit.chunk
-        text = chunk.text.replace("\n", " ")[:180]
-        flag = "  [weak]" if hit.weak_match else ""
-        rerank = f" rerank={hit.score_rerank:.4f}" if hit.score_rerank is not None else ""
-        print(
-            f"[{hit.rank}] fused={hit.score_fused:.4f} dense={hit.score_dense:.3f} "
-            f"bm25={hit.score_bm25:.2f}{rerank}{flag}"
-        )
-        print(f"    {chunk.section_path} | tr.{chunk.page_from}-{chunk.page_to}")
-        print(f"    {text}...")
-
-
-def _print_embedding(texts: list[str]) -> None:
-    from rag_core.search.embedder import get_embedder
-
-    embedder = get_embedder()
-    started = time.perf_counter()
-    vectors = embedder.embed(texts)
-    elapsed = time.perf_counter() - started
-    print(f"Embedding: shape={vectors.shape} dtype={vectors.dtype} thời_gian={elapsed:.1f}s")
+    print_citations(result.citations)
+    print(f"\n{result.text}")
+    print_flags(result.refused, result.reason)

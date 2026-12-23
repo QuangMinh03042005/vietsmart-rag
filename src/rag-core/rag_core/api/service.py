@@ -8,6 +8,7 @@ import shutil
 import threading
 import time
 import uuid
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -92,7 +93,14 @@ class Service:
         if stale:
             logger.warning("%d tài liệu cần re-ingest: %s", len(stale), stale[0])
 
-    def search(self, query: str, top_k: int) -> list[SearchHit]:
+    def search(
+        self,
+        query: str,
+        top_k: int,
+        *,
+        tags: Sequence[str] = (),
+        tag_mode: str = "any",
+    ) -> list[SearchHit]:
         corpus = self.snapshot()
         if corpus.index is None:
             return []
@@ -105,13 +113,16 @@ class Service:
             get_embedder().embed([query])[0],
             top_k=top_k,
             reranker=get_reranker(self.settings),
+            tags=tags,
+            tag_mode=tag_mode,
         )
         top = hits[0] if hits else None
         logger.info(
-            "search q_len=%d top_k=%d hits=%d top=%s weak=%s rerank=%s %.1fms",
+            "search q_len=%d top_k=%d hits=%d tags=%d top=%s weak=%s rerank=%s %.1fms",
             len(query),
             top_k,
             len(hits),
+            len(tags),
             f"{top.score_dense:.3f}" if top else "-",
             top.weak_match if top else "-",
             f"{top.score_rerank:.3f}" if top and top.score_rerank is not None else "-",

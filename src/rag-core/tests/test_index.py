@@ -114,3 +114,39 @@ def test_search_limits_top_k() -> None:
     index = ChunkIndex(chunks, vectors)
 
     assert len(index.search("chunk", _unit(1, 0), top_k=3)) == 3
+
+
+def test_search_filters_by_tags_any_and_all() -> None:
+    chunks = [
+        Chunk(0, "quy định chung", 1, 1, "Điều 1", tags=("phap_luat_hanh_chinh",)),
+        Chunk(
+            1,
+            "mức phạt tiền vi phạm",
+            1,
+            1,
+            "Điều 2",
+            tags=("phap_luat_hanh_chinh", "che_tai_xu_phat"),
+        ),
+        Chunk(2, "khám chữa bệnh", 1, 1, "Điều 3", tags=("y_te_suc_khoe",)),
+    ]
+    vectors = np.stack([_unit(1, 0), _unit(0, 1), _unit(1, 0)])
+    index = ChunkIndex(chunks, vectors)
+
+    hits_any = index.search("vi phạm", _unit(1, 0), top_k=2, tags=("che_tai_xu_phat",))
+    assert [h.chunk.ordinal for h in hits_any] == [1]
+
+    hits_or = index.search(
+        "quy định", _unit(1, 0), top_k=5, tags=("che_tai_xu_phat", "y_te_suc_khoe"), tag_mode="any"
+    )
+    assert {h.chunk.ordinal for h in hits_or} == {1, 2}
+
+    hits_and = index.search(
+        "quy định",
+        _unit(1, 0),
+        top_k=5,
+        tags=("phap_luat_hanh_chinh", "che_tai_xu_phat"),
+        tag_mode="all",
+    )
+    assert [h.chunk.ordinal for h in hits_and] == [1]
+
+    assert index.search("quy định", _unit(1, 0), top_k=5, tags=("khong_ton_tai",)) == []

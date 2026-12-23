@@ -2,6 +2,10 @@ const $ = (id) => document.getElementById(id);
 
 const state = {
   docs: [],
+  tags: [],
+  tagMap: new Map(),
+  selectedTags: new Set(),
+  tagMode: "any",
   controller: null,
   modalDoc: null,
   modalOffset: 0,
@@ -151,7 +155,81 @@ async function deleteDocument(doc) {
 }
 
 async function refreshAll() {
-  await Promise.all([loadStats(), loadDocuments()]);
+  await Promise.all([loadStats(), loadDocuments(), loadTags()]);
+}
+
+/* ---------- Tags ---------- */
+function tagBadgeNode(tagId) {
+  const spec = state.tagMap.get(tagId);
+  const label = spec ? spec.name_vi : tagId;
+  const cls = spec && spec.group === "function" ? "badge tag-func" : "badge tag-domain";
+  return el("span", cls, label);
+}
+
+function appendTagBadges(parent, tagIds) {
+  if (!tagIds || !tagIds.length) return;
+  const row = el("div", "tag-badges");
+  for (const tagId of tagIds) row.append(tagBadgeNode(tagId));
+  parent.append(row);
+}
+
+function updateTagSelectionUi() {
+  const count = state.selectedTags.size;
+  const badge = $("active-tag-count");
+  badge.textContent = String(count);
+  badge.classList.toggle("hidden", count === 0);
+  $("btn-tag-mode").textContent = `Chế độ: ${state.tagMode === "all" ? "AND" : "OR"}`;
+  document.querySelectorAll(".tag-chip").forEach((chip) => {
+    chip.classList.toggle("selected", state.selectedTags.has(chip.dataset.tagId));
+  });
+}
+
+function renderTagChips() {
+  const domainBox = $("tag-chips-domain");
+  const funcBox = $("tag-chips-function");
+  domainBox.replaceChildren();
+  funcBox.replaceChildren();
+  for (const tag of state.tags) {
+    const chip = el("button", "tag-chip", `${tag.name_vi} (${tag.count})`);
+    chip.type = "button";
+    chip.dataset.tagId = tag.id;
+    chip.addEventListener("click", () => {
+      if (state.selectedTags.has(tag.id)) state.selectedTags.delete(tag.id);
+      else state.selectedTags.add(tag.id);
+      updateTagSelectionUi();
+    });
+    if (tag.group === "function") funcBox.append(chip);
+    else domainBox.append(chip);
+  }
+  updateTagSelectionUi();
+}
+
+async function loadTags() {
+  try {
+    const data = await apiFetch("/v1/tags");
+    state.tags = data.tags || [];
+    state.tagMap = new Map(state.tags.map((t) => [t.id, t]));
+    $("tag-bar-summary").textContent =
+      `Đã gán nhãn ${data.tagged_chunks}/${data.total_chunks} chunk` +
+      (data.tagger_enabled ? " · tagger bật" : " · tagger tắt");
+    renderTagChips();
+  } catch {
+    /* bỏ qua nếu chưa xác thực */
+  }
+}
+
+function initTagBar() {
+  $("btn-toggle-tags").addEventListener("click", () => {
+    $("tag-bar").classList.toggle("hidden");
+  });
+  $("btn-tag-mode").addEventListener("click", () => {
+    state.tagMode = state.tagMode === "any" ? "all" : "any";
+    updateTagSelectionUi();
+  });
+  $("btn-clear-tags").addEventListener("click", () => {
+    state.selectedTags.clear();
+    updateTagSelectionUi();
+  });
 }
 
 /* ---------- Chunks Modal ---------- */
@@ -188,6 +266,7 @@ async function loadModalChunks() {
       head.append(el("span", "badge", `tr.${chunk.page_from}-${chunk.page_to}`));
       if (!chunk.verified) head.append(el("span", "badge warn", "scan"));
       card.append(head, el("p", "chunk-text", chunk.text));
+      appendTagBadges(card, chunk.tags);
       body.append(card);
     }
   } catch (err) {
@@ -317,6 +396,7 @@ function renderCitations(container, citations) {
     head.append(el("span", "badge", `tr.${c.page_from}-${c.page_to}`));
     if (c.verified === false) head.append(el("span", "badge warn", "scan"));
     card.append(head, el("p", "cite-snippet", c.snippet));
+    appendTagBadges(card, c.tags);
     container.append(card);
     cardMap.set(c.index, card);
   }
@@ -362,6 +442,8 @@ async function handleChatSubmit(e) {
         question,
         top_k: Number($("top-k").value),
         stream: true,
+        tags: Array.from(state.selectedTags),
+        tag_mode: state.tagMode,
       }),
       signal: controller.signal,
     });
@@ -441,7 +523,12 @@ async function handleSearchSubmit(e) {
     const data = await apiFetch("/v1/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, top_k: Number($("top-k").value) }),
+      body: JSON.stringify({
+        query,
+        top_k: Number($("top-k").value),
+        tags: Array.from(state.selectedTags),
+        tag_mode: state.tagMode,
+      }),
     });
     out.replaceChildren();
     if (!data.hits.length) {
@@ -463,6 +550,7 @@ async function handleSearchSubmit(e) {
 
       const title = `${hit.document} · ${hit.section_path || "(không có mục)"} · tr.${hit.page_from}-${hit.page_to}`;
       card.append(scores, el("div", "hit-title", title), el("p", "hit-snippet", hit.snippet));
+      appendTagBadges(card, hit.tags);
       out.append(card);
     }
   } catch (err) {
@@ -491,6 +579,7 @@ function init() {
   initApiKeyModal();
   initChunksModal();
   initUpload();
+  initTagBar();
   initTabs();
 
   $("btn-refresh").addEventListener("click", refreshAll);

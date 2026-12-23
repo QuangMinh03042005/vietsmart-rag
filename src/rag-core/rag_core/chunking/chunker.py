@@ -30,6 +30,7 @@ class Chunk:
     document_id: str = ""
     verified: bool = True
     confidence: float = 1.0
+    tags: tuple[str, ...] = ()
 
 
 @dataclass(slots=True)

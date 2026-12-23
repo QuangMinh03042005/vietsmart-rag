@@ -163,10 +163,12 @@ def test_migrates_v1_database_to_v2(tmp_path: Path) -> None:
     with Store(path) as store:
         version = store._conn.execute("PRAGMA user_version").fetchone()[0]
         columns = {row[1] for row in store._conn.execute("PRAGMA table_info(documents)")}
+        chunk_cols = {row[1] for row in store._conn.execute("PRAGMA table_info(chunks)")}
 
     assert version == SCHEMA_VERSION
     assert "kind" in columns
     assert "scan_pages" in columns
+    assert "tags_json" in chunk_cols
 
 
 def test_pages_drive_verified_and_confidence(tmp_path: Path) -> None:

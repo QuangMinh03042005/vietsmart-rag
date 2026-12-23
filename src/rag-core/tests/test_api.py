@@ -330,3 +330,23 @@ def test_chat_non_stream_includes_citation_verified(
     assert response.status_code == 200
     citations = response.json()["citations"]
     assert [c["verified"] for c in citations] == [True, False]
+
+
+def test_list_tags_and_search_with_tag_filter(client: TestClient) -> None:
+    upload_pdf(client)
+    tags_res = client.get("/v1/tags")
+    assert tags_res.status_code == 200
+    body = tags_res.json()
+    assert len(body["tags"]) == 14
+    assert body["total_chunks"] == 1
+    assert body["tagged_chunks"] == 0
+
+    filtered = client.post(
+        "/v1/search",
+        json={"query": "bí mật", "top_k": 5, "tags": ["che_tai_xu_phat"], "tag_mode": "any"},
+    )
+    assert filtered.status_code == 200
+    assert filtered.json()["hits"] == []
+
+    retag_res = client.post("/v1/tags/retag")
+    assert retag_res.status_code == 503

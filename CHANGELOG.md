@@ -8,6 +8,11 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ### Added
 
+- Tích hợp `vietsmart-chunk-tagger` (HTTP microservice, 0 dependency mới): SQLite schema v3 thêm
+  `chunks.tags_json`, `search/tagger.py` (`HttpTaggerClient` fail-open khi ingest),
+  `rag-core --retag` backfill tại chỗ, lọc nhãn `tags`/`tag_mode=any|all` trong search/chat/CLI,
+  `GET /v1/tags`, `POST /v1/tags/retag`, thanh chip 14 nhãn + badge trên Web UI và
+  `--profile tagger` trong Docker.
 - Web UI tra cứu & hỏi đáp phục vụ trực tiếp từ FastAPI tại `GET /` (`rag_core/api/ui.py` +
   `static/{index.html,styles.css,app.js}`): chat streaming SSE bấm xem nguồn `[n]`, tìm kiếm hybrid
   hiển thị điểm từng nhánh, upload nền có poll job, xem chunks, hỗ trợ `X-API-Key` và Dark/Light.

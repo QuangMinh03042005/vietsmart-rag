@@ -37,10 +37,23 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--force", action="store_true", help="ingest lại cả file đã có (thay bản cũ)"
     )
+    parser.add_argument(
+        "--retag", action="store_true", help="gán nhãn lại chunk trong DB qua RAGCORE_TAGGER_URL"
+    )
+    parser.add_argument(
+        "--only-untagged", action="store_true", help="chỉ gán nhãn chunk chưa có nhãn (--retag)"
+    )
     parser.add_argument("--ask", help="hỏi đáp có trích dẫn trên corpus đã ingest")
     parser.add_argument("--stream", action="store_true", help="stream câu trả lời của --ask")
     parser.add_argument("--min-dense", type=float, help="ngưỡng dense tối thiểu để trả lời")
     parser.add_argument("--search", help="tìm kiếm hybrid trên corpus đã ingest")
+    parser.add_argument("--tags", default="", help="lọc theo nhãn, cách nhau bởi dấu phẩy")
+    parser.add_argument(
+        "--tag-mode",
+        choices=("any", "all"),
+        default="any",
+        help="kiểu lọc nhãn: any (OR) | all (AND)",
+    )
     parser.add_argument("--eval", help="chạy eval retrieval với file câu hỏi JSON")
     parser.add_argument("--split", default="all", help="dev|test|all (mặc định all)")
     parser.add_argument("--domain", default="", help="lọc theo domain trong gold")
@@ -63,6 +76,7 @@ def _force_utf8(stream: TextIO) -> None:
 
 
 def _run_query(args: argparse.Namespace, chunks: list[Chunk], vectors: np.ndarray) -> None:
+    tags = [tag.strip() for tag in args.tags.split(",") if tag.strip()]
     if args.ask:
         commands.ask(
             args.ask,
@@ -71,6 +85,8 @@ def _run_query(args: argparse.Namespace, chunks: list[Chunk], vectors: np.ndarra
             top_k=args.top_k,
             stream=args.stream,
             min_dense=args.min_dense,
+            tags=tags,
+            tag_mode=args.tag_mode,
         )
         return
     if args.search:
@@ -81,6 +97,8 @@ def _run_query(args: argparse.Namespace, chunks: list[Chunk], vectors: np.ndarra
             top_k=args.top_k,
             dense_weight=args.dense_weight,
             bm25_weight=args.bm25_weight,
+            tags=tags,
+            tag_mode=args.tag_mode,
         )
     if args.eval:
         commands.run_eval(
@@ -110,6 +128,10 @@ def main() -> None:
     if args.clean_pages:
         shutil.rmtree(settings.pages_dir, ignore_errors=True)
         print(f"Đã xoá ảnh trang: {settings.pages_dir}")
+        return
+
+    if args.retag:
+        commands.retag(only_untagged=args.only_untagged)
         return
 
     if args.ingest:
