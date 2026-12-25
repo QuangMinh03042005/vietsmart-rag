@@ -4,7 +4,6 @@ Chi tiết: docs/rag-core/answer.md
 """
 
 import logging
-import re
 import time
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -13,6 +12,37 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from rag_core.answer import llm
+from rag_core.answer.history import HistoryTurn, rewrite_query
+from rag_core.answer.prompt import (
+    MAX_CITATION_INDEX as MAX_CITATION_INDEX,
+)
+from rag_core.answer.prompt import (
+    REFUSAL_MARKER as REFUSAL_MARKER,
+)
+from rag_core.answer.prompt import (
+    SNIPPET_CHARS as SNIPPET_CHARS,
+)
+from rag_core.answer.prompt import (
+    SYSTEM_PROMPT as SYSTEM_PROMPT,
+)
+from rag_core.answer.prompt import (
+    Citation as Citation,
+)
+from rag_core.answer.prompt import (
+    build_citations as build_citations,
+)
+from rag_core.answer.prompt import (
+    build_context as build_context,
+)
+from rag_core.answer.prompt import (
+    build_prompt as build_prompt,
+)
+from rag_core.answer.prompt import (
+    citation_problem as citation_problem,
+)
+from rag_core.answer.prompt import (
+    cited_indices as cited_indices,
+)
 from rag_core.chunking.chunker import Chunk
 from rag_core.config import get_settings
 from rag_core.search import reranker as rerank_mod
@@ -26,32 +56,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-REFUSAL_MARKER = "KHÔNG_TÌM_THẤY"
 NO_ANSWER_TEXT = "Không tìm thấy thông tin trong tài liệu đã nạp."
 LLM_ERROR_TEXT = "Lỗi gọi LLM, vui lòng thử lại."
-_CITATION_RE = re.compile(r"\[(\d+)\]")
-SNIPPET_CHARS = 200
-
-SYSTEM_PROMPT = (
-    "Bạn là trợ lý tra cứu văn bản pháp quy Việt Nam. Chỉ dùng NGỮ CẢNH được cung cấp.\n"
-    "- Trả lời ngắn gọn, đúng câu hỏi, bằng tiếng Việt.\n"
-    "- Sau mỗi ý phải ghi nguồn dạng [n] theo số ghi trong ngữ cảnh.\n"
-    "- Không suy đoán ngoài ngữ cảnh, không bịa số hiệu hay ngày tháng.\n"
-    '- Nếu nguồn ghi "scan" (bản chụp, độ tin cậy thấp), nói rõ điều đó khi trích dẫn.\n'
-    f"- Nếu ngữ cảnh không chứa câu trả lời, trả đúng một dòng: {REFUSAL_MARKER}"
-)
-
-
-@dataclass(frozen=True, slots=True)
-class Citation:
-    index: int
-    document: str
-    section_path: str
-    page_from: int
-    page_to: int
-    snippet: str
-    verified: bool = True
-    tags: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,65 +68,7 @@ class Answer:
     hits: tuple[SearchHit, ...]
     refused: bool
     reason: str | None
-
-
-def build_context(hits: Sequence[SearchHit], max_chars: int) -> str:
-    """Ghép chunk thành ngữ cảnh có số [n], tôn trọng ngân sách ký tự."""
-    blocks: list[str] = []
-    budget = max_chars
-    for hit in hits:
-        chunk = hit.chunk
-        quality = "" if chunk.verified else f" | scan, tin cậy {chunk.confidence:.2f}"
-        header = (
-            f"[{hit.rank}] ({chunk.document} | {chunk.section_path} | "
-            f"tr.{chunk.page_from}-{chunk.page_to}{quality})"
-        )
-        if budget - len(header) <= 0:
-            break
-        text = chunk.text[: max(budget - len(header), 0)]
-        blocks.append(f"{header}\n{text}")
-        budget -= len(header) + len(text)
-    return "\n\n".join(blocks)
-
-
-def build_prompt(question: str, hits: Sequence[SearchHit], max_chars: int) -> list[dict[str, str]]:
-    context = build_context(hits, max_chars)
-    user = f"NGỮ CẢNH\n{context}\n\nCÂU HỎI: {question.strip()}"
-    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
-
-
-def build_citations(hits: Sequence[SearchHit]) -> tuple[Citation, ...]:
-    return tuple(
-        Citation(
-            index=hit.rank,
-            document=hit.chunk.document,
-            section_path=hit.chunk.section_path,
-            page_from=hit.chunk.page_from,
-            page_to=hit.chunk.page_to,
-            snippet=hit.chunk.text.replace("\n", " ")[:SNIPPET_CHARS],
-            verified=hit.chunk.verified,
-            tags=hit.chunk.tags,
-        )
-        for hit in hits
-    )
-
-
-MAX_CITATION_INDEX = 50
-
-
-def cited_indices(text: str) -> list[int]:
-    """Các số [n] hợp lệ (1..MAX_CITATION_INDEX) trong câu trả lời, giữ thứ tự."""
-    return [int(v) for v in _CITATION_RE.findall(text) if 1 <= int(v) <= MAX_CITATION_INDEX]
-
-
-def citation_problem(text: str, hit_count: int) -> str | None:
-    """Trả mã lỗi nếu câu trả lời không dùng [n] hoặc dùng số ngoài phạm vi."""
-    citations = cited_indices(text)
-    if not citations:
-        return "no_citation"
-    if any(index > hit_count for index in citations):
-        return "bad_citation"
-    return None
+    rewritten_question: str | None = None
 
 
 def retrieve(
@@ -135,6 +83,7 @@ def retrieve(
     min_dense: float | None = None,
     tags: Sequence[str] = (),
     tag_mode: str = "any",
+    document_ids: Sequence[str] = (),
 ) -> list[SearchHit]:
     from rag_core.search.index import ChunkIndex
 
@@ -155,6 +104,7 @@ def retrieve(
         weak_threshold=weak_threshold,
         tags=tags,
         tag_mode=tag_mode,
+        document_ids=document_ids,
     )
 
 
@@ -175,7 +125,12 @@ def _refusal_events(reason: str) -> Iterator[dict[str, Any]]:
     yield {"type": "done", "refused": True, "reason": reason}
 
 
-def _refusal(question: str, reason: str, hits: Sequence[SearchHit] = ()) -> Answer:
+def _refusal(
+    question: str,
+    reason: str,
+    hits: Sequence[SearchHit] = (),
+    rewritten_question: str | None = None,
+) -> Answer:
     # Không trả citation khi từ chối: nguồn chỉ có nghĩa khi có câu trả lời.
     return Answer(
         question=question,
@@ -184,7 +139,49 @@ def _refusal(question: str, reason: str, hits: Sequence[SearchHit] = ()) -> Answ
         hits=tuple(hits),
         refused=True,
         reason=reason,
+        rewritten_question=rewritten_question,
     )
+
+
+def _prepare_turn(
+    question: str,
+    chunks: Sequence[Chunk],
+    vectors: np.ndarray,
+    *,
+    top_k: int,
+    min_dense: float | None,
+    min_rerank: float | None,
+    tags: Sequence[str],
+    tag_mode: str,
+    document_ids: Sequence[str],
+    history: Sequence[HistoryTurn],
+    embedder: "EmbedderLike | None",
+    index: ChunkIndex | None,
+    reranker: "RerankerLike | None",
+    rewrite_fn: "Callable[[list[dict[str, str]]], str] | None",
+) -> tuple[list[SearchHit], str | None, str | None]:
+    settings = get_settings()
+    threshold = settings.answer_min_dense if min_dense is None else min_dense
+    rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
+    search_query, rewritten = rewrite_query(question, history, chat_fn=rewrite_fn)
+    hits = retrieve(
+        search_query,
+        chunks,
+        vectors,
+        top_k,
+        embedder,
+        index,
+        reranker=reranker,
+        min_dense=threshold,
+        tags=tags,
+        tag_mode=tag_mode,
+        document_ids=document_ids,
+    )
+    if not hits:
+        return [], "no_hits", rewritten
+    if rerank_mod.is_weak_hit(hits[0], threshold, rerank_threshold):
+        return hits, "weak_match", rewritten
+    return hits, None, rewritten
 
 
 def answer(
@@ -197,42 +194,44 @@ def answer(
     min_rerank: float | None = None,
     tags: Sequence[str] = (),
     tag_mode: str = "any",
+    document_ids: Sequence[str] = (),
+    history: Sequence[HistoryTurn] = (),
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
     reranker: "RerankerLike | None" = None,
     chat_fn: "Callable[[list[dict[str, str]]], str] | None" = None,
+    rewrite_fn: "Callable[[list[dict[str, str]]], str] | None" = None,
 ) -> Answer:
     """Trả lời một câu hỏi; từ chối trước khi gọi LLM nếu thiếu căn cứ."""
-    settings = get_settings()
     started = time.perf_counter()
-    threshold = settings.answer_min_dense if min_dense is None else min_dense
-    rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
-    hits = retrieve(
+    hits, refuse_reason, rewritten = _prepare_turn(
         question,
         chunks,
         vectors,
-        top_k,
-        embedder,
-        index,
-        reranker=reranker,
-        min_dense=threshold,
+        top_k=top_k,
+        min_dense=min_dense,
+        min_rerank=min_rerank,
         tags=tags,
         tag_mode=tag_mode,
+        document_ids=document_ids,
+        history=history,
+        embedder=embedder,
+        index=index,
+        reranker=reranker,
+        rewrite_fn=rewrite_fn or chat_fn,
     )
-    if not hits:
-        result = _refusal(question, "no_hits")
-    elif rerank_mod.is_weak_hit(hits[0], threshold, rerank_threshold):
-        result = _refusal(question, "weak_match", hits)
+    if refuse_reason is not None:
+        result = _refusal(question, refuse_reason, hits, rewritten_question=rewritten)
     else:
-        messages = build_prompt(question, hits, settings.max_context_chars)
+        messages = build_prompt(question, hits, get_settings().max_context_chars, history=history)
         try:
             text = (chat_fn or llm.chat)(messages).strip()
         except llm.LlmError as exc:
             logger.warning("LLM lỗi: %s", exc)
-            result = _refusal(question, "llm_error", hits)
+            result = _refusal(question, "llm_error", hits, rewritten_question=rewritten)
         else:
             if not text or text.startswith(REFUSAL_MARKER):
-                result = _refusal(question, "llm_empty", hits)
+                result = _refusal(question, "llm_empty", hits, rewritten_question=rewritten)
             else:
                 result = Answer(
                     question=question,
@@ -241,6 +240,7 @@ def answer(
                     hits=tuple(hits),
                     refused=False,
                     reason=citation_problem(text, len(hits)),
+                    rewritten_question=rewritten,
                 )
     _log_answer(result, started)
     return result
@@ -256,39 +256,46 @@ def answer_stream(
     min_rerank: float | None = None,
     tags: Sequence[str] = (),
     tag_mode: str = "any",
+    document_ids: Sequence[str] = (),
+    history: Sequence[HistoryTurn] = (),
     embedder: "EmbedderLike | None" = None,
     index: ChunkIndex | None = None,
     reranker: "RerankerLike | None" = None,
     stream_fn: "Callable[[list[dict[str, str]]], Iterator[str]] | None" = None,
+    rewrite_fn: "Callable[[list[dict[str, str]]], str] | None" = None,
 ) -> Iterator[dict[str, Any]]:
     """Như answer() nhưng yield event: citations → delta* → done (có thể có error)."""
-    settings = get_settings()
-    threshold = settings.answer_min_dense if min_dense is None else min_dense
-    rerank_threshold = settings.answer_min_rerank if min_rerank is None else min_rerank
-    hits = retrieve(
+    started = time.perf_counter()
+    hits, refuse_reason, rewritten = _prepare_turn(
         question,
         chunks,
         vectors,
-        top_k,
-        embedder,
-        index,
-        reranker=reranker,
-        min_dense=threshold,
+        top_k=top_k,
+        min_dense=min_dense,
+        min_rerank=min_rerank,
         tags=tags,
         tag_mode=tag_mode,
+        document_ids=document_ids,
+        history=history,
+        embedder=embedder,
+        index=index,
+        reranker=reranker,
+        rewrite_fn=rewrite_fn,
     )
-    started = time.perf_counter()
-    if not hits or rerank_mod.is_weak_hit(hits[0], threshold, rerank_threshold):
+    if refuse_reason is not None:
         logger.info(
             "answer_stream refused=true reason=%s %.1fs",
-            "no_hits" if not hits else "weak_match",
+            refuse_reason,
             time.perf_counter() - started,
         )
-        yield from _refusal_events("no_hits" if not hits else "weak_match")
+        yield from _refusal_events(refuse_reason)
         return
 
-    messages = build_prompt(question, hits, settings.max_context_chars)
-    yield {"type": "citations", "citations": build_citations(hits)}
+    messages = build_prompt(question, hits, get_settings().max_context_chars, history=history)
+    cite_event: dict[str, Any] = {"type": "citations", "citations": build_citations(hits)}
+    if rewritten is not None:
+        cite_event["rewritten_question"] = rewritten
+    yield cite_event
     parts: list[str] = []
     head = ""
     decided = False

@@ -77,19 +77,32 @@ class ChunkIndex:
             scores += idf * tf * (BM25_K1 + 1) / (tf + norm)
         return scores
 
-    def _matching_indices(self, tags: Sequence[str], tag_mode: str) -> list[int] | None:
-        wanted = {tag.strip() for tag in tags if tag.strip()}
-        if not wanted:
+    def _matching_indices(
+        self,
+        tags: Sequence[str],
+        tag_mode: str,
+        document_ids: Sequence[str],
+    ) -> list[int] | None:
+        wanted_tags = {tag.strip() for tag in tags if tag.strip()}
+        wanted_docs = {doc_id.strip() for doc_id in document_ids if doc_id.strip()}
+        if not wanted_tags and not wanted_docs:
             return None
-        if tag_mode not in {"any", "all"}:
+        if wanted_tags and tag_mode not in {"any", "all"}:
             raise ValueError(f"tag_mode không hợp lệ: {tag_mode!r} (chỉ nhận 'any' hoặc 'all')")
-        if tag_mode == "all":
-            return [idx for idx, chunk in enumerate(self._chunks) if wanted.issubset(chunk.tags)]
-        return [
-            idx
-            for idx, chunk in enumerate(self._chunks)
-            if any(tag in wanted for tag in chunk.tags)
-        ]
+        matched: list[int] = []
+        for idx, chunk in enumerate(self._chunks):
+            if wanted_docs and chunk.document_id not in wanted_docs:
+                continue
+            if wanted_tags:
+                ok = (
+                    wanted_tags.issubset(chunk.tags)
+                    if tag_mode == "all"
+                    else any(tag in wanted_tags for tag in chunk.tags)
+                )
+                if not ok:
+                    continue
+            matched.append(idx)
+        return matched
 
     def search(
         self,
@@ -101,11 +114,12 @@ class ChunkIndex:
         bm25_weight: float = BM25_WEIGHT,
         tags: Sequence[str] = (),
         tag_mode: str = "any",
+        document_ids: Sequence[str] = (),
     ) -> list[SearchHit]:
-        """Hợp nhất dense + BM25 bằng RRF, tuỳ chọn lọc theo nhãn trước khi xếp hạng."""
+        """Hợp nhất dense + BM25 bằng RRF, tuỳ chọn lọc tài liệu và nhãn trước khi xếp hạng."""
         if not self._chunks:
             return []
-        allowed = self._matching_indices(tags, tag_mode)
+        allowed = self._matching_indices(tags, tag_mode, document_ids)
         if allowed is not None and not allowed:
             return []
         dense = self.dense_scores(query_vector)

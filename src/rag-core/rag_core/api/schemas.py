@@ -63,11 +63,17 @@ class ChunkListOut(BaseModel):
     items: list[ChunkOut]
 
 
+class HistoryTurnIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
     top_k: int = Field(default=5, ge=1, le=50)
     tags: list[str] = Field(default_factory=list, max_length=14)
     tag_mode: Literal["any", "all"] = "any"
+    document_ids: list[str] = Field(default_factory=list, max_length=50)
 
 
 class HitOut(BaseModel):
@@ -98,6 +104,8 @@ class ChatRequest(BaseModel):
     stream: bool = False
     tags: list[str] = Field(default_factory=list, max_length=14)
     tag_mode: Literal["any", "all"] = "any"
+    document_ids: list[str] = Field(default_factory=list, max_length=50)
+    history: list[HistoryTurnIn] = Field(default_factory=list, max_length=20)
 
 
 class CitationOut(BaseModel):
@@ -138,6 +146,7 @@ class ChatResponse(BaseModel):
     citations: list[CitationOut]
     refused: bool
     reason: str | None
+    rewritten_question: str | None = None
 
 
 class StatsOut(BaseModel):

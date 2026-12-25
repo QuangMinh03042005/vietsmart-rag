@@ -122,6 +122,7 @@ def search_with_rerank(
     weak_threshold: float = WEAK_MATCH_DENSE,
     tags: Sequence[str] = (),
     tag_mode: str = "any",
+    document_ids: Sequence[str] = (),
 ) -> list[SearchHit]:
     """Chạy hybrid search; nếu có reranker thì lấy candidate_k ứng viên rồi rerank."""
     if reranker is None:
@@ -133,6 +134,7 @@ def search_with_rerank(
             bm25_weight=bm25_weight,
             tags=tags,
             tag_mode=tag_mode,
+            document_ids=document_ids,
         )
     limit = candidate_k or max(top_k, get_settings().rerank_top_n)
     hits = index.search(
@@ -143,5 +145,6 @@ def search_with_rerank(
         bm25_weight=bm25_weight,
         tags=tags,
         tag_mode=tag_mode,
+        document_ids=document_ids,
     )
     return apply_rerank(query, hits, top_k=top_k, reranker=reranker, weak_threshold=weak_threshold)

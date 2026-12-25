@@ -100,6 +100,7 @@ class Service:
         *,
         tags: Sequence[str] = (),
         tag_mode: str = "any",
+        document_ids: Sequence[str] = (),
     ) -> list[SearchHit]:
         corpus = self.snapshot()
         if corpus.index is None:
@@ -115,14 +116,16 @@ class Service:
             reranker=get_reranker(self.settings),
             tags=tags,
             tag_mode=tag_mode,
+            document_ids=document_ids,
         )
         top = hits[0] if hits else None
         logger.info(
-            "search q_len=%d top_k=%d hits=%d tags=%d top=%s weak=%s rerank=%s %.1fms",
+            "search q_len=%d top_k=%d hits=%d tags=%d docs=%d top=%s weak=%s rerank=%s %.1fms",
             len(query),
             top_k,
             len(hits),
             len(tags),
+            len(document_ids),
             f"{top.score_dense:.3f}" if top else "-",
             top.weak_match if top else "-",
             f"{top.score_rerank:.3f}" if top and top.score_rerank is not None else "-",

@@ -38,6 +38,7 @@ def settings(tmp_path: Path) -> Settings:
         chunks_dir=tmp_path / "chunks",
         embedding_cache=tmp_path / "embeddings.npz",
         db_path=tmp_path / "rag.db",
+        pages_dir=tmp_path / "pages",
         api_key="",
     )
 

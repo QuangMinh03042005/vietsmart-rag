@@ -350,3 +350,51 @@ def test_list_tags_and_search_with_tag_filter(client: TestClient) -> None:
 
     retag_res = client.post("/v1/tags/retag")
     assert retag_res.status_code == 503
+
+
+def test_search_and_chat_accept_document_ids_and_history(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    uploaded = upload_pdf(client)
+    doc_id = uploaded.json()["document"]["id"]
+
+    hit_res = client.post(
+        "/v1/search", json={"query": "bí mật", "top_k": 5, "document_ids": [doc_id]}
+    )
+    assert hit_res.status_code == 200
+    assert len(hit_res.json()["hits"]) == 1
+    assert hit_res.json()["hits"][0]["document_id"] == doc_id
+
+    miss_res = client.post(
+        "/v1/search", json={"query": "bí mật", "top_k": 5, "document_ids": ["khong-co"]}
+    )
+    assert miss_res.status_code == 200
+    assert miss_res.json()["hits"] == []
+
+    captured: dict[str, Any] = {}
+
+    def fake_answer(question: str, chunks: object, vectors: object, **kwargs: object) -> Answer:
+        captured.update(kwargs)
+        return Answer(
+            question=question,
+            text="Theo Điều 1 [1].",
+            citations=(),
+            hits=(),
+            refused=False,
+            reason=None,
+            rewritten_question="Câu hỏi độc lập",
+        )
+
+    monkeypatch.setattr("rag_core.answer.rag.answer", fake_answer)
+    chat_res = client.post(
+        "/v1/chat",
+        json={
+            "question": "Còn hành vi bị cấm?",
+            "document_ids": [doc_id],
+            "history": [{"role": "user", "content": "Phạm vi điều chỉnh?"}],
+        },
+    )
+    assert chat_res.status_code == 200
+    assert chat_res.json()["rewritten_question"] == "Câu hỏi độc lập"
+    assert captured["document_ids"] == [doc_id]
+    assert len(captured["history"]) == 1

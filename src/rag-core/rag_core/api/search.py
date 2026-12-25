@@ -15,7 +15,11 @@ router = APIRouter(tags=["search"])
 @router.post("/v1/search", response_model=schemas.SearchResponse)
 def search(body: schemas.SearchRequest, request: Request) -> schemas.SearchResponse:
     hits = service_of(request).search(
-        body.query, body.top_k, tags=body.tags, tag_mode=body.tag_mode
+        body.query,
+        body.top_k,
+        tags=body.tags,
+        tag_mode=body.tag_mode,
+        document_ids=body.document_ids,
     )
     return schemas.SearchResponse(
         query=body.query, hits=[schemas.HitOut(**hit_out(hit)) for hit in hits]

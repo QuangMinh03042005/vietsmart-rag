@@ -5,6 +5,8 @@ const state = {
   tags: [],
   tagMap: new Map(),
   selectedTags: new Set(),
+  selectedDocIds: new Set(),
+  chatHistory: [],
   tagMode: "any",
   controller: null,
   modalDoc: null,
@@ -103,6 +105,12 @@ async function loadStats() {
   }
 }
 
+function updateDocFilterUi() {
+  const count = state.selectedDocIds.size;
+  $("active-doc-filter").classList.toggle("hidden", count === 0);
+  $("active-doc-count").textContent = `Tài liệu: ${count}`;
+}
+
 function renderDocs() {
   const q = $("doc-filter").value.trim().toLowerCase();
   const list = $("doc-list");
@@ -116,6 +124,18 @@ function renderDocs() {
   }
   for (const doc of filtered) {
     const li = el("li", "doc-item");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "doc-check";
+    check.title = "Chỉ tìm kiếm/hỏi đáp trong tài liệu này";
+    check.checked = state.selectedDocIds.has(doc.id);
+    check.addEventListener("click", (e) => e.stopPropagation());
+    check.addEventListener("change", () => {
+      if (check.checked) state.selectedDocIds.add(doc.id);
+      else state.selectedDocIds.delete(doc.id);
+      updateDocFilterUi();
+    });
+
     const info = el("div", "doc-info");
     info.append(el("div", "doc-title", doc.title));
     const meta = el("div", "doc-meta");
@@ -129,9 +149,10 @@ function renderDocs() {
     del.title = "Xoá tài liệu";
     del.addEventListener("click", () => deleteDocument(doc));
 
-    li.append(info, del);
+    li.append(check, info, del);
     list.append(li);
   }
+  updateDocFilterUi();
 }
 
 async function loadDocuments() {
@@ -148,6 +169,7 @@ async function deleteDocument(doc) {
   if (!confirm(`Xoá tài liệu "${doc.title}"?`)) return;
   try {
     await apiFetch(`/v1/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
+    state.selectedDocIds.delete(doc.id);
     await refreshAll();
   } catch (err) {
     alert(`Không xoá được: ${err.message}`);
@@ -417,10 +439,11 @@ async function handleChatSubmit(e) {
   const msg = el("article", "msg");
   const qEl = el("div", "msg-q", question);
   const aEl = el("div", "msg-a");
+  const rewrittenEl = el("div", "rewritten-note hidden");
   const bodyEl = el("div", "answer-body streaming");
   const statusEl = el("div", "status-banner hidden");
   const citesEl = el("div", "citations-list hidden");
-  aEl.append(bodyEl, statusEl, citesEl);
+  aEl.append(rewrittenEl, bodyEl, statusEl, citesEl);
   msg.append(qEl, aEl);
   feed.append(msg);
   feed.scrollTop = feed.scrollHeight;
@@ -444,6 +467,8 @@ async function handleChatSubmit(e) {
         stream: true,
         tags: Array.from(state.selectedTags),
         tag_mode: state.tagMode,
+        document_ids: Array.from(state.selectedDocIds),
+        history: state.chatHistory.slice(-6),
       }),
       signal: controller.signal,
     });
@@ -471,6 +496,10 @@ async function handleChatSubmit(e) {
           if (!payload || payload === "[DONE]") continue;
           const ev = JSON.parse(payload);
           if (ev.type === "citations") {
+            if (ev.rewritten_question) {
+              rewrittenEl.textContent = `Truy vấn theo ngữ cảnh: ${ev.rewritten_question}`;
+              rewrittenEl.classList.remove("hidden");
+            }
             citations = ev.citations || [];
             if (citations.length) {
               cardMap = renderCitations(citesEl, citations);
@@ -488,9 +517,18 @@ async function handleChatSubmit(e) {
               citesEl.classList.add("hidden");
               statusEl.textContent = `Từ chối trả lời (${ev.reason || "refused"}).`;
               statusEl.classList.remove("hidden");
-            } else if (ev.reason) {
-              statusEl.textContent = `Cảnh báo trích dẫn: ${ev.reason}`;
-              statusEl.classList.remove("hidden");
+            } else {
+              if (fullText.trim()) {
+                state.chatHistory.push(
+                  { role: "user", content: question },
+                  { role: "assistant", content: fullText.trim() },
+                );
+                state.chatHistory = state.chatHistory.slice(-6);
+              }
+              if (ev.reason) {
+                statusEl.textContent = `Cảnh báo trích dẫn: ${ev.reason}`;
+                statusEl.classList.remove("hidden");
+              }
             }
           }
         }
@@ -528,6 +566,7 @@ async function handleSearchSubmit(e) {
         top_k: Number($("top-k").value),
         tags: Array.from(state.selectedTags),
         tag_mode: state.tagMode,
+        document_ids: Array.from(state.selectedDocIds),
       }),
     });
     out.replaceChildren();
@@ -583,6 +622,25 @@ function init() {
   initTabs();
 
   $("btn-refresh").addEventListener("click", refreshAll);
+  $("btn-clear-docs").addEventListener("click", () => {
+    state.selectedDocIds.clear();
+    renderDocs();
+  });
+  $("btn-new-chat").addEventListener("click", () => {
+    state.controller?.abort();
+    state.chatHistory = [];
+    const feed = $("chat-feed");
+    const empty = el("div", "empty-state");
+    empty.append(
+      el("h3", "", "Hỏi đáp trực tiếp trên kho tài liệu"),
+      el(
+        "p",
+        "",
+        "Câu trả lời được stream theo thời gian thực. Bấm vào các số trích dẫn [1], [2] để xem ngay đoạn văn bản gốc.",
+      ),
+    );
+    feed.replaceChildren(empty);
+  });
   $("doc-filter").addEventListener("input", renderDocs);
   $("chat-form").addEventListener("submit", handleChatSubmit);
   $("chat-input").addEventListener("keydown", (e) => {

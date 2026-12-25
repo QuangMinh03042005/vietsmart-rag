@@ -29,9 +29,10 @@ Mỗi thread có connection SQLite riêng (`check_same_thread=False`, WAL, busy_
   thái job nền).
 - `GET /v1/documents` (`limit/offset`), `GET /v1/documents/{id}`, `GET /v1/documents/{id}/chunks`
   (`total` = tổng chunk), `DELETE /v1/documents/{id}` (cascade + file, 204).
-- `POST /v1/search` (`{query, top_k, tags, tag_mode}` → hits + điểm từng nhánh), `POST /v1/chat`
-  (`{question, top_k, stream, tags, tag_mode}` → answer + citations), `GET /v1/tags` &
-  `POST /v1/tags/retag` ([tagger.md](tagger.md)).
+- `POST /v1/search` (`{query, top_k, tags, tag_mode, document_ids}` → hits + điểm từng nhánh),
+  `POST /v1/chat` (`{question, top_k, stream, tags, tag_mode, document_ids, history}` → answer +
+  citations + `rewritten_question`), `GET /v1/tags` & `POST /v1/tags/retag`
+  ([tagger.md](tagger.md)).
 
 ## 4. Hợp đồng request/response
 
@@ -69,7 +70,7 @@ Invoke-RestMethod http://127.0.0.1:8001/v1/documents -Method Post -Form @{ file 
   registry nằm RAM: restart mất trạng thái job (tài liệu đã ghi vẫn còn).
 - Không tự re-embed: đổi `RAGCORE_EMBED_MODEL` → `/health` báo `degraded` tới khi ingest lại
   (`check_compat` trong [store.md](store.md)). Một process, index trong RAM; nhiều worker nạp riêng.
-- Không job queue, không resume upload dở, không multi-user/phân quyền, không lịch sử hội thoại;
-  corpus > vài chục nghìn chunk sẽ cần ANN.
+- Không job queue, không resume upload dở, không multi-user/phân quyền; corpus > vài chục nghìn
+  chunk sẽ cần ANN.
 - Test: `uv run pytest src/rag-core/tests/test_api.py -q` (TestClient + DB tạm + embedder giả +
   monkeypatch LLM, không cần Ollama).

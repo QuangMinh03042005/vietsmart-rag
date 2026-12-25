@@ -16,8 +16,11 @@ câu hỏi ─ retrieve: hybrid (+ reranker nếu bật) top_k → SearchHit[]
 System: trợ lý tra cứu văn bản pháp quy Việt Nam; chỉ dùng NGỮ CẢNH; trả lời ngắn, tiếng Việt; mỗi ý
 ghi `[n]`; không suy đoán/số hiệu/ngày tháng; không có đáp án → đúng một dòng `KHÔNG_TÌM_THẤY`.
 
-User: `NGỮ CẢNH` gồm `[n] (<tài liệu> | <Chương/Điều> | tr.<a>-<b>)\n<nội dung chunk>` rồi
-`CÂU HỎI: <câu hỏi>`. Ngữ cảnh cắt theo `RAGCORE_MAX_CONTEXT_CHARS` (6000).
+User: `NGỮ CẢNH` gồm `[n] (<tài liệu> | <Chương/Điều> | tr.<a>-<b>)\n<nội dung chunk>`, tuỳ chọn
+`LỊCH SỬ HỘI THOẠI` (tối đa 6 lượt gần nhất qua `answer/history.py`) rồi `CÂU HỎI: <câu hỏi>`. Ngữ
+cảnh cắt theo `RAGCORE_MAX_CONTEXT_CHARS` (6000). Khi có `history`, `rewrite_query()` viết lại câu
+hỏi nối tiếp thành truy vấn độc lập trước khi `retrieve()` (fail-open nếu LLM lỗi; single-turn không
+gọi thêm LLM).
 
 ## 3. Hai lớp từ chối
 
@@ -40,7 +43,7 @@ delta nào.
 
 ## 5. Hạn chế & kiểm chứng
 
-- Reranker là tuỳ chọn (mặc định tắt); chưa có lịch sử hội thoại; citation chỉ kiểm tra `[n]` hình
-  thức; model nhỏ có thể trả thiếu ý. Xem số đo answer/abstain trong [eval.md](eval.md).
+- Reranker là tuỳ chọn (mặc định tắt); citation chỉ kiểm tra `[n]` hình thức; model nhỏ có thể trả
+  thiếu ý. Xem số đo answer/abstain trong [eval.md](eval.md).
 - Test: `uv run pytest src/rag-core/tests/test_llm.py src/rag-core/tests/test_rag.py -q`
   (MockTransport, không cần Ollama); thử thật: `uv run rag-core --ask "..." --stream`.

@@ -8,6 +8,10 @@ mục: Added, Changed, Fixed, Removed, Security.
 
 ### Added
 
+- Hội thoại nhiều lượt (`answer/history.py`: `history` tối đa 6 lượt + `rewrite_query` fail-open chỉ
+  chạy khi có lịch sử) và lọc theo tài liệu (`document_ids`) đồng bộ trên `ChunkIndex`,
+  `rag.answer`/`answer_stream`, FastAPI (`/v1/search`, `/v1/chat`) và Web UI (checkbox tài liệu, nút
+  "Hội thoại mới", dòng `rewritten_question`).
 - Tích hợp `vietsmart-chunk-tagger` (HTTP microservice, 0 dependency mới): SQLite schema v3 thêm
   `chunks.tags_json`, `search/tagger.py` (`HttpTaggerClient` fail-open khi ingest),
   `rag-core --retag` backfill tại chỗ, lọc nhãn `tags`/`tag_mode=any|all` trong search/chat/CLI,

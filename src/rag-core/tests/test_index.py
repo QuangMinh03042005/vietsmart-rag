@@ -150,3 +150,27 @@ def test_search_filters_by_tags_any_and_all() -> None:
     assert [h.chunk.ordinal for h in hits_and] == [1]
 
     assert index.search("quy định", _unit(1, 0), top_k=5, tags=("khong_ton_tai",)) == []
+
+
+def test_search_filters_by_document_ids_and_tags() -> None:
+    chunks = [
+        Chunk(0, "quy định", 1, 1, "Điều 1", document_id="d1", tags=("phap_luat_hanh_chinh",)),
+        Chunk(1, "phạt tiền", 1, 1, "Điều 2", document_id="d1", tags=("che_tai_xu_phat",)),
+        Chunk(2, "phạt tiền", 1, 1, "Điều 3", document_id="d2", tags=("che_tai_xu_phat",)),
+    ]
+    vectors = np.stack([_unit(1, 0), _unit(0, 1), _unit(1, 0)])
+    index = ChunkIndex(chunks, vectors)
+
+    doc_hits = index.search("phạt tiền", _unit(1, 0), top_k=5, document_ids=("d1",))
+    assert {h.chunk.ordinal for h in doc_hits} == {0, 1}
+
+    both_hits = index.search(
+        "phạt tiền",
+        _unit(1, 0),
+        top_k=5,
+        document_ids=("d1",),
+        tags=("che_tai_xu_phat",),
+    )
+    assert [h.chunk.ordinal for h in both_hits] == [1]
+
+    assert index.search("phạt tiền", _unit(1, 0), top_k=5, document_ids=("missing",)) == []

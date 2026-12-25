@@ -279,3 +279,44 @@ def test_answer_stream_emits_error_event_on_llm_failure() -> None:
 
 def test_cited_indices_ignores_year_like_brackets() -> None:
     assert rag.cited_indices("Theo [1] năm [2016] và [3].") == [1, 3]
+
+
+def test_answer_uses_rewritten_query_and_history_in_prompt() -> None:
+    from rag_core.answer.history import HistoryTurn
+
+    chunks, vectors = _chunks()
+    seen_prompt: list[dict[str, str]] = []
+    history = [HistoryTurn("user", "Quy chế áp dụng cho ai?")]
+
+    result = rag.answer(
+        "Còn thời hạn bảo vệ?",
+        chunks,
+        vectors,
+        history=history,
+        embedder=_FixedEmbedder(),
+        rewrite_fn=lambda messages: "Thời hạn bảo vệ bí mật nhà nước là bao lâu?",
+        chat_fn=lambda messages: seen_prompt.extend(messages) or "Theo Điều 17 [1].",
+    )
+    assert result.refused is False
+    assert result.rewritten_question == "Thời hạn bảo vệ bí mật nhà nước là bao lâu?"
+    assert "LỊCH SỬ HỘI THOẠI" in seen_prompt[-1]["content"]
+
+
+def test_answer_stream_emits_rewritten_question() -> None:
+    from rag_core.answer.history import HistoryTurn
+
+    chunks, vectors = _chunks()
+    events = list(
+        rag.answer_stream(
+            "Còn thời hạn?",
+            chunks,
+            vectors,
+            history=[HistoryTurn("user", "Quy chế bí mật nhà nước")],
+            embedder=_FixedEmbedder(),
+            rewrite_fn=lambda messages: "Thời hạn bảo vệ bí mật nhà nước",
+            stream_fn=lambda messages: iter(["Theo [1]."]),
+        )
+    )
+    assert events[0]["type"] == "citations"
+    assert events[0]["rewritten_question"] == "Thời hạn bảo vệ bí mật nhà nước"
+    assert events[-1]["refused"] is False
